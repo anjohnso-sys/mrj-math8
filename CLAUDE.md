@@ -39,28 +39,48 @@ unit{N}/Unit{N}_L{NN}_{ShortName}.html  ← lesson-specific tool
 ```
 Examples: `unit1/Unit1_SquaresOnTriangles.html`, `unit8/Unit8_L03_SlopeExplorer.html`
 
-## Design system — tool pages (dark navy theme)
+## Design system — tool pages (light projector theme)
+
+Adopted 2026-12-12 (Andrew's decision): light pages read better on classroom projectors, which
+cannot show true black. Reference implementation: `unit4/Unit4_ReviewPractice.html`.
+Older tools still on the dark navy theme are converted one per PR when next touched. Canvas tools
+also need their drawing colours remapped in the JavaScript, not just the CSS.
 
 ```css
 /* Backgrounds */
-body bg:        #1F3864
-card/panel bg:  #142850
-canvas bg:      #0f1a2e
-border:         #2d4f8e
+page bg:          #f4f7fc   /* pale, not pure white: less glare */
+card / canvas bg: #ffffff
+inset panel:      #eaf0fa   /* answer area, table headers */
+header band:      linear-gradient(135deg, #1a3a6b 0%, #2d6be4 100%)  /* same as index.html */
 
 /* Text */
-primary text:   #f1f5f9
-muted text:     #94a3b8
+ink (primary):    #13213f   /* 15.9:1 on white */
+muted:            #4a5878   /* 7.1:1 */
+
+/* Lines: must stay >= 3:1 so they survive a washed-out projector */
+card border:      #6f86b0
+input border:     #5b6f96
 
 /* Accents */
-gold (heading, highlight): #F5A623
-blue (positive):           #60a5fa
-red (negative):            #f87171
-purple:                    #a78bfa
+blue (headings, buttons, key words): #1f4fbf   /* white text on it 7.2:1 */
+blue (lines, fills in drawings):     #2d6be4
+purple:            #5b2bb5 text, #7c3aed lines
+correct:           #08703f text, #16a34a border, #e3f6ea tint
+wrong:             #b3261e text, #dc2626 border, #fde8e6 tint
+highlight fill:    #ffd75e with ink text (unknowns, "?" cells)
+hint box:          #fff4d6 fill, #a86b00 border, #8a4300 label
+Mild / Medium / Spicy: #167a3a / #9a4a00 / #b4183f
 
 /* Font */
-'Segoe UI', system-ui, sans-serif
+'Segoe UI', system-ui, sans-serif   /* no web fonts: tools must work offline */
 ```
+
+Rules:
+- Old gold #F5A623 fails as text on white (about 2:1). Use it only as a fill, never for text or thin lines.
+- Every state (right, wrong, selected) changes a thick border, not only a pale tint; projectors wash tints out.
+- Type: page title 36px white in the band, section headings 24px, question text 25px, body 20px, nothing below 16px.
+- Primary buttons solid blue with white text; secondary buttons white with a 2px border.
+- Check new colour pairs for contrast: text 4.5:1 (3:1 if large and bold), lines and borders 3:1.
 
 ## Design system — index.html only
 
@@ -72,6 +92,7 @@ unit badge:     #2d6be4
 ```
 
 ## Canvas conventions
+- Canvas background #ffffff, lines and labels in ink #13213f or the accent colours above.
 - Standard size: 640×280 (horizontal tools), adjust as needed — larger stages are fine when the
   activity needs a work area (e.g. `Unit1_SquaresOnTriangles.html` uses 1040×640).
 - Rendering: `requestAnimationFrame` loop with `dt`-scaled movement
@@ -82,6 +103,19 @@ unit badge:     #2d6be4
 - **Never display formulas or answers that give away the math** — tools support exploration, not shortcuts
 - Tools should work without teacher explanation of the UI (intuitive affordances)
 - Designed for classroom projector display — legibility over density
+
+## Review practice apps — standard
+
+Each unit's `Unit{N}_ReviewPractice.html` follows the engine in `unit4/Unit4_ReviewPractice.html`. Every new or
+extended review app meets this bar:
+- At least 6 question generators per section, with at least 2 at each level (Mild, Medium, Spicy).
+- Every generator returns `q`, `hint`, `steps`, and a `trap` that names the likely mistake;
+  Medium and Spicy cover at least two predictable wrong answers.
+- Each section has a Spicy error-analysis item ("A student says ... Is it right? Fix it").
+- Flow stays: wrong answer shows the named mistake plus a hint first, then an optional
+  step-by-step walkthrough. Never jump straight to the full solution.
+- The checker's generic detectors (`diagnose`) catch switched terms, adding instead of multiplying,
+  place-value slips, upside-down answers and rounding; keep them when porting the engine.
 
 ## Adding a new tool — checklist
 1. Create `unit{N}/Unit{N}_{ShortName}.html`

@@ -5,179 +5,197 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Unit 4 Review Practice — Mr. J's Math 8</title>
 <style>
+  /* Light projector theme (adopted 2026-12) */
+  :root {
+    --page: #f4f7fc; --card: #ffffff; --inset: #eaf0fa;
+    --ink: #13213f; --muted: #4a5878; --line: #6f86b0; --field: #5b6f96;
+    --blue: #1f4fbf; --blue-2: #2d6be4; --purple: #5b2bb5;
+    --amber: #9a4a00; --gold: #ffd75e; --gold-line: #a86b00;
+    --ok: #08703f; --ok-bg: #e3f6ea; --ok-line: #16a34a;
+    --bad: #b3261e; --bad-bg: #fde8e6; --bad-line: #dc2626;
+    --mild: #167a3a; --medium: #9a4a00; --spicy: #b4183f;
+    --hint-bg: #fff4d6; --walk-bg: #e8f0ff;
+  }
   * { box-sizing: border-box; }
   body {
-    margin: 0; padding: 22px 16px 48px;
-    background: #1F3864; color: #f1f5f9;
+    margin: 0; padding: 0 0 48px;
+    background: var(--page); color: var(--ink);
     font-family: 'Segoe UI', system-ui, sans-serif;
-    font-size: 19px;
+    font-size: 20px; line-height: 1.45;
   }
-  .wrap { max-width: 1060px; margin: 0 auto; }
-  h1 { margin: 0; font-size: 32px; color: #F5A623; text-align: center; }
-  .subtitle { margin: 4px 0 20px; color: #94a3b8; font-size: 17px; text-align: center; }
+  .band { background: linear-gradient(135deg, #1a3a6b 0%, #2d6be4 100%); color: #fff; padding: 22px 16px 26px; margin-bottom: 22px; }
+  .band .in { max-width: 1060px; margin: 0 auto; }
+  .band .kicker { font-size: 17px; font-weight: 600; letter-spacing: .4px; opacity: 1; }
+  h1 { margin: 2px 0 0; font-size: 36px; color: #fff; line-height: 1.15; }
+  .subtitle { margin: 4px 0 0; color: #fff; font-size: 19px; }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 16px; }
   .hidden { display: none !important; }
-  button { font-family: inherit; cursor: pointer; }
+  button { font-family: inherit; cursor: pointer; color: inherit; }
+  :focus-visible { outline: 4px solid var(--blue-2); outline-offset: 2px; }
 
   .card {
-    background: #142850; border: 2px solid #2d4f8e; border-radius: 14px;
-    padding: 18px 20px; margin-bottom: 18px;
+    background: var(--card); border: 2px solid var(--line); border-radius: 14px;
+    padding: 20px 22px; margin-bottom: 18px; box-shadow: 0 2px 0 rgba(19,33,63,.08);
   }
-  .card h2 { margin: 0 0 12px; font-size: 22px; color: #F5A623; }
-  .card h3 { margin: 16px 0 8px; font-size: 18px; color: #94a3b8; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+  .card h2 { margin: 0 0 12px; font-size: 24px; color: var(--blue); }
+  .card h3 { margin: 18px 0 8px; font-size: 17px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
 
   /* level picker */
   .levels { display: flex; flex-wrap: wrap; gap: 10px; }
   .lvlbtn {
     flex: 1 1 150px; padding: 12px 10px; border-radius: 12px;
-    background: #0f1a2e; color: #f1f5f9; border: 3px solid #2d4f8e;
-    font-size: 19px; font-weight: 700;
+    background: var(--card); color: var(--ink); border: 3px solid var(--line);
+    font-size: 20px; font-weight: 700;
   }
-  .lvlbtn small { display: block; font-weight: 400; color: #94a3b8; font-size: 15px; margin-top: 2px; }
-  .lvlbtn.on.mild   { border-color: #4ade80; background: #143a2a; }
-  .lvlbtn.on.medium { border-color: #F5A623; background: #3a2e12; }
-  .lvlbtn.on.spicy  { border-color: #f87171; background: #3d1a1f; }
-  .lvlbtn.on.mix    { border-color: #a78bfa; background: #2a2150; }
+  .lvlbtn small { display: block; font-weight: 400; color: var(--muted); font-size: 16px; margin-top: 2px; }
+  .lvlbtn.on.mild   { border-color: var(--mild);   background: #e3f6ea; }
+  .lvlbtn.on.medium { border-color: var(--medium); background: #fff1dc; }
+  .lvlbtn.on.spicy  { border-color: var(--spicy);  background: #fde8ec; }
+  .lvlbtn.on.mix    { border-color: var(--purple); background: #efe8fd; }
 
   /* section grid */
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
   .secbtn {
     text-align: left; padding: 12px 14px; border-radius: 12px;
-    background: #0f1a2e; color: #f1f5f9; border: 2px solid #2d4f8e; font-size: 17px;
-    transition: border-color .15s, transform .1s;
+    background: var(--card); color: var(--ink); border: 2px solid var(--line); font-size: 18px;
+    transition: border-color .15s, transform .1s, background .15s;
   }
-  .secbtn:hover { border-color: #60a5fa; transform: translateY(-1px); }
-  .secbtn b { color: #60a5fa; margin-right: 6px; }
-  .secbtn .done { float: right; color: #4ade80; font-size: 15px; }
+  .secbtn:hover { border-color: var(--blue-2); background: var(--walk-bg); transform: translateY(-1px); }
+  .secbtn b { color: var(--blue); margin-right: 6px; }
+  .secbtn .done { float: right; color: var(--ok); font-size: 16px; font-weight: 700; }
   .revbtn {
     text-align: left; padding: 14px 16px; border-radius: 12px; font-size: 18px;
-    background: #2a2150; color: #f1f5f9; border: 2px solid #a78bfa;
+    background: #f3eefd; color: var(--ink); border: 2px solid var(--purple);
   }
-  .revbtn:hover { background: #352a66; }
-  .revbtn b { color: #F5A623; display: block; font-size: 20px; }
-  .revbtn span { color: #cbd5e1; font-size: 15px; }
+  .revbtn:hover { background: #e8defc; }
+  .revbtn b { color: var(--purple); display: block; font-size: 21px; }
+  .revbtn span { color: var(--muted); font-size: 16px; }
 
   /* practice top bar */
   .topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
   .back {
-    background: #0f1a2e; color: #f1f5f9; border: 2px solid #2d4f8e; border-radius: 10px;
-    padding: 8px 14px; font-size: 17px;
+    background: var(--card); color: var(--blue); border: 2px solid var(--blue); border-radius: 10px;
+    padding: 8px 14px; font-size: 18px; font-weight: 600;
   }
-  .back:hover { border-color: #60a5fa; }
-  .ptitle { flex: 1; font-size: 22px; font-weight: 700; color: #F5A623; }
-  .stats { font-size: 17px; color: #cbd5e1; display: flex; gap: 14px; flex-wrap: wrap; }
-  .stats b { color: #f1f5f9; }
+  .back:hover { background: var(--walk-bg); }
+  .ptitle { flex: 1; font-size: 24px; font-weight: 700; color: var(--ink); }
+  .stats { font-size: 18px; color: var(--muted); display: flex; gap: 14px; flex-wrap: wrap; }
+  .stats b { color: var(--ink); }
   .minilv { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
-  .minilv .lvlbtn { flex: 0 1 auto; padding: 6px 14px; font-size: 16px; border-width: 2px; }
+  .minilv .lvlbtn { flex: 0 1 auto; padding: 6px 14px; font-size: 17px; border-width: 2px; }
 
   /* question card */
   .qtag { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-  .chip { padding: 4px 12px; border-radius: 999px; font-size: 15px; font-weight: 700; background: #0f1a2e; border: 2px solid #2d4f8e; color: #cbd5e1; }
-  .chip.mild { border-color: #4ade80; color: #4ade80; }
-  .chip.medium { border-color: #F5A623; color: #F5A623; }
-  .chip.spicy { border-color: #f87171; color: #f87171; }
-  .prompt { font-size: 23px; line-height: 1.5; margin-bottom: 12px; }
-  .prompt b { color: #F5A623; }
+  .chip { padding: 4px 12px; border-radius: 999px; font-size: 16px; font-weight: 700; background: var(--inset); border: 2px solid var(--line); color: var(--muted); }
+  .chip.mild { border-color: var(--mild); color: var(--mild); background: #fff; }
+  .chip.medium { border-color: var(--medium); color: var(--medium); background: #fff; }
+  .chip.spicy { border-color: var(--spicy); color: var(--spicy); background: #fff; }
+  .prompt { font-size: 25px; line-height: 1.5; margin-bottom: 14px; }
+  .prompt b { color: var(--blue); }
   .vis { margin: 6px 0 16px; overflow-x: auto; }
-  .rt { white-space: nowrap; font-weight: 700; color: #f1f5f9; }
-  .note { color: #94a3b8; font-size: 16px; margin-top: 4px; }
+  .rt { white-space: nowrap; font-weight: 700; color: inherit; }
+  .note { color: var(--muted); font-size: 17px; margin-top: 4px; }
 
   .fr { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.05; margin: 0 2px; font-weight: 700; }
   .fr > span:last-child { border-top: 2px solid currentColor; padding-top: 1px; }
 
   /* answer area */
-  .answer { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; background: #0f1a2e; border-radius: 12px; padding: 14px 16px; }
-  .fields { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 24px; font-weight: 700; }
+  .answer { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; background: var(--inset); border: 2px solid #c9d5ea; border-radius: 12px; padding: 14px 16px; }
+  .fields { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 26px; font-weight: 700; }
   .fields.list { flex-direction: column; align-items: flex-start; gap: 10px; }
   .frow { display: flex; align-items: center; gap: 8px; }
-  .frow .lab { font-size: 19px; font-weight: 600; color: #cbd5e1; min-width: 0; }
+  .frow .lab { font-size: 20px; font-weight: 600; color: var(--ink); min-width: 0; }
   .ffrac { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; }
-  .ffrac .bar { width: 100%; height: 3px; background: #f1f5f9; border-radius: 2px; }
+  .ffrac .bar { width: 100%; height: 4px; background: var(--ink); border-radius: 2px; }
   input.ans {
-    width: 120px; font-size: 24px; font-weight: 700; padding: 6px 10px; text-align: center;
-    background: #142850; color: #f1f5f9; border: 3px solid #2d4f8e; border-radius: 10px; font-family: inherit;
+    width: 124px; font-size: 26px; font-weight: 700; padding: 6px 10px; text-align: center;
+    background: #fff; color: var(--ink); border: 3px solid var(--field); border-radius: 10px; font-family: inherit;
   }
-  input.ans:focus { outline: none; border-color: #60a5fa; }
-  input.ans.ok  { border-color: #4ade80; }
-  input.ans.bad { border-color: #f87171; }
-  .opsel { display: inline-flex; border: 3px solid #2d4f8e; border-radius: 10px; overflow: hidden; }
-  .opsel button { background: #142850; color: #94a3b8; border: none; font-size: 26px; font-weight: 800; width: 52px; padding: 4px 0; font-family: inherit; }
-  .opsel button + button { border-left: 3px solid #2d4f8e; }
-  .opsel button.on { background: #F5A623; color: #1F3864; }
-  .opsel.need { border-color: #f87171; }
+  input.ans:focus { outline: none; border-color: var(--blue-2); box-shadow: 0 0 0 4px rgba(45,107,228,.25); }
+  input.ans.ok  { border-color: var(--ok-line); background: var(--ok-bg); }
+  input.ans.bad { border-color: var(--bad-line); background: var(--bad-bg); }
+  .opsel { display: inline-flex; border: 3px solid var(--field); border-radius: 10px; overflow: hidden; }
+  .opsel button { background: #fff; color: var(--muted); border: none; font-size: 26px; font-weight: 800; width: 52px; padding: 4px 0; font-family: inherit; }
+  .opsel button + button { border-left: 3px solid var(--field); }
+  .opsel button.on { background: var(--blue); color: #fff; }
+  .opsel.need { border-color: var(--bad-line); }
   .check {
-    background: #F5A623; color: #1F3864; border: none; border-radius: 10px;
-    padding: 10px 26px; font-size: 21px; font-weight: 800;
+    background: var(--blue); color: #fff; border: none; border-radius: 10px;
+    padding: 10px 28px; font-size: 22px; font-weight: 800;
   }
-  .check:hover { filter: brightness(1.08); }
+  .check:hover { background: #1a43a3; }
   .mcopts { display: flex; flex-direction: column; gap: 10px; width: 100%; }
   .mcopt {
-    text-align: left; padding: 12px 16px; border-radius: 10px; font-size: 20px;
-    background: #142850; color: #f1f5f9; border: 3px solid #2d4f8e;
+    text-align: left; padding: 12px 16px; border-radius: 10px; font-size: 21px;
+    background: #fff; color: var(--ink); border: 3px solid var(--field);
   }
-  .mcopt:hover:not(:disabled) { border-color: #60a5fa; }
-  .mcopt .let { color: #F5A623; font-weight: 800; margin-right: 10px; }
-  .mcopt.ok { border-color: #4ade80; background: #143a2a; }
-  .mcopt.bad { border-color: #f87171; background: #3d1a1f; opacity: .8; }
+  .mcopt:hover:not(:disabled) { border-color: var(--blue-2); }
+  .mcopt .let { color: var(--blue); font-weight: 800; margin-right: 10px; }
+  .mcopt.ok { border-color: var(--ok-line); background: var(--ok-bg); }
+  .mcopt.bad { border-color: var(--bad-line); background: var(--bad-bg); text-decoration: line-through; text-decoration-thickness: 2px; }
   .mcopt:disabled { cursor: default; }
-  .typehelp { color: #94a3b8; font-size: 15px; width: 100%; }
+  .typehelp { color: var(--muted); font-size: 16px; width: 100%; }
 
   /* feedback */
-  .fb { margin-top: 14px; font-size: 21px; font-weight: 700; min-height: 0; }
-  .fb.ok { color: #4ade80; }
-  .fb.bad { color: #f87171; }
+  .fb { margin-top: 14px; font-size: 22px; font-weight: 700; min-height: 0; }
+  .fb.ok { color: var(--ok); }
+  .fb.bad { color: var(--bad); }
   .hint, .walk {
-    margin-top: 12px; border-radius: 12px; padding: 14px 16px; font-size: 19px; line-height: 1.5;
+    margin-top: 12px; border-radius: 12px; padding: 14px 16px; font-size: 20px; line-height: 1.5;
   }
-  .hint { background: #3a2e12; border: 2px solid #F5A623; }
-  .hint .h { color: #F5A623; font-weight: 800; margin-right: 6px; }
-  .hint .trap { display: block; margin-bottom: 6px; color: #fcd9a0; }
-  .walk { background: #0f1a2e; border: 2px solid #60a5fa; }
-  .walk h4 { margin: 0 0 10px; color: #60a5fa; font-size: 19px; }
+  .hint { background: var(--hint-bg); border: 3px solid var(--gold-line); border-left-width: 10px; }
+  .hint .h { color: var(--amber); font-weight: 800; margin-right: 6px; }
+  .hint .trap { display: block; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 2px dashed var(--gold-line); color: var(--bad); font-weight: 600; }
+  .walk { background: var(--walk-bg); border: 3px solid var(--blue-2); border-left-width: 10px; }
+  .walk h4 { margin: 0 0 10px; color: var(--blue); font-size: 20px; }
   .walk ol { margin: 0; padding-left: 26px; }
   .walk li { margin-bottom: 10px; }
   .walk li:last-child { margin-bottom: 0; }
-  .walk li.final { color: #4ade80; font-weight: 700; }
+  .walk li.final { color: var(--ok); font-weight: 700; }
   .walk .nextstep {
-    margin-top: 10px; background: #60a5fa; color: #0f1a2e; border: none; border-radius: 8px;
-    padding: 8px 18px; font-size: 18px; font-weight: 800;
+    margin-top: 10px; background: var(--blue); color: #fff; border: none; border-radius: 8px;
+    padding: 8px 18px; font-size: 19px; font-weight: 800;
   }
 
   .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
   .act {
-    padding: 10px 18px; border-radius: 10px; font-size: 18px; font-weight: 700;
-    background: #0f1a2e; color: #f1f5f9; border: 2px solid #2d4f8e;
+    padding: 10px 18px; border-radius: 10px; font-size: 19px; font-weight: 700;
+    background: #fff; color: var(--ink); border: 2px solid var(--field);
   }
-  .act:hover { border-color: #60a5fa; }
-  .act.walkbtn { border-color: #60a5fa; color: #60a5fa; }
-  .act.primary { border-color: #F5A623; color: #F5A623; }
+  .act:hover { border-color: var(--blue-2); background: var(--walk-bg); }
+  .act.walkbtn { border-color: var(--blue); color: var(--blue); }
+  .act.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .act.primary:hover { background: #1a43a3; }
   .act.pulse { animation: pulse 1.2s ease-in-out 3; }
-  @keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(96,165,250,.35); } }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(45,107,228,.35); } }
 
   /* visuals */
-  .tape { display: inline-flex; border: 3px solid #f1f5f9; border-radius: 6px; overflow: hidden; }
-  .tape div { width: 40px; height: 40px; border-right: 2px solid #0f1a2e; }
+  .tape { display: inline-flex; border: 3px solid var(--ink); border-radius: 6px; overflow: hidden; }
+  .tape div { width: 40px; height: 40px; border-right: 2px solid var(--ink); }
   .tape div:last-child { border-right: none; }
-  .tapekey { display: flex; gap: 16px; margin-top: 6px; font-size: 16px; color: #cbd5e1; }
-  .tapekey i { display: inline-block; width: 16px; height: 16px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; }
-  table.rtab { border-collapse: collapse; font-size: 21px; background: #0f1a2e; }
-  table.rtab th, table.rtab td { border: 2px solid #2d4f8e; padding: 8px 16px; text-align: center; min-width: 64px; }
-  table.rtab th { color: #94a3b8; text-align: left; font-weight: 600; font-size: 17px; }
+  .tapekey { display: flex; gap: 16px; margin-top: 6px; font-size: 17px; color: var(--ink); }
+  .tapekey i { display: inline-block; width: 16px; height: 16px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; border: 2px solid var(--ink); }
+  table.rtab { border-collapse: collapse; font-size: 22px; background: #fff; }
+  table.rtab th, table.rtab td { border: 2px solid var(--line); padding: 8px 16px; text-align: center; min-width: 64px; }
+  table.rtab th { color: var(--muted); background: var(--inset); text-align: left; font-weight: 600; font-size: 18px; }
   table.rtab td { font-weight: 700; }
-  .blank { color: #F5A623; font-weight: 800; }
+  .blank { background: var(--gold); color: var(--ink); font-weight: 800; padding: 0 8px; border-radius: 6px; }
   svg text { font-family: 'Segoe UI', system-ui, sans-serif; }
   svg.dnl { width: 100%; max-width: 720px; height: auto; display: block; }
 
-  .foot { text-align: center; color: #94a3b8; font-size: 15px; margin-top: 24px; }
-  .foot a { color: #F5A623; text-decoration: none; }
-  .foot a:hover { text-decoration: underline; }
+  .foot { text-align: center; color: var(--muted); font-size: 16px; margin-top: 24px; }
+  .foot a { color: var(--blue); font-weight: 600; }
   .confetti { position: fixed; pointer-events: none; font-size: 28px; animation: fall 1.1s ease-out forwards; z-index: 10; }
   @keyframes fall { from { transform: translateY(0) rotate(0); opacity: 1; } to { transform: translateY(160px) rotate(200deg); opacity: 0; } }
 </style>
 </head>
 <body>
-<div class="wrap">
+<header class="band"><div class="in">
+  <div class="kicker">Mr. J's Math 8 &middot; Unit 4</div>
   <h1>Unit 4 Review Practice</h1>
-  <div class="subtitle">Percents · Unit 4 · Grade 8</div>
+  <div class="subtitle">Percents</div>
+</div></header>
+<div class="wrap">
 
   <!-- ═════════ HOME ═════════ -->
   <div id="home">
@@ -254,7 +272,7 @@ function mc(correct, wrongs) { wrongs = [...new Set(wrongs)].filter(w => w !== c
 const mcFixed = (opts, c) => ({ type: 'mc', opts, c });
 
 /* ── visuals ── */
-const COLORS = [['green', '#4ade80'], ['yellow', '#facc15'], ['red', '#f87171'], ['blue', '#60a5fa'], ['purple', '#a78bfa'], ['white', '#e2e8f0'], ['orange', '#fb923c']];
+const COLORS = [['green', '#16a34a'], ['yellow', '#facc15'], ['red', '#dc2626'], ['blue', '#2563eb'], ['purple', '#7c3aed'], ['white', '#ffffff'], ['orange', '#ea580c']];
 function twoColors() { const s = shuffle(COLORS); return [s[0], s[1]]; }
 function tape(parts) {
   let cells = '', key = '';
@@ -274,17 +292,17 @@ function dnl(pos, top, bot, tName, bName) {
   const L = 150, Rr = 680, max = Math.max(...pos), x = p => L + (p / max) * (Rr - L);
   const lab = (v, X, Y) => {
     const isB = typeof v === 'string' && /^[A-D?]$/.test(v);
-    return `<text x="${X}" y="${Y}" text-anchor="middle" font-size="20" font-weight="700" fill="${isB ? '#F5A623' : '#f1f5f9'}">${typeof v === 'number' ? f(v) : v}</text>`;
+    return `<text x="${X}" y="${Y}" text-anchor="middle" font-size="20" font-weight="700" fill="${isB ? '#9a4a00' : '#13213f'}">${typeof v === 'number' ? f(v) : v}</text>`;
   };
   let s = `<svg class="dnl" viewBox="0 0 720 150">`;
-  s += `<text x="${L - 22}" y="62" text-anchor="end" font-size="17" fill="#60a5fa">${tName}</text>`;
-  s += `<text x="${L - 22}" y="112" text-anchor="end" font-size="17" fill="#a78bfa">${bName}</text>`;
-  s += `<line x1="${L - 10}" y1="55" x2="${Rr + 20}" y2="55" stroke="#60a5fa" stroke-width="4"/>`;
-  s += `<line x1="${L - 10}" y1="105" x2="${Rr + 20}" y2="105" stroke="#a78bfa" stroke-width="4"/>`;
+  s += `<text x="${L - 22}" y="62" text-anchor="end" font-size="18" font-weight="700" fill="#1f4fbf">${tName}</text>`;
+  s += `<text x="${L - 22}" y="112" text-anchor="end" font-size="18" font-weight="700" fill="#5b2bb5">${bName}</text>`;
+  s += `<line x1="${L - 10}" y1="55" x2="${Rr + 20}" y2="55" stroke="#2d6be4" stroke-width="5"/>`;
+  s += `<line x1="${L - 10}" y1="105" x2="${Rr + 20}" y2="105" stroke="#7c3aed" stroke-width="5"/>`;
   pos.forEach((p, i) => {
     const X = x(p);
-    s += `<line x1="${X}" y1="45" x2="${X}" y2="65" stroke="#f1f5f9" stroke-width="3"/>`;
-    s += `<line x1="${X}" y1="95" x2="${X}" y2="115" stroke="#f1f5f9" stroke-width="3"/>`;
+    s += `<line x1="${X}" y1="45" x2="${X}" y2="65" stroke="#13213f" stroke-width="3"/>`;
+    s += `<line x1="${X}" y1="95" x2="${X}" y2="115" stroke="#13213f" stroke-width="3"/>`;
     s += lab(top[i], X, 34) + lab(bot[i], X, 140);
   });
   return s + '</svg>';
@@ -293,9 +311,9 @@ function hgrid(n) {
   let s = `<svg viewBox="0 0 252 252" width="252" height="252">`;
   for (let i = 0; i < 100; i++) {
     const c = Math.floor(i / 10), r = i % 10;
-    s += `<rect x="${1 + c * 25}" y="${1 + r * 25}" width="25" height="25" fill="${i < n ? '#60a5fa' : '#0f1a2e'}" stroke="#2d4f8e" stroke-width="1.5"/>`;
+    s += `<rect x="${1 + c * 25}" y="${1 + r * 25}" width="25" height="25" fill="${i < n ? '#2d6be4' : '#ffffff'}" stroke="#9fb3d6" stroke-width="1.5"/>`;
   }
-  return s + `<rect x="1" y="1" width="250" height="250" fill="none" stroke="#f1f5f9" stroke-width="2"/></svg>`;
+  return s + `<rect x="1" y="1" width="250" height="250" fill="none" stroke="#13213f" stroke-width="2"/></svg>`;
 }
 
 /* ── shared step text ── */
@@ -326,9 +344,9 @@ function grids(n) {
     let s = `<svg viewBox="0 0 ${W} ${W}" width="${W}" height="${W}">`;
     for (let i = 0; i < 100; i++) {
       const c = Math.floor(i / 10), r = i % 10;
-      s += `<rect x="${2 + c * sz}" y="${2 + r * sz}" width="${sz}" height="${sz}" fill="${i < k ? '#60a5fa' : '#0f1a2e'}" stroke="#2d4f8e" stroke-width="1.2"/>`;
+      s += `<rect x="${2 + c * sz}" y="${2 + r * sz}" width="${sz}" height="${sz}" fill="${i < k ? '#2d6be4' : '#ffffff'}" stroke="#9fb3d6" stroke-width="1.2"/>`;
     }
-    out += s + `<rect x="2" y="2" width="${sz * 10}" height="${sz * 10}" fill="none" stroke="#f1f5f9" stroke-width="2.5"/></svg>`;
+    out += s + `<rect x="2" y="2" width="${sz * 10}" height="${sz * 10}" fill="none" stroke="#13213f" stroke-width="2.5"/></svg>`;
   }
   return out + '</div>';
 }
@@ -336,10 +354,10 @@ function grids(n) {
 function thou(n) {
   const W = 260;
   let s = `<svg viewBox="0 0 ${W + 220} ${W + 20}" width="${W + 220}" height="${W + 20}" style="max-width:100%">`;
-  for (let i = 0; i < 10; i++) s += `<rect x="${10 + i * W / 10}" y="10" width="${W / 10}" height="${W}" fill="${i < n ? '#60a5fa' : '#0f1a2e'}" stroke="#2d4f8e" stroke-width="2"/>`;
-  s += `<rect x="10" y="10" width="${W}" height="${W}" fill="none" stroke="#f1f5f9" stroke-width="4"/>`;
-  s += `<text x="${W + 30}" y="${W / 2}" font-size="19" fill="#F5A623" font-weight="700">This whole</text>`;
-  s += `<text x="${W + 30}" y="${W / 2 + 26}" font-size="19" fill="#F5A623" font-weight="700">square is 1%</text>`;
+  for (let i = 0; i < 10; i++) s += `<rect x="${10 + i * W / 10}" y="10" width="${W / 10}" height="${W}" fill="${i < n ? '#2d6be4' : '#ffffff'}" stroke="#9fb3d6" stroke-width="2"/>`;
+  s += `<rect x="10" y="10" width="${W}" height="${W}" fill="none" stroke="#13213f" stroke-width="4"/>`;
+  s += `<text x="${W + 30}" y="${W / 2}" font-size="19" fill="#9a4a00" font-weight="700">This whole</text>`;
+  s += `<text x="${W + 30}" y="${W / 2 + 26}" font-size="19" fill="#9a4a00" font-weight="700">square is 1%</text>`;
   return s + '</svg>';
 }
 const fracS = (n, d) => ({ type: 'fields', layout: 'frac', f: [{ v: n }, { v: d }] }); // exact: simplest form only
@@ -1364,7 +1382,46 @@ function checkFields() {
     ok = each.every(Boolean);
   }
   S.inputs.forEach((inp, i) => { inp.classList.remove('ok', 'bad'); inp.classList.add(each[i] ? 'ok' : 'bad'); });
-  result(ok, ok ? null : ((p.trap ? p.trap(vals) : null) || note));
+  result(ok, ok ? null : ((p.trap ? p.trap(vals) : null) || note || diagnose(p, vals, each)));
+}
+
+/* ── generic mistake detectors: run when no written trap matches ── */
+function diagNum(v, a, tol) {
+  if (a === 0 || !isFinite(v)) return null;
+  for (const k of [10, 100, 1000]) {
+    if (near(v, a * k, tol * k)) return `Your digits look right, but your answer is ${k} times too big. Check place value and where the decimal point goes.`;
+    if (near(v, a / k, tol)) return `Your digits look right, but your answer is ${k} times too small. Check place value and where the decimal point goes.`;
+  }
+  if (Math.abs(a) !== 1 && near(v, 1 / a, Math.max(tol, 1e-4))) return `Your answer is upside down. Check which number you divided by which.`;
+  if (v !== 0 && near(v, -a, tol)) return `Right size, wrong sign. Check whether the answer should be positive or negative.`;
+  if (Math.abs(v - a) / Math.abs(a) < 0.02) return `Very close. Check your arithmetic, and don't round until the last step.`;
+  return null;
+}
+function diagnose(p, vals, each) {
+  const A = p.ans, F = A.f;
+  if (A.layout === 'ratio' && F.length === 2) {
+    const [x, y] = F.map(q => q.v), [u, w] = vals;
+    if (x !== y && near(u, y, 1e-6) && near(w, x, 1e-6)) return `Your terms are switched. The first thing named in the question gets the first term.`;
+    if (w !== 0 && near(u * y, w * x, 1e-6)) {
+      const simplest = Number.isInteger(x) && Number.isInteger(y) && gcd(x, y) === 1;
+      const g = Number.isInteger(u) && Number.isInteger(w) ? gcd(u, w) : 0;
+      if (simplest && g > 1) return `That ratio is equivalent, but it isn't in simplest form yet. ${f(u)} and ${f(w)} can both still be divided by ${g}.`;
+      return `That ratio is equivalent, but the question asks for different terms. Look again at the number the question gives you.`;
+    }
+    if (!near(u, x, 1e-6) && near(u - x, w - y, 1e-6)) return `It looks like you added or subtracted the same amount on both terms. Equivalent ratios come from multiplying or dividing both terms by the same number.`;
+    if (each[0] !== each[1]) return `One term is right and one is not. Whatever you do to one term, do the same to the other.`;
+    return null;
+  }
+  if (A.layout === 'frac' && F.length === 2) {
+    const [n, d] = F.map(q => q.v), [u, w] = vals;
+    if (u !== 0 && n !== d && near(u * n, w * d, 1e-6)) return `Your fraction is upside down. The part goes on top and the whole goes on the bottom.`;
+    return null;
+  }
+  const i = each.findIndex(ok => !ok);
+  if (i < 0 || F[i].factor) return null;
+  const q = F[i], tol = q.tol != null ? q.tol : (q.money ? .005 : 1e-6);
+  const msg = diagNum(vals[i], q.v, tol);
+  return msg && F.length > 1 && q.lab ? `${q.lab.replace(/<[^>]+>/g, '').replace(/[:=]\s*$/, '').trim()}: ${msg}` : msg;
 }
 
 function checkMC(i, btn) {
