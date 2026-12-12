@@ -10,7 +10,7 @@ Elk Island Public Schools · Mathematics 8 · 2026-27
 Textbook: Math Focus 8 (Nelson). Rational and Irrational Numbers, Linear Equations and
 Linear Functions are PILOT units on draft outcomes with no fully aligned textbook chapter.
 
-## Unit numbering — UNRESOLVED, check before creating a file
+## Unit numbering
 Andrew reordered the course on 2026-10-04 to follow Math Focus 8 chapter order:
 
 | Unit | Title |
@@ -26,10 +26,11 @@ Andrew reordered the course on 2026-10-04 to follow Math Focus 8 chapter order:
 | 9 | Linear Functions and Graphing (pilot) |
 | 10 | 3-D Objects and Views |
 
-The site has NOT been renumbered yet: `index.html` card titles and the existing `unit2/`
-(Integers) and `unit3/` (Fractions) folders still follow the old order. Until Andrew decides
-how to renumber, confirm the unit number with him before naming a new file, and don't put a
-unit number in a widget's subtitle.
+The site was renumbered to this order on 2026-12-12 (Andrew's decision): index cards follow
+this table, Integers widgets moved from `unit2/` to `unit6/`, Fraction Strips from `unit3/` to
+`unit2/`. Use this table for every new file. The old paths (`unit2/Unit2_IntegerChips.html`,
+`Unit2_MultiplicationGroups.html`, `Unit2_AreaModel.html`, `unit3/Unit3_FractionStrips.html`) are
+redirect stubs so links already shared with students keep working; don't delete them.
 
 ## File naming convention
 ```

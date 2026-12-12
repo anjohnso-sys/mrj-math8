@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit 4 Review Practice — Mr. J's Math 8</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 22px 16px 48px;
+    background: #1F3864; color: #f1f5f9;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 19px;
+  }
+  .wrap { max-width: 1060px; margin: 0 auto; }
+  h1 { margin: 0; font-size: 32px; color: #F5A623; text-align: center; }
+  .subtitle { margin: 4px 0 20px; color: #94a3b8; font-size: 17px; text-align: center; }
+  .hidden { display: none !important; }
+  button { font-family: inherit; cursor: pointer; }
+
+  .card {
+    background: #142850; border: 2px solid #2d4f8e; border-radius: 14px;
+    padding: 18px 20px; margin-bottom: 18px;
+  }
+  .card h2 { margin: 0 0 12px; font-size: 22px; color: #F5A623; }
+  .card h3 { margin: 16px 0 8px; font-size: 18px; color: #94a3b8; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+
+  /* level picker */
+  .levels { display: flex; flex-wrap: wrap; gap: 10px; }
+  .lvlbtn {
+    flex: 1 1 150px; padding: 12px 10px; border-radius: 12px;
+    background: #0f1a2e; color: #f1f5f9; border: 3px solid #2d4f8e;
+    font-size: 19px; font-weight: 700;
+  }
+  .lvlbtn small { display: block; font-weight: 400; color: #94a3b8; font-size: 15px; margin-top: 2px; }
+  .lvlbtn.on.mild   { border-color: #4ade80; background: #143a2a; }
+  .lvlbtn.on.medium { border-color: #F5A623; background: #3a2e12; }
+  .lvlbtn.on.spicy  { border-color: #f87171; background: #3d1a1f; }
+  .lvlbtn.on.mix    { border-color: #a78bfa; background: #2a2150; }
+
+  /* section grid */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+  .secbtn {
+    text-align: left; padding: 12px 14px; border-radius: 12px;
+    background: #0f1a2e; color: #f1f5f9; border: 2px solid #2d4f8e; font-size: 17px;
+    transition: border-color .15s, transform .1s;
+  }
+  .secbtn:hover { border-color: #60a5fa; transform: translateY(-1px); }
+  .secbtn b { color: #60a5fa; margin-right: 6px; }
+  .secbtn .done { float: right; color: #4ade80; font-size: 15px; }
+  .revbtn {
+    text-align: left; padding: 14px 16px; border-radius: 12px; font-size: 18px;
+    background: #2a2150; color: #f1f5f9; border: 2px solid #a78bfa;
+  }
+  .revbtn:hover { background: #352a66; }
+  .revbtn b { color: #F5A623; display: block; font-size: 20px; }
+  .revbtn span { color: #cbd5e1; font-size: 15px; }
+
+  /* practice top bar */
+  .topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .back {
+    background: #0f1a2e; color: #f1f5f9; border: 2px solid #2d4f8e; border-radius: 10px;
+    padding: 8px 14px; font-size: 17px;
+  }
+  .back:hover { border-color: #60a5fa; }
+  .ptitle { flex: 1; font-size: 22px; font-weight: 700; color: #F5A623; }
+  .stats { font-size: 17px; color: #cbd5e1; display: flex; gap: 14px; flex-wrap: wrap; }
+  .stats b { color: #f1f5f9; }
+  .minilv { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .minilv .lvlbtn { flex: 0 1 auto; padding: 6px 14px; font-size: 16px; border-width: 2px; }
+
+  /* question card */
+  .qtag { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .chip { padding: 4px 12px; border-radius: 999px; font-size: 15px; font-weight: 700; background: #0f1a2e; border: 2px solid #2d4f8e; color: #cbd5e1; }
+  .chip.mild { border-color: #4ade80; color: #4ade80; }
+  .chip.medium { border-color: #F5A623; color: #F5A623; }
+  .chip.spicy { border-color: #f87171; color: #f87171; }
+  .prompt { font-size: 23px; line-height: 1.5; margin-bottom: 12px; }
+  .prompt b { color: #F5A623; }
+  .vis { margin: 6px 0 16px; overflow-x: auto; }
+  .rt { white-space: nowrap; font-weight: 700; color: #f1f5f9; }
+  .note { color: #94a3b8; font-size: 16px; margin-top: 4px; }
+
+  .fr { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.05; margin: 0 2px; font-weight: 700; }
+  .fr > span:last-child { border-top: 2px solid currentColor; padding-top: 1px; }
+
+  /* answer area */
+  .answer { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; background: #0f1a2e; border-radius: 12px; padding: 14px 16px; }
+  .fields { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 24px; font-weight: 700; }
+  .fields.list { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .frow { display: flex; align-items: center; gap: 8px; }
+  .frow .lab { font-size: 19px; font-weight: 600; color: #cbd5e1; min-width: 0; }
+  .ffrac { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; }
+  .ffrac .bar { width: 100%; height: 3px; background: #f1f5f9; border-radius: 2px; }
+  input.ans {
+    width: 120px; font-size: 24px; font-weight: 700; padding: 6px 10px; text-align: center;
+    background: #142850; color: #f1f5f9; border: 3px solid #2d4f8e; border-radius: 10px; font-family: inherit;
+  }
+  input.ans:focus { outline: none; border-color: #60a5fa; }
+  input.ans.ok  { border-color: #4ade80; }
+  input.ans.bad { border-color: #f87171; }
+  .opsel { display: inline-flex; border: 3px solid #2d4f8e; border-radius: 10px; overflow: hidden; }
+  .opsel button { background: #142850; color: #94a3b8; border: none; font-size: 26px; font-weight: 800; width: 52px; padding: 4px 0; font-family: inherit; }
+  .opsel button + button { border-left: 3px solid #2d4f8e; }
+  .opsel button.on { background: #F5A623; color: #1F3864; }
+  .opsel.need { border-color: #f87171; }
+  .check {
+    background: #F5A623; color: #1F3864; border: none; border-radius: 10px;
+    padding: 10px 26px; font-size: 21px; font-weight: 800;
+  }
+  .check:hover { filter: brightness(1.08); }
+  .mcopts { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+  .mcopt {
+    text-align: left; padding: 12px 16px; border-radius: 10px; font-size: 20px;
+    background: #142850; color: #f1f5f9; border: 3px solid #2d4f8e;
+  }
+  .mcopt:hover:not(:disabled) { border-color: #60a5fa; }
+  .mcopt .let { color: #F5A623; font-weight: 800; margin-right: 10px; }
+  .mcopt.ok { border-color: #4ade80; background: #143a2a; }
+  .mcopt.bad { border-color: #f87171; background: #3d1a1f; opacity: .8; }
+  .mcopt:disabled { cursor: default; }
+  .typehelp { color: #94a3b8; font-size: 15px; width: 100%; }
+
+  /* feedback */
+  .fb { margin-top: 14px; font-size: 21px; font-weight: 700; min-height: 0; }
+  .fb.ok { color: #4ade80; }
+  .fb.bad { color: #f87171; }
+  .hint, .walk {
+    margin-top: 12px; border-radius: 12px; padding: 14px 16px; font-size: 19px; line-height: 1.5;
+  }
+  .hint { background: #3a2e12; border: 2px solid #F5A623; }
+  .hint .h { color: #F5A623; font-weight: 800; margin-right: 6px; }
+  .hint .trap { display: block; margin-bottom: 6px; color: #fcd9a0; }
+  .walk { background: #0f1a2e; border: 2px solid #60a5fa; }
+  .walk h4 { margin: 0 0 10px; color: #60a5fa; font-size: 19px; }
+  .walk ol { margin: 0; padding-left: 26px; }
+  .walk li { margin-bottom: 10px; }
+  .walk li:last-child { margin-bottom: 0; }
+  .walk li.final { color: #4ade80; font-weight: 700; }
+  .walk .nextstep {
+    margin-top: 10px; background: #60a5fa; color: #0f1a2e; border: none; border-radius: 8px;
+    padding: 8px 18px; font-size: 18px; font-weight: 800;
+  }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .act {
+    padding: 10px 18px; border-radius: 10px; font-size: 18px; font-weight: 700;
+    background: #0f1a2e; color: #f1f5f9; border: 2px solid #2d4f8e;
+  }
+  .act:hover { border-color: #60a5fa; }
+  .act.walkbtn { border-color: #60a5fa; color: #60a5fa; }
+  .act.primary { border-color: #F5A623; color: #F5A623; }
+  .act.pulse { animation: pulse 1.2s ease-in-out 3; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(96,165,250,.35); } }
+
+  /* visuals */
+  .tape { display: inline-flex; border: 3px solid #f1f5f9; border-radius: 6px; overflow: hidden; }
+  .tape div { width: 40px; height: 40px; border-right: 2px solid #0f1a2e; }
+  .tape div:last-child { border-right: none; }
+  .tapekey { display: flex; gap: 16px; margin-top: 6px; font-size: 16px; color: #cbd5e1; }
+  .tapekey i { display: inline-block; width: 16px; height: 16px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; }
+  table.rtab { border-collapse: collapse; font-size: 21px; background: #0f1a2e; }
+  table.rtab th, table.rtab td { border: 2px solid #2d4f8e; padding: 8px 16px; text-align: center; min-width: 64px; }
+  table.rtab th { color: #94a3b8; text-align: left; font-weight: 600; font-size: 17px; }
+  table.rtab td { font-weight: 700; }
+  .blank { color: #F5A623; font-weight: 800; }
+  svg text { font-family: 'Segoe UI', system-ui, sans-serif; }
+  svg.dnl { width: 100%; max-width: 720px; height: auto; display: block; }
+
+  .foot { text-align: center; color: #94a3b8; font-size: 15px; margin-top: 24px; }
+  .foot a { color: #F5A623; text-decoration: none; }
+  .foot a:hover { text-decoration: underline; }
+  .confetti { position: fixed; pointer-events: none; font-size: 28px; animation: fall 1.1s ease-out forwards; z-index: 10; }
+  @keyframes fall { from { transform: translateY(0) rotate(0); opacity: 1; } to { transform: translateY(160px) rotate(200deg); opacity: 0; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Unit 4 Review Practice</h1>
+  <div class="subtitle">Percents · Unit 4 · Grade 8</div>
+
+  <!-- ═════════ HOME ═════════ -->
+  <div id="home">
+    <div class="card">
+      <h2>1. Pick your heat level</h2>
+      <div class="levels" id="levels"></div>
+    </div>
+
+    <div class="card">
+      <h2>2. Pick what to practise</h2>
+      <h3>Review a mix of sections</h3>
+      <div class="grid" id="reviews"></div>
+      <h3>Percents and methods (4.1 – 4.5)</h3>
+      <div class="grid" id="g1"></div>
+      <h3>Percent problems (4.6 – 4.9)</h3>
+      <div class="grid" id="g2"></div>
+    </div>
+  </div>
+
+  <!-- ═════════ PRACTICE ═════════ -->
+  <div id="practice" class="hidden">
+    <div class="topbar">
+      <button class="back" id="backBtn">← Sections</button>
+      <div class="ptitle" id="ptitle"></div>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div class="minilv" id="minilv"></div>
+
+    <div class="card" id="qcard">
+      <div class="qtag" id="qtag"></div>
+      <div class="prompt" id="prompt"></div>
+      <div class="vis" id="vis"></div>
+      <div class="answer" id="answer"></div>
+      <div class="fb" id="fb"></div>
+      <div class="hint hidden" id="hint"></div>
+      <div class="walk hidden" id="walk"></div>
+      <div class="actions">
+        <button class="act walkbtn hidden" id="walkBtn">🧭 Walk me through it</button>
+        <button class="act" id="sameBtn">🔁 Try with new numbers</button>
+        <button class="act primary" id="newBtn">➡️ New question</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="foot"><a href="../index.html">&larr; Back to Mr. J's Math 8</a></p>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   HELPERS
+   ══════════════════════════════════════════════════════════════ */
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+const r6 = n => Math.round(n * 1e6) / 1e6;
+const f = n => String(r6(n)).replace('-', '−');
+const $$ = n => (n < 0 ? '−$' : '$') + Math.abs(r6(n)).toFixed(2);
+const R = (a, b) => `<span class="rt">${f(a)} : ${f(b)}</span>`;
+const fr = (n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const pct = n => f(n) + '%';
+function coprime(lo, hi) { let a, b; do { a = ri(lo, hi); b = ri(lo, hi); } while (a === b || gcd(a, b) !== 1); return [a, b]; }
+// is n a terminating decimal with ≤ 2 decimal places?
+const nice2 = n => Math.abs(r6(n * 100) - Math.round(n * 100)) < 1e-9;
+
+/* answer builders */
+const num  = (v, o = {}) => ({ type: 'fields', layout: 'single', f: [{ v, ...o }] });
+const factor = (v, o = {}) => ({ type: 'fields', layout: 'single', f: [{ v, factor: true, ...o }] }); // student picks × or ÷
+const cash = v => num(v, { pre: '$', money: true });
+const rat  = (a, b) => ({ type: 'fields', layout: 'ratio', f: [{ v: a }, { v: b }] });
+const frac = (n, d) => ({ type: 'fields', layout: 'frac', f: [{ v: n }, { v: d }], equiv: true });
+const list = arr => ({ type: 'fields', layout: 'list', f: arr });
+function mc(correct, wrongs) { wrongs = [...new Set(wrongs)].filter(w => w !== correct); const opts = shuffle([correct, ...wrongs]); return { type: 'mc', opts, c: opts.indexOf(correct) }; }
+const mcFixed = (opts, c) => ({ type: 'mc', opts, c });
+
+/* ── visuals ── */
+const COLORS = [['green', '#4ade80'], ['yellow', '#facc15'], ['red', '#f87171'], ['blue', '#60a5fa'], ['purple', '#a78bfa'], ['white', '#e2e8f0'], ['orange', '#fb923c']];
+function twoColors() { const s = shuffle(COLORS); return [s[0], s[1]]; }
+function tape(parts) {
+  let cells = '', key = '';
+  parts.forEach(([n, [name, hex]]) => {
+    for (let i = 0; i < n; i++) cells += `<div style="background:${hex}"></div>`;
+    key += `<span><i style="background:${hex}"></i>${name}</span>`;
+  });
+  return `<div class="tape">${cells}</div><div class="tapekey">${key}</div>`;
+}
+const cell = v => (typeof v === 'string' && /^[A-D?]$/.test(v)) ? `<span class="blank">${v}</span>` : (typeof v === 'number' ? f(v) : v);
+function rtable(names, cols) {
+  return `<table class="rtab"><tr><th>${names[0]}</th>${cols.map(c => `<td>${cell(c[0])}</td>`).join('')}</tr>` +
+         `<tr><th>${names[1]}</th>${cols.map(c => `<td>${cell(c[1])}</td>`).join('')}</tr></table>`;
+}
+// double number line: pos = numeric positions, top/bot = labels
+function dnl(pos, top, bot, tName, bName) {
+  const L = 150, Rr = 680, max = Math.max(...pos), x = p => L + (p / max) * (Rr - L);
+  const lab = (v, X, Y) => {
+    const isB = typeof v === 'string' && /^[A-D?]$/.test(v);
+    return `<text x="${X}" y="${Y}" text-anchor="middle" font-size="20" font-weight="700" fill="${isB ? '#F5A623' : '#f1f5f9'}">${typeof v === 'number' ? f(v) : v}</text>`;
+  };
+  let s = `<svg class="dnl" viewBox="0 0 720 150">`;
+  s += `<text x="${L - 22}" y="62" text-anchor="end" font-size="17" fill="#60a5fa">${tName}</text>`;
+  s += `<text x="${L - 22}" y="112" text-anchor="end" font-size="17" fill="#a78bfa">${bName}</text>`;
+  s += `<line x1="${L - 10}" y1="55" x2="${Rr + 20}" y2="55" stroke="#60a5fa" stroke-width="4"/>`;
+  s += `<line x1="${L - 10}" y1="105" x2="${Rr + 20}" y2="105" stroke="#a78bfa" stroke-width="4"/>`;
+  pos.forEach((p, i) => {
+    const X = x(p);
+    s += `<line x1="${X}" y1="45" x2="${X}" y2="65" stroke="#f1f5f9" stroke-width="3"/>`;
+    s += `<line x1="${X}" y1="95" x2="${X}" y2="115" stroke="#f1f5f9" stroke-width="3"/>`;
+    s += lab(top[i], X, 34) + lab(bot[i], X, 140);
+  });
+  return s + '</svg>';
+}
+function hgrid(n) {
+  let s = `<svg viewBox="0 0 252 252" width="252" height="252">`;
+  for (let i = 0; i < 100; i++) {
+    const c = Math.floor(i / 10), r = i % 10;
+    s += `<rect x="${1 + c * 25}" y="${1 + r * 25}" width="25" height="25" fill="${i < n ? '#60a5fa' : '#0f1a2e'}" stroke="#2d4f8e" stroke-width="1.5"/>`;
+  }
+  return s + `<rect x="1" y="1" width="250" height="250" fill="none" stroke="#f1f5f9" stroke-width="2"/></svg>`;
+}
+
+/* ── shared step text ── */
+const benchHow = { 50: 'half: ÷ 2', 25: 'a quarter: ÷ 4', 10: 'a tenth: ÷ 10', 5: 'half of 10%', 1: 'a hundredth: ÷ 100' };
+function benchParts(P) {
+  if (P % 10 === 0 && P <= 40) return Array(P / 10).fill(10);
+  const parts = []; let r = P;
+  for (const k of [50, 25, 10, 5, 1]) while (r >= k) { parts.push(k); r -= k; }
+  return parts;
+}
+// steps for P% of N built from benchmarks (P ≤ 100)
+function benchSteps(P, N, unit = '') {
+  const parts = benchParts(P), uniq = [...new Set(parts)], steps = [];
+  const u = v => unit === '$' ? $$(v) : f(v) + unit;
+  steps.push(`Build ${P}% out of benchmarks: ${P}% = ${parts.map(p => p + '%').join(' + ')}.`);
+  uniq.forEach(k => steps.push(`${k}% of ${u(N)} is ${benchHow[k]} → <b>${u(N * k / 100)}</b>.`));
+  if (parts.length > 1) steps.push(`Add them up: ${parts.map(k => u(N * k / 100)).join(' + ')} = <b>${u(N * P / 100)}</b>.`);
+  return steps;
+}
+
+/* ── extra visuals for Unit 4 ── */
+// n hundredths shaded across as many 10-by-10 grids as needed (one full grid = 100%)
+function grids(n) {
+  const G = Math.max(1, Math.ceil(n / 100)), sz = 17, W = sz * 10 + 4;
+  let out = '<div style="display:flex;flex-wrap:wrap;gap:14px">';
+  for (let g = 0; g < G; g++) {
+    const k = Math.min(100, Math.max(0, n - g * 100));
+    let s = `<svg viewBox="0 0 ${W} ${W}" width="${W}" height="${W}">`;
+    for (let i = 0; i < 100; i++) {
+      const c = Math.floor(i / 10), r = i % 10;
+      s += `<rect x="${2 + c * sz}" y="${2 + r * sz}" width="${sz}" height="${sz}" fill="${i < k ? '#60a5fa' : '#0f1a2e'}" stroke="#2d4f8e" stroke-width="1.2"/>`;
+    }
+    out += s + `<rect x="2" y="2" width="${sz * 10}" height="${sz * 10}" fill="none" stroke="#f1f5f9" stroke-width="2.5"/></svg>`;
+  }
+  return out + '</div>';
+}
+// one 1% square blown up and cut into 10 strips (each strip = 0.1%)
+function thou(n) {
+  const W = 260;
+  let s = `<svg viewBox="0 0 ${W + 220} ${W + 20}" width="${W + 220}" height="${W + 20}" style="max-width:100%">`;
+  for (let i = 0; i < 10; i++) s += `<rect x="${10 + i * W / 10}" y="10" width="${W / 10}" height="${W}" fill="${i < n ? '#60a5fa' : '#0f1a2e'}" stroke="#2d4f8e" stroke-width="2"/>`;
+  s += `<rect x="10" y="10" width="${W}" height="${W}" fill="none" stroke="#f1f5f9" stroke-width="4"/>`;
+  s += `<text x="${W + 30}" y="${W / 2}" font-size="19" fill="#F5A623" font-weight="700">This whole</text>`;
+  s += `<text x="${W + 30}" y="${W / 2 + 26}" font-size="19" fill="#F5A623" font-weight="700">square is 1%</text>`;
+  return s + '</svg>';
+}
+const fracS = (n, d) => ({ type: 'fields', layout: 'frac', f: [{ v: n }, { v: d }] }); // exact: simplest form only
+const notSimplest = (n, d) => v => (v[1] !== 0 && near(v[0] * d, v[1] * n, 1e-9) && !(v[0] === n && v[1] === d)) ? `That's equal, but it isn't in simplest form yet. Divide both by a common factor.` : null;
+// percent (can be a decimal) → simplest fraction [n, d]
+function pctFrac(P) { let n = P, d = 100; while (!Number.isInteger(r6(n))) { n = r6(n * 10); d *= 10; } const g = gcd(n, d); return [n / g, d / g]; }
+const PROV = [
+  { p: 'Alberta', pst: 0 }, { p: 'British Columbia', pst: 7 }, { p: 'Manitoba', pst: 7 }, { p: 'Saskatchewan', pst: 6 },
+];
+const taxLine = pv => pv.pst ? `In ${pv.p}, you pay 5% GST and ${pv.pst}% PST.` : `In Alberta, you pay 5% GST and no PST.`;
+// a price in whole dollars where P% off, then T% tax, lands exactly on cents
+function priceOT(P, T, lo = 8, hi = 60) { let p, t = 0; do p = ri(lo, hi) * 4; while (!nice2(p * (100 - P) / 100 * (100 + T) / 100) && t++ < 200); return p; }
+
+/* ══════════════════════════════════════════════════════════════
+   SECTIONS
+   ══════════════════════════════════════════════════════════════ */
+const SECTIONS = [
+  { id: '4.1', t: 'Percents Greater than 100%', g: 1 },
+  { id: '4.2', t: 'Fractional Percents', g: 1 },
+  { id: '4.3', t: 'Percents, Decimals and Fractions', g: 1 },
+  { id: '4.4', t: 'Solving Problems Using a Proportion', g: 1 },
+  { id: '4.5', t: 'Solving Percent Problems Using Decimals', g: 1 },
+  { id: '4.6', t: 'Changing Your Point of View', g: 2 },
+  { id: '4.7', t: 'Solving Percent Problems Using Fractions', g: 2 },
+  { id: '4.8', t: 'Combining Percents', g: 2 },
+  { id: '4.9', t: 'Percent Change', g: 2 },
+];
+const REVIEWS = [
+  { id: 'q1', t: 'Quiz 1 Review', d: 'Sections 4.1 – 4.5', ids: ['4.1', '4.2', '4.3', '4.4', '4.5'] },
+  { id: 'p2', t: 'Second Half Review', d: 'Sections 4.6 – 4.9', ids: ['4.6', '4.7', '4.8', '4.9'] },
+  { id: 'unit', t: 'Full Unit Review', d: 'Everything, 4.1 – 4.9', ids: SECTIONS.map(s => s.id) },
+];
+
+/* ══════════════════════════════════════════════════════════════
+   GENERATORS
+   each returns { q, vis?, ans, hint, steps, trap?, help? }
+   ══════════════════════════════════════════════════════════════ */
+const G = {};
+
+/* ───────── 4.1 Percents Greater than 100% ───────── */
+const GROW = [
+  { w: 'A puppy weighed', u: 'kg', a: [2, 3, 4, 5, 6], t: 'at 8 weeks old. At one year, it weighs' },
+  { w: 'A sunflower was', u: 'cm tall', a: [20, 30, 40, 60, 80], t: 'in June. In August, it is' },
+  { w: 'A school had', u: 'students', a: [200, 300, 400, 600, 800], t: 'five years ago. Now it has' },
+  { w: 'A ticket cost', u: 'dollars', a: [10, 20, 30, 40, 60], t: 'in 2015. Now it costs' },
+];
+G['4.1'] = {
+  mild: [
+    () => {
+      const n = ri(1, 2) * 100 + ri(5, 95);
+      return {
+        q: `One full grid is 100%. What <b>percent</b> do the grids show?`, vis: grids(n), ans: num(n, { post: '%' }),
+        hint: `Each full grid is 100%. Each small square is 1%. Count the full grids first, then the squares in the last grid.`,
+        trap: v => v[0] === n % 100 ? `You only counted the last grid. The full grids count too: each one is 100%.` : null,
+        steps: [`${Math.floor(n / 100)} full grid${n >= 200 ? 's' : ''}: ${Math.floor(n / 100) * 100}%.`, `The last grid has ${n % 100} squares shaded: ${n % 100}%.`, `${Math.floor(n / 100) * 100}% + ${n % 100}% = ${n}%.`]
+      };
+    },
+    () => {
+      const P = pick([200, 300, 150, 250, 400]), N = pick([12, 16, 20, 24, 36, 40, 48, 60, 80]);
+      return {
+        q: `Find <b>${P}%</b> of ${N}.`, ans: num(N * P / 100),
+        hint: `100% of ${N} is ${N}, the whole. ${P}% is more than the whole.`,
+        trap: v => v[0] === N + P ? `You added ${P} to ${N}. ${P}% means ${f(P / 100)} times the whole.` : null,
+        steps: [`100% of ${N} = ${N}.`, P % 100 === 0 ? `${P}% is ${P / 100} wholes: ${P / 100} × ${N}.` : `${P}% = ${Math.floor(P / 100) * 100}% + 50%: ${Math.floor(P / 100)} × ${N} and half of ${N} more.`, `${P}% of ${N} = <b>${f(N * P / 100)}</b>.`]
+      };
+    },
+    () => {
+      const yes = pick(['A plant\'s height now, compared with its height last spring', 'The price of a house today, compared with its price 20 years ago', 'A town\'s population now, compared with 10 years ago', 'Your height now, compared with your height at age 2']);
+      const no = shuffle(['The percent of a test you got right', 'The percent of one pizza that you ate', 'The percent of your class that is absent today', 'The percent of a full tank of gas that is left', 'The percent of a jar of jelly beans that are red']).slice(0, 3);
+      return {
+        q: `Which situation could use a percent <b>greater than 100%</b>?`, ans: mc(yes, no),
+        hint: `A percent over 100% means "more than the whole." Which one can grow past the starting amount?`,
+        steps: [`You can't get more than all of a test, a pizza, a class, a tank or a jar.`, `Something that grows can end up bigger than where it started.`, `<b>${yes}</b>.`]
+      };
+    },
+  ],
+  medium: [
+    () => {
+      let P, N; do { P = pick([120, 125, 175, 250, 310, 135, 180, 150, 225]); N = pick([20, 30, 40, 60, 80, 120, 200]); } while (!Number.isInteger(N * P / 100));
+      const big = Math.floor(P / 100) * 100, ex = P - big;
+      return {
+        q: `Find <b>${P}%</b> of ${N}.`, ans: num(N * P / 100),
+        hint: `Split it: ${P}% = ${big}% + ${ex}%.`,
+        trap: v => v[0] === N + P ? `You added ${P} to ${N}. ${P}% is the whole and some more of it.` : (v[0] === N * ex / 100 ? `That's just the ${ex}% part. Add the ${big}% too.` : null),
+        steps: [`${P}% = ${big}% + ${ex}%.`, `${big}% of ${N} = ${f(N * big / 100)}.`, `${ex}% of ${N} = ${f(N * ex / 100)}.`, `${f(N * big / 100)} + ${f(N * ex / 100)} = <b>${f(N * P / 100)}</b>.`]
+      };
+    },
+    () => {
+      const c = pick(GROW), a = pick(c.a); let P; do P = pick([150, 200, 250, 300, 450, 120, 125, 400]); while (!nice2(a * P / 100));
+      const unit = c.u === 'dollars' ? '' : ' ' + c.u.split(' ')[0];
+      return {
+        q: `${c.w} ${c.u === 'dollars' ? '$' + a : a + ' ' + c.u} ${c.t} <b>${P}%</b> of that. What is it now?`, ans: c.u === 'dollars' ? cash(a * P / 100) : num(a * P / 100),
+        hint: `The starting amount is 100%. ${P}% is ${f(P / 100)} times as much.`,
+        trap: v => r6(v[0]) === r6(a * (P - 100) / 100) ? `That's only the extra part. ${P}% includes the original 100% too.` : null,
+        steps: [`Start = 100% = ${a}${unit}.`, `${P}% is ${f(P / 100)} × ${a}.`, `<b>${f(a * P / 100)}</b>${unit}.`]
+      };
+    },
+    () => {
+      const h1 = pick([10, 20, 25, 40, 50, 8]), k = pick([1.5, 2, 2.5, 3, 1.25, 4, 1.2, 1.75]), h2 = r6(h1 * k);
+      if (!nice2(h2)) return G['4.1'].medium[0]();
+      return {
+        q: `A bean plant grew from ${h1} cm to <b>${f(h2)} cm</b>. Its new height is what percent of its old height?`,
+        ans: num(r6(k * 100), { post: '%' }),
+        hint: `The old height is 100%. How many times bigger is the new height?`,
+        trap: v => near(v[0], (k - 1) * 100, 1e-6) ? `That's how much it grew (the increase). The question asks for the new height as a percent of the old.` : null,
+        steps: [`Old height ${h1} cm is 100%.`, `${f(h2)} ÷ ${h1} = ${f(k)}.`, `${f(k)} × 100% = <b>${f(k * 100)}%</b>.`]
+      };
+    },
+    () => {
+      const n = ri(1, 3) * 100 + ri(5, 95);
+      return {
+        q: `One full grid is 100%. Write the shaded amount as a <b>decimal</b>.`, vis: grids(n), ans: num(n / 100),
+        hint: `First find the percent. Then remember 100% = 1.`,
+        trap: v => v[0] === n ? `That's the percent. As a decimal, 100% is 1.` : null,
+        steps: [`The grids show ${n}%.`, `100% = 1, so ${n}% = ${n} ÷ 100.`, `<b>${f(n / 100)}</b>.`]
+      };
+    },
+  ],
+  spicy: [
+    () => {
+      let P, old; do { P = pick([120, 125, 150, 200, 250, 160]); old = ri(5, 40) * 100; } while (!Number.isInteger(old * P / 100));
+      const now = old * P / 100;
+      return {
+        q: `A town has ${now} people. That is <b>${P}%</b> of its population ten years ago. What was the population ten years ago?`, ans: num(old),
+        hint: `Ten years ago is the 100%. ${now} matches ${P}%. Is the old population bigger or smaller than ${now}?`,
+        trap: v => v[0] === now * P / 100 ? `You found ${P}% of ${now}. But ${now} already IS ${P}%. Work back to 100%.` : null,
+        steps: [`${now} people ↔ ${P}%.`, `1% ↔ ${now} ÷ ${P} = ${f(now / P)}.`, `100% ↔ ${f(now / P)} × 100 = <b>${old}</b>.`, `Check: ${P}% of ${old} = ${now} ✓`]
+      };
+    },
+    () => {
+      const P = pick([250, 150, 300, 175, 120]);
+      return {
+        q: `Which is the same as <b>${P}%</b> of a number?`,
+        ans: mc(`${f(P / 100)} times the number`, [`the number plus ${P}`, `${P} times the number`, `the number plus ${f(P / 100)}`]),
+        hint: `Try it with 10. What is ${P}% of 10?`,
+        steps: [`100% of a number is 1 times the number.`, `So ${P}% is ${f(P / 100)} times the number.`, `Test with 10: ${P}% of 10 = ${f(P / 10)}, and ${f(P / 100)} × 10 = ${f(P / 10)} ✓`]
+      };
+    },
+    () => {
+      const P1 = pick([150, 125, 200, 250]), A = pick([40, 60, 80, 120]), P2 = pick([60, 75, 80, 40]);
+      const v1 = A * P1 / 100; let B; do B = pick([100, 120, 150, 200, 160, 240, 300]); while (!Number.isInteger(B * P2 / 100));
+      const v2 = B * P2 / 100, c = v1 > v2 ? 0 : v1 < v2 ? 1 : 2;
+      return {
+        q: `Which is greater: <b>${P1}% of ${A}</b> or <b>${P2}% of ${B}</b>?`,
+        ans: mcFixed([`${P1}% of ${A}`, `${P2}% of ${B}`, `They are equal`], c),
+        hint: `A bigger percent doesn't always win. Work out both amounts.`,
+        steps: [`${P1}% of ${A} = ${f(v1)}.`, `${P2}% of ${B} = ${f(v2)}.`, c === 2 ? `They're <b>equal</b>.` : `<b>${c === 0 ? `${P1}% of ${A}` : `${P2}% of ${B}`}</b> is greater.`]
+      };
+    },
+  ],
+};
+
+/* ───────── 4.2 Fractional Percents ───────── */
+G['4.2'] = {
+  mild: [
+    () => {
+      const n = ri(1, 9);
+      return {
+        q: `The square is 1%, cut into 10 equal strips. What <b>percent</b> is shaded?`, vis: thou(n), ans: num(n / 10, { post: '%' }),
+        hint: `The whole square is only 1%. Each strip is one tenth of 1%.`,
+        trap: v => v[0] === n ? `Each strip is not 1%. The whole square is 1%, so each strip is 0.1%.` : (v[0] === n * 10 ? `The whole square is 1%, not 100%.` : null),
+        steps: [`Whole square = 1%, so each strip = 0.1%.`, `${n} strips shaded: ${n} × 0.1%.`, `<b>${f(n / 10)}%</b>.`]
+      };
+    },
+    () => {
+      const yes = pick(['0.9%', '0.09%', '0.5%', '0.25%', '0.75%', '0.1%']);
+      const no = shuffle(['1.5%', '10%', '5%', '1%', '2.5%', '9%']).slice(0, 3);
+      return {
+        q: `Which of these is <b>less than 1%</b>?`, ans: mc(yes, no),
+        hint: `A percent less than 1% starts with 0. before the decimal point.`,
+        steps: [`1% is the cut-off. Anything less than 1% is a part of 1%.`, `Only <b>${yes}</b> is less than 1%.`]
+      };
+    },
+    () => {
+      const N = ri(2, 12) * 100;
+      return {
+        q: `Find <b>1%</b> of ${N}. Then find <b>0.5%</b> of ${N}.`,
+        ans: list([{ v: N / 100, lab: '1% =' }, { v: N / 200, lab: '0.5% =' }]),
+        hint: `1% is a hundredth: divide by 100. 0.5% is half of 1%.`,
+        trap: v => v[1] === N / 2 ? `0.5% is half of 1%, not half of ${N}.` : null,
+        steps: [`1% of ${N} = ${N} ÷ 100 = ${N / 100}.`, `0.5% is half of 1%: ${N / 100} ÷ 2 = <b>${f(N / 200)}</b>.`]
+      };
+    },
+  ],
+  medium: [
+    () => {
+      const p = pick([0.5, 0.1, 0.3, 0.2, 0.25, 0.4, 0.6, 0.75]); let N; do N = ri(1, 12) * 200; while (!nice2(N * p / 100));
+      return {
+        q: `Find <b>${f(p)}%</b> of ${N}.`, ans: num(r6(N * p / 100)),
+        hint: `Start with 1% of ${N}. Then take the part of 1% you need.`,
+        trap: v => near(v[0], N * p / 10, 1e-9) ? `Check your place value: that's ${f(p * 10)}%, not ${f(p)}%.` : (near(v[0], N * p, 1e-9) ? `${f(p)}% is not ${f(p)} of the number. It's ${f(p)} of 1%.` : null),
+        steps: [`1% of ${N} = ${f(N / 100)}.`, p === 0.25 || p === 0.75 || p === 0.5 ? `${f(p)}% is ${p === .5 ? 'half' : p === .25 ? 'a quarter' : 'three quarters'} of 1%.` : `0.1% is a tenth of 1%: ${f(N / 1000)}. ${f(p)}% is ${f(p * 10)} of those.`, `${f(p)}% of ${N} = <b>${f(N * p / 100)}</b>.`]
+      };
+    },
+    () => {
+      const c = pick([
+        { s: 'You can taste salt in water when', p: .25, w: 'salt', m: [2000, 4000, 800, 1200] },
+        { s: 'A sugar mixture is', p: .5, w: 'flavouring', m: [250, 600, 1000, 400] },
+        { s: 'A bag of grass seed is', p: .2, w: 'weed seeds', m: [5000, 2500, 1500, 3000] },
+      ]);
+      const M = pick(c.m);
+      return {
+        q: `${c.s} <b>${f(c.p)}%</b> of the mixture is ${c.w}. How many grams of ${c.w} are in <b>${M} g</b> of the mixture?`, ans: num(r6(M * c.p / 100), { post: ' g' }),
+        hint: `Find 1% of ${M} g first. ${f(c.p)}% is a part of that.`,
+        steps: [`1% of ${M} = ${f(M / 100)} g.`, `${f(c.p)}% is ${f(c.p)} of 1%: ${f(M / 100)} × ${f(c.p)}.`, `<b>${f(M * c.p / 100)} g</b>.`]
+      };
+    },
+    () => {
+      const p = pick([0.5, 0.1, 0.2, 0.25, 0.4]), N = ri(2, 10) * 400, part = r6(N * p / 100);
+      return {
+        q: `${f(part)} is what percent of ${N}?`, ans: num(p, { post: '%' }),
+        hint: `Find 1% of ${N} first. Is ${f(part)} more or less than that?`,
+        trap: v => near(v[0], p * 10, 1e-9) || near(v[0], p * 100, 1e-9) ? `Too big. Check: 1% of ${N} is ${f(N / 100)}, and ${f(part)} is less than that.` : null,
+        steps: [`1% of ${N} = ${f(N / 100)}.`, `${f(part)} ÷ ${f(N / 100)} = ${f(p)}.`, `So ${f(part)} is <b>${f(p)}%</b> of ${N}.`]
+      };
+    },
+  ],
+  spicy: [
+    () => {
+      const N = ri(2, 20) * 40;
+      return {
+        q: `Mia says 0.5% of ${N} is ${N / 2}, because 0.5 is one half. Find <b>0.5% of ${N}</b>.`, ans: num(N / 200),
+        hint: `0.5% is half of <i>one percent</i>, not half of the whole.`,
+        trap: v => v[0] === N / 2 ? `That's Mia's answer. She found 50%, not 0.5%.` : null,
+        steps: [`Mia found half of ${N}, which is 50%.`, `1% of ${N} = ${f(N / 100)}.`, `0.5% is half of that: <b>${f(N / 200)}</b>.`]
+      };
+    },
+    () => {
+      const p = pick([0.5, 0.1, 0.25, 0.2]), part = ri(2, 9), whole = r6(part * 100 / p);
+      return {
+        q: `<b>${f(p)}%</b> of a number is ${part}. What is the number?`, ans: num(whole),
+        hint: `${part} is only ${f(p)}%. How many of those make 1%? Then go up to 100%.`,
+        trap: v => near(v[0], part * p / 100, 1e-9) ? `You found ${f(p)}% of ${part}. ${part} is the part; you need the whole.` : null,
+        steps: [`${part} ↔ ${f(p)}%.`, `1% ↔ ${part} × ${f(1 / p)} = ${f(part / p)}.`, `100% ↔ <b>${f(whole)}</b>.`]
+      };
+    },
+    () => {
+      const N = ri(1, 9) * 200, same = Math.random() < .6, b = same ? 5 : pick([50, 1]), M = N / 10;
+      const v1 = N * .5 / 100, v2 = M * b / 100;
+      return {
+        q: `Is 0.5% of ${N} the same as ${b}% of ${M}?`,
+        ans: mcFixed(['Yes', 'No'], r6(v1) === r6(v2) ? 0 : 1),
+        hint: `Work out both. 1% of ${N} is ${N / 100}.`,
+        steps: [`0.5% of ${N}: half of ${N / 100} = ${f(v1)}.`, `${b}% of ${M} = ${f(v2)}.`, r6(v1) === r6(v2) ? `Both are ${f(v1)}, so <b>yes</b>.` : `${f(v1)} ≠ ${f(v2)}, so <b>no</b>.`]
+      };
+    },
+  ],
+};
+
+/* ───────── 4.3 Percents, Decimals and Fractions ───────── */
+G['4.3'] = {
+  mild: [
+    () => {
+      const P = pick([45, 160, 0.7, 300, 250, 0.4, 128, 7, 105, 0.5, 136]);
+      return {
+        q: `Write <b>${f(P)}%</b> as a decimal.`, ans: num(r6(P / 100)),
+        hint: `Percent means "out of 100." Divide by 100: move the decimal point two places left.`,
+        trap: v => near(v[0], P, 1e-9) ? `That's still the percent number. Divide by 100.` : (near(v[0], P / 10, 1e-9) ? `You moved the decimal only one place. It's two places.` : null),
+        steps: [`${f(P)}% = ${f(P)} ÷ 100.`, `Move the decimal point two places left.`, `<b>${f(P / 100)}</b>.`]
+      };
+    },
+    () => {
+      const d = pick([0.62, 1.4, 0.008, 2.5, 0.035, 1.05, 0.004, 3, 0.3, 1.75]);
+      return {
+        q: `Write <b>${f(d)}</b> as a percent.`, ans: num(r6(d * 100), { post: '%' }),
+        hint: `1 whole = 100%. Multiply by 100: move the decimal point two places right.`,
+        trap: v => near(v[0], d, 1e-9) ? `Multiply by 100 to change a decimal to a percent.` : (near(v[0], d * 10, 1e-9) ? `Two places, not one.` : null),
+        steps: [`${f(d)} × 100.`, `<b>${f(d * 100)}%</b>.`]
+      };
+    },
+    () => {
+      const [n, d] = pick([[7, 4], [3, 2], [5, 4], [9, 20], [3, 25], [6, 5], [1, 8], [5, 2], [11, 10], [3, 8]]);
+      return {
+        q: `Write ${fr(n, d)} as a percent.`, ans: num(r6(n * 100 / d), { post: '%' }),
+        hint: `Make the denominator 100, or divide ${n} by ${d} and multiply by 100.`,
+        steps: [`${fr(n, d)} = ${n} ÷ ${d} = ${f(n / d)}.`, `${f(n / d)} × 100 = <b>${f(n * 100 / d)}%</b>.`]
+      };
+    },
+  ],
+  medium: [
+    () => {
+      const P = pick([175, 150, 125, 0.5, 3.2, 250, 0.4, 120, 0.2, 2.5, 140, 0.8]), [n, d] = pctFrac(P);
+      const [N0, D0] = (() => { let a = P, b = 100; while (!Number.isInteger(r6(a))) { a = r6(a * 10); b *= 10; } return [a, b]; })();
+      return {
+        q: `Write <b>${f(P)}%</b> as a fraction in simplest form.`, ans: fracS(n, d),
+        help: n > d ? 'An improper fraction is fine.' : '',
+        hint: `${f(P)}% means ${f(P)} out of 100. ${Number.isInteger(P) ? '' : 'Clear the decimal by multiplying top and bottom by 10. '}Then simplify.`,
+        trap: notSimplest(n, d),
+        steps: [`${f(P)}% = ${fr(f(P), 100)}${Number.isInteger(P) ? '' : ` = ${fr(N0, D0)}`}.`, `Divide top and bottom by ${N0 / n}.`, `${fr(`<b>${n}</b>`, `<b>${d}</b>`)}.`]
+      };
+    },
+    () => {
+      const [a, b] = pick([[3, 4], [45, 36], [7, 5], [9, 20], [13, 10], [12, 16], [30, 24], [3, 8], [18, 12], [21, 25]]);
+      return {
+        q: `Write the ratio ${R(a, b)} as a <b>percent</b>.`, ans: num(r6(a * 100 / b), { post: '%' }),
+        hint: `Find an equivalent ratio with a second term of 100, or divide ${a} by ${b}.`,
+        trap: v => near(v[0], b * 100 / a, 1e-6) ? `You flipped it. The first term compared to the second: ${a} ÷ ${b}.` : null,
+        steps: [`${a} ÷ ${b} = ${f(a / b)}.`, `${f(a / b)} × 100 = <b>${f(a * 100 / b)}%</b>.`]
+      };
+    },
+    () => {
+      const ok = pick(['12 boys to 16 girls', '2 cups of juice to 5 cups of water', '3 red marbles to 4 blue marbles', 'a $90 bike to a $60 bike', '15 wins to 20 games']);
+      const no = shuffle(['$3 per kilogram', '90 km per hour', '12 L per minute', '$15 per hour', '4 laps per minute']).slice(0, 3);
+      return {
+        q: `Which of these can be written as a <b>percent</b>?`, ans: mc(ok, no),
+        hint: `A percent compares two amounts of the same kind of thing. Look at the units.`,
+        steps: [`The others are rates: they compare two different units (dollars and kilograms, km and hours…).`, `A rate isn't a part of a whole, so it can't be a percent.`, `<b>${ok}</b> compares the same kind of thing.`]
+      };
+    },
+  ],
+  spicy: [
+    () => {
+      const p = pick([0.4, 0.7, 0.25, 0.9, 0.05, 0.6]);
+      return {
+        q: `Sam says ${f(p)}% = ${f(p)}. Write <b>${f(p)}%</b> as a decimal.`, ans: num(r6(p / 100)),
+        hint: `${f(p)} is a decimal, but it's not ${f(p)}%. Percent means divide by 100.`,
+        trap: v => near(v[0], p, 1e-9) ? `That's Sam's answer. ${f(p)} would be ${f(p * 100)}%.` : null,
+        steps: [`${f(p)} as a percent is ${f(p * 100)}%, so Sam is wrong.`, `${f(p)}% = ${f(p)} ÷ 100.`, `<b>${f(p / 100)}</b>.`]
+      };
+    },
+    () => {
+      const n = pick([8, 16, 40, 25, 200, 80, 400, 20, 50]);
+      return {
+        q: `A contest says <b>1 out of every ${n}</b> tickets wins a prize. What percent of the tickets win?`, ans: num(r6(100 / n), { post: '%' }),
+        hint: `${R(1, n)}. Change it to a number out of 100.`,
+        trap: v => near(v[0], n, 1e-9) ? `${n} is the number of tickets, not the percent.` : null,
+        steps: [`Win : tickets = ${R(1, n)}.`, `1 ÷ ${n} = ${f(1 / n)}.`, `${f(1 / n)} × 100 = <b>${f(100 / n)}%</b>.`]
+      };
+    },
+    () => {
+      const P = shuffle([[12.5, `${fr(1, 8)}`], [125, `${fr(5, 4)}`], [150, '1.5'], [0.5, '0.005'], [120, '120%'], [105, '1.05'], [112, '112%'], [8, '0.08'], [80, `${fr(4, 5)}`], [0.8, '0.8%']]).slice(0, 4);
+      const best = P.reduce((m, x) => x[0] > m[0] ? x : m);
+      return {
+        q: `Which is the <b>greatest</b>?`, ans: mc(best[1], P.filter(x => x !== best).map(x => x[1])),
+        hint: `Change each one to the same form. Percents work well.`,
+        steps: [...P.map(x => `${x[1]} = ${f(x[0])}%`), `Greatest: <b>${best[1]}</b>.`].map((s, i, a) => i < a.length - 1 ? s + '.' : s)
+      };
+    },
+  ],
+};
+
+/* ───────── 4.4 Solving Problems Using a Proportion ───────── */
+G['4.4'] = {
+  mild: [
+    () => {
+      const P = pick([5, 15, 20, 30]), N = ri(5, 40) * 20;
+      return { q: `Find <b>${P}%</b> of ${N}. Use 10% to help.`, ans: num(N * P / 100), hint: `10% of ${N} is ${N / 10}. Build ${P}% from that.`, steps: benchSteps(P, N) };
+    },
+    () => {
+      let P, N; do { P = pick([40, 125, 300, 75, 60, 150, 80]); N = pick([20, 40, 48, 60, 80, 85, 120]); } while (!Number.isInteger(N * P / 100));
+      return {
+        q: `Use the percent bar to find <b>${P}% of ${N}</b>.`,
+        vis: dnl(P > 100 ? [0, 100, P] : [0, P, 100], P > 100 ? [0, N, '?'] : [0, '?', N], P > 100 ? ['0%', '100%', P + '%'] : ['0%', P + '%', '100%'], 'Amount', 'Percent'),
+        ans: num(N * P / 100),
+        hint: `${N} sits at 100%. Find what sits at 1% or 10%, then scale to ${P}%.`,
+        steps: [`${N} ↔ 100%.`, `10% ↔ ${f(N / 10)}.`, `${P}% ↔ ${f(N / 10)} × ${f(P / 10)} = <b>${f(N * P / 100)}</b>.`]
+      };
+    },
+    () => {
+      let P, N; do { P = pick([40, 25, 60, 75, 125, 20]); N = pick([48, 60, 36, 80, 120, 72]); } while (!Number.isInteger(N * P / 100));
+      return {
+        q: `Use a proportion to find <b>${P}% of ${N}</b>: &nbsp; ${fr('□', N)} = ${fr(P, 100)}`, ans: num(N * P / 100),
+        hint: `What do you multiply 100 by to get ${N}? Do the same to ${P}.`,
+        steps: [`100 × ${f(N / 100)} = ${N}.`, `${P} × ${f(N / 100)} = <b>${f(N * P / 100)}</b>.`]
+      };
+    },
+  ],
+  medium: [
+    () => {
+      let P, W; do { P = pick([60, 40, 25, 75, 120, 150, 325, 80, 20]); W = ri(2, 30) * 4; } while (!Number.isInteger(W * P / 100));
+      const part = W * P / 100;
+      return {
+        q: `${part} is <b>${P}%</b> of ■. What is ■?`,
+        vis: dnl([0, P, 100].sort((a, b) => a - b), (P < 100 ? [0, part, '?'] : [0, '?', part]), (P < 100 ? ['0%', P + '%', '100%'] : ['0%', '100%', P + '%']), 'Amount', 'Percent'),
+        ans: num(W),
+        hint: `${part} sits at ${P}%. Go to 1% or 10% first, then up to 100%.`,
+        trap: v => v[0] === part * P / 100 ? `You found ${P}% of ${part}. But ${part} is already the ${P}% part. Find the 100%.` : null,
+        steps: [`${part} ↔ ${P}%.`, `${gcd(P, 100)}% ↔ ${part} ÷ ${P / gcd(P, 100)} = ${f(part / (P / gcd(P, 100)))}.`, `100% ↔ <b>${W}</b>.`, `Check: ${P}% of ${W} = ${part} ✓`]
+      };
+    },
+    () => {
+      const P = pick([37.5, 12.5, 62.5, 87.5]), N = ri(3, 60) * 8;
+      return {
+        q: `Find <b>${f(P)}% of ${N}</b>. Estimate first.`, ans: num(N * P / 100),
+        hint: `12.5% is half of 25%, which is ${fr(1, 8)}. ${f(P)}% is ${P / 12.5} eighths.`,
+        steps: [`Estimate: ${f(P)}% is close to ${Math.round(P / 10) * 10}%, about ${f(N * Math.round(P / 10) / 10)}.`, `12.5% of ${N} = ${N} ÷ 8 = ${N / 8}.`, `${f(P)}% = ${P / 12.5} × 12.5%: ${P / 12.5} × ${N / 8} = <b>${f(N * P / 100)}</b>.`]
+      };
+    },
+    () => {
+      const c = pick([
+        { q: (a, P) => `Muscle mass should be about <b>${P}%</b> of fat mass. Luc has ${f(a)} kg of fat. What should his muscle mass be?`, a: [10, 12, 8, 15], P: [310, 250, 300, 280], u: ' kg' },
+        { q: (a, P) => `A town had ${a} people. Now it has <b>${P}%</b> of that. How many people live there now?`, a: [2000, 4000, 6000, 3500], P: [110, 105, 120, 115], u: '' },
+        { q: (a, P) => `A photo is ${a} cm wide. A copy is <b>${P}%</b> as wide. How wide is the copy?`, a: [12, 15, 20, 8], P: [150, 75, 125, 40], u: ' cm' },
+      ]);
+      const a = pick(c.a), P = pick(c.P);
+      return {
+        q: c.q(a, P), ans: num(r6(a * P / 100), { post: c.u }),
+        hint: `The starting amount is 100%. Set up ${fr('□', a)} = ${fr(P, 100)}.`,
+        steps: [`${a} ↔ 100%, so 1% ↔ ${f(a / 100)}.`, `${P}% ↔ ${f(a / 100)} × ${P} = <b>${f(a * P / 100)}</b>${c.u}.`]
+      };
+    },
+  ],
+  spicy: [
+    () => {
+      let P, W; do { P = pick([120, 125, 150, 75, 80]); W = ri(4, 16) * 4; } while (!Number.isInteger(W * P / 100) || !Number.isInteger(W * P / 100 * P / 100));
+      const part = W * P / 100, wrong = part * P / 100, kFirst = Math.random() < .5;
+      const opts = kFirst ? [`Mo: ${part} is ${P}% of ${W}`, `Kai: ${part} is ${P}% of ${wrong}`] : [`Mo: ${part} is ${P}% of ${wrong}`, `Kai: ${part} is ${P}% of ${W}`];
+      return {
+        q: `Mo and Kai disagree. Who is right?`, ans: mcFixed([...opts, 'Neither'], kFirst ? 0 : 1),
+        hint: `Check each one: find ${P}% of their number. Does it give ${part}?`,
+        steps: [`${P}% of ${W} = ${f(W * P / 100)} ✓`, `${P}% of ${wrong} = ${f(wrong * P / 100)} ✗`, `<b>${kFirst ? 'Mo' : 'Kai'}</b> is right.`]
+      };
+    },
+    () => {
+      const p = pick([0.2, 0.5, 0.4, 0.8]), part = pick([5.6, 2.4, 3.2, 1.6, 4.8]);
+      return {
+        q: `A music site had <b>${f(part)} million</b> downloads in one day. That was <b>${f(p)}%</b> of all its downloads ever. How many downloads has it had in total (in millions)?`,
+        ans: num(r6(part * 100 / p), { post: ' million' }),
+        hint: `${f(part)} million ↔ ${f(p)}%. Find 1%, then 100%.`,
+        trap: v => near(v[0], part * p / 100, 1e-9) ? `That's ${f(p)}% of ${f(part)}. The ${f(part)} million is the small part, not the whole.` : null,
+        steps: [`${f(part)} ↔ ${f(p)}%.`, `1% ↔ ${f(part)} ÷ ${f(p)} = ${f(part / p)}.`, `100% ↔ <b>${f(part * 100 / p)} million</b>.`]
+      };
+    },
+    () => {
+      const [a, b] = pick([[18, 24], [60, 48], [9, 12], [35, 28], [45, 60], [26, 40], [63, 36], [7, 56]]);
+      return {
+        q: `${a} is what percent of ${b}?`, ans: num(r6(a * 100 / b), { post: '%' }),
+        hint: `${fr(a, b)} = ${fr('□', 100)}.${a > b ? ' The answer is over 100%, since ' + a + ' is more than ' + b + '.' : ''}`,
+        trap: v => near(v[0], b * 100 / a, 1e-6) ? `You compared ${b} to ${a}. The question compares ${a} to ${b}.` : null,
+        steps: [`${a} ÷ ${b} = ${f(a / b)}.`, `<b>${f(a * 100 / b)}%</b>.`]
+      };
+    },
+  ],
+};
+
+/* ───────── 4.5 Solving Percent Problems Using Decimals ───────── */
+G['4.5'] = {
+  mild: [
+    () => {
+      const P = pick([15.2, 124, 1.4, 0.45, 105, 8, 250, 0.3, 62]);
+      return {
+        q: `To find <b>${f(P)}%</b> of a number with a calculator, what decimal do you multiply by?`, ans: num(r6(P / 100)),
+        hint: `Write ${f(P)}% as a decimal: divide by 100.`,
+        trap: v => near(v[0], P / 10, 1e-9) ? `Move the decimal two places, not one.` : null,
+        steps: [`${f(P)}% = ${f(P)} ÷ 100 = <b>${f(P / 100)}</b>.`]
+      };
+    },
+    () => {
+      const p = pick([40, 120, 60, 18, 24, 80, 36, 250]), it = pick(['shirt', 'jacket', 'game', 'pair of shoes', 'backpack']);
+      return {
+        q: `In Alberta, the cost of an item with GST is <b>105%</b> of its price. Find the cost of a $${p} ${it} with GST.`, ans: cash(p * 1.05),
+        hint: `105% = 1.05. Multiply.`,
+        trap: v => near(v[0], p * .05, .005) ? `That's only the GST. 105% includes the price too.` : null,
+        steps: [`105% = 1.05.`, `1.05 × $${p} = <b>${$$(p * 1.05)}</b>.`]
+      };
+    },
+    () => {
+      const P = pick([12, 24, 45, 8, 124, 1.5, 35, 110]), N = pick([35, 18, 250, 500, 60, 40, 80]);
+      return {
+        q: `Find <b>${f(P)}%</b> of ${N} using a decimal.`, ans: num(r6(N * P / 100)),
+        hint: `${f(P)}% = ${f(P / 100)}. Multiply by ${N}.`,
+        steps: [`${f(P)}% = ${f(P / 100)}.`, `${f(P / 100)} × ${N} = <b>${f(N * P / 100)}</b>.`]
+      };
+    },
+  ],
+  medium: [
+    () => {
+      const [part, P] = pick([[560, 350], [24, 0.8], [90, 150], [42, 120], [6, 0.5], [75, 250], [18, 4.5], [33, 110]]), W = r6(part * 100 / P);
+      return {
+        q: `${part} is <b>${f(P)}%</b> of ■. Solve using a decimal.`, ans: num(W),
+        hint: `${f(P / 100)} × ■ = ${part}. Undo the multiplication.`,
+        trap: v => near(v[0], part * P / 100, 1e-6) ? `You multiplied. ${part} is the part, so divide by ${f(P / 100)} to find the whole.` : null,
+        steps: [`${f(P / 100)} × ■ = ${part}.`, `■ = ${part} ÷ ${f(P / 100)} = <b>${f(W)}</b>.`]
+      };
+    },
+    () => {
+      const N = pick([800, 600, 1000, 400, 1200]), a = pick([60, 40, 50, 75, 80]), b = pick([25, 20, 10, 50]);
+      if (!Number.isInteger(N * a / 100 * b / 100)) return G['4.5'].medium[0]();
+      return {
+        q: `A school has ${N} students. <b>${a}%</b> ride a bus. <b>${b}%</b> of the bus riders ride for more than 30 minutes. How many students ride the bus for more than 30 minutes?`,
+        ans: num(N * a / 100 * b / 100),
+        hint: `Two steps. First find the bus riders. Then find ${b}% of <i>them</i>, not of the whole school.`,
+        trap: v => v[0] === N * b / 100 ? `That's ${b}% of the whole school. Take ${b}% of the bus riders only.` : (v[0] === N * (a + b) / 100 ? `You added the percents. ${b}% is a percent of the bus riders, so it's a percent of a percent.` : null),
+        steps: [`Bus riders: ${a}% of ${N} = ${N * a / 100}.`, `${b}% of ${N * a / 100} = <b>${N * a / 100 * b / 100}</b>.`]
+      };
+    },
+    () => {
+      const a = pick([60, 40, 50, 80]), b = pick([25, 20, 10, 50]);
+      return {
+        q: `<b>${a}%</b> of a school's students ride a bus. <b>${b}%</b> of the bus riders ride for more than 30 minutes. What percent of the <b>whole school</b> rides for more than 30 minutes?`,
+        ans: num(a * b / 100, { post: '%' }),
+        hint: `Try it with 100 students. Or find ${b}% of ${a}%.`,
+        trap: v => v[0] === a + b ? `Adding doesn't work: ${b}% is a percent of the riders, not of the school.` : null,
+        steps: [`Pretend there are 100 students: ${a} ride the bus.`, `${b}% of ${a} = ${f(a * b / 100)}.`, `${f(a * b / 100)} out of 100 = <b>${f(a * b / 100)}%</b>.`]
+      };
+    },
+    () => {
+      const P = pick([45, 7, 30, 15, 120]), N = pick([36, 56, 80, 24]);
+      return {
+        q: `Which calculation answers: <b>What is ${P}% of ${N}?</b>`,
+        ans: mc(`${f(P / 100)} × ${N}`, [`${P} × ${N}`, `${N} ÷ ${f(P / 100)}`, `${f(P / 10)} × ${N}`]),
+        hint: `"Of" means multiply. Write ${P}% as a decimal first.`,
+        steps: [`${P}% = ${f(P / 100)}.`, `${P}% of ${N} = <b>${f(P / 100)} × ${N}</b>.`]
+      };
+    },
+  ],
+  spicy: [
+    () => {
+      const [a, b] = pick([[20, 50], [10, 50], [50, 40], [25, 20], [10, 30], [50, 50]]);
+      return {
+        q: `Ana says ${a}% of ${b}% is ${a + b}%. What is <b>${a}% of ${b}%</b>?`, ans: num(a * b / 100, { post: '%' }),
+        hint: `"Of" means multiply, not add. Try it with 100 people.`,
+        trap: v => v[0] === a + b ? `That's Ana's answer. A percent of a percent is smaller than both.` : null,
+        steps: [`Start with 100 people. ${b}% of them is ${b}.`, `${a}% of ${b} = ${f(a * b / 100)}.`, `${f(a * b / 100)} out of 100 = <b>${f(a * b / 100)}%</b>.`]
+      };
+    },
+    () => {
+      const [part, P] = pick([[56, 7], [24, 8], [90, 15], [45, 9]]);
+      return {
+        q: `Which question does <b>${part} ÷ ${f(P / 100)}</b> answer?`,
+        ans: mc(`${part} is ${P}% of what number?`, [`What is ${P}% of ${part}?`, `What percent of ${part} is ${P}?`, `${part} is ${P * 10}% of what number?`]),
+        hint: `Dividing by the decimal undoes "${f(P / 100)} × ■". Which question has ${part} as the part?`,
+        steps: [`${part} ÷ ${f(P / 100)} solves ${f(P / 100)} × ■ = ${part}.`, `That says ${P}% of ■ is ${part}.`, `<b>${part} is ${P}% of what number?</b>`]
+      };
+    },
+    () => {
+      const a = pick([40, 25, 50, 20, 75]), b = pick([25, 40, 50, 20, 60]), N = pick([2000, 4000, 1000, 8000]);
+      if (!Number.isInteger(N * a / 100 * b / 100)) return G['4.5'].spicy[0]();
+      return {
+        q: `Find <b>${a}% of ${b}% of ${N}</b>.`, ans: num(N * a / 100 * b / 100),
+        hint: `Work from the inside out: first ${b}% of ${N}.`,
+        steps: [`${b}% of ${N} = ${N * b / 100}.`, `${a}% of ${N * b / 100} = <b>${N * a / 100 * b / 100}</b>.`]
+      };
+    },
+  ],
+};
+
+/* ───────── 4.6 Changing Your Point of View ───────── */
+G['4.6'] = {
+  mild: [
+    () => {
+      const P = pick([20, 25, 30, 40, 10, 15]);
+      return {
+        q: `An item is <b>${P}% off</b>. What single decimal do you multiply the regular price by to get the <b>sale price</b>?`, ans: num((100 - P) / 100),
+        hint: `If ${P}% comes off, what percent of the price do you still pay?`,
+        trap: v => near(v[0], P / 100, 1e-9) ? `${f(P / 100)} gives the discount. You want what's left.` : null,
+        steps: [`You pay 100% − ${P}% = ${100 - P}%.`, `${100 - P}% = <b>${f((100 - P) / 100)}</b>.`]
+      };
+    },
+    () => {
+      const pv = pick(PROV), T = 5 + pv.pst;
+      return {
+        q: `${taxLine(pv)} What single decimal do you multiply the price by to get the <b>total with tax</b>?`, ans: num(r6((100 + T) / 100)),
+        hint: `You pay the whole price (100%) plus ${T}% tax.`,
+        trap: v => near(v[0], T / 100, 1e-9) ? `That gives only the tax. Include the price itself (100%).` : null,
+        steps: [`Tax: ${pv.pst ? `5% + ${pv.pst}% = ` : ''}${T}%.`, `You pay 100% + ${T}% = ${100 + T}%.`, `${100 + T}% = <b>${f((100 + T) / 100)}</b>.`]
+      };
+    },
+    () => {
+      const a = pick([120, 80, 60, 200, 40]), P = pick([450, 250, 300, 150]);
+      return {
+        q: `Rhea has <b>${P}%</b> as much money saved as she had before. She had $${a} before. How much does she have now?`, ans: cash(a * P / 100),
+        hint: `${P}% of $${a}. Try a ratio table: 100% ↔ $${a}.`,
+        trap: v => near(v[0], a * (P - 100) / 100, .005) ? `That's how much more she has. ${P}% includes the first 100%.` : null,
+        steps: [`100% ↔ $${a}.`, ...(P % 100 ? [`${Math.floor(P / 100) * 100}% ↔ ${$$(a * Math.floor(P / 100))} and ${P % 100}% ↔ ${$$(a * (P % 100) / 100)}.`] : []), `${P}% ↔ <b>${$$(a * P / 100)}</b>.`]
+      };
+    },
+  ],
+  medium: [
+    () => {
+      const P = pick([20, 25, 30, 40, 10]), p = priceOT(P, 5), s = p * (100 - P) / 100, t = r6(s * 1.05);
+      return {
+        q: `A $${p} video game is <b>${P}% off</b>. In Alberta you pay 5% GST. What is the total?`, ans: cash(t),
+        hint: `Sale price first: you pay ${100 - P}%. Then add GST on the <i>sale</i> price (× 1.05).`,
+        trap: v => near(v[0], p * (100 - P + 5) / 100, .005) ? `You took ${P}% off and added 5% of the <i>regular</i> price. GST is 5% of the sale price.` : (near(v[0], s, .005) ? `That's the sale price. Add the GST.` : null),
+        steps: [`Sale price: ${f((100 - P) / 100)} × $${p} = ${$$(s)}.`, `With GST: 1.05 × ${$$(s)} = <b>${$$(t)}</b>.`, `In one step: 1.05 × ${f((100 - P) / 100)} × $${p}.`]
+      };
+    },
+    () => {
+      const [w, h] = pick([[10, 5], [8, 5], [6, 4], [10, 4], [12, 5]]), A = w * h, P = pick([380, 250, 150, 175, 220, 80]);
+      return {
+        q: `A ${w} cm by ${h} cm picture is enlarged so its <b>area</b> is <b>${P}%</b> of the original. What is the new area?`, ans: num(r6(A * P / 100), { post: ' cm²' }),
+        hint: `Find the original area first. Then take ${P}% of it.`,
+        trap: v => near(v[0], A, 1e-9) ? `That's the original area. Now find ${P}% of it.` : null,
+        steps: [`Original area: ${w} × ${h} = ${A} cm².`, P === 380 ? `400% of ${A} = ${A * 4}; 20% of ${A} = ${A / 5}.` : `${P}% = ${f(P / 100)}.`, P === 380 ? `380% = 400% − 20%: ${A * 4} − ${A / 5} = <b>${f(A * 3.8)} cm²</b>.` : `${f(P / 100)} × ${A} = <b>${f(A * P / 100)} cm²</b>.`]
+      };
+    },
+    () => {
+      const pv = pick(PROV.filter(x => x.pst)), T = 5 + pv.pst, p = ri(4, 30) * 50;
+      return {
+        q: `A used kayak sells for $${p}. ${taxLine(pv)} What is the <b>total price</b>?`, ans: cash(p * (100 + T) / 100),
+        hint: `Change your point of view: add the taxes first (${T}%), then take ${100 + T}% of $${p}.`,
+        trap: v => near(v[0], p * T / 100, .005) ? `That's the tax only. Add the price.` : null,
+        steps: [`Taxes together: 5% + ${pv.pst}% = ${T}%.`, `Total = ${100 + T}% of $${p} = ${f((100 + T) / 100)} × ${p}.`, `<b>${$$(p * (100 + T) / 100)}</b>.`]
+      };
+    },
+  ],
+  spicy: [
+    () => {
+      const P = pick([25, 20, 30, 40]), pv = pick(PROV.filter(x => x.pst)), T = 5 + pv.pst, p = pick([329.98, 149.95, 89.99, 259.5]);
+      const c = `${f((100 + T) / 100)} × ${f((100 - P) / 100)} × ${$$(p)}`;
+      return {
+        q: `A guitar is <b>${P}% off</b> its price of ${$$(p)}. ${taxLine(pv)} Which single calculation gives the total?`,
+        ans: mc(c, [`${f((100 + T) / 100)} × ${f(P / 100)} × ${$$(p)}`, `${f((100 + T - P) / 100)} × ${$$(p)} + ${T}`, `${f(T / 100)} × ${f((100 - P) / 100)} × ${$$(p)}`]),
+        hint: `Sale price is ${100 - P}% of the price. Taxes add ${T}% to that, so you pay ${100 + T}% of the sale price.`,
+        steps: [`Sale price: ${f((100 - P) / 100)} × ${$$(p)}.`, `Taxes together: ${T}%, so multiply by ${f((100 + T) / 100)}.`, `<b>${c}</b>.`]
+      };
+    },
+    () => {
+      const B = ri(1, 6) * 10, R1 = B * 1.5, A = R1 * .2;
+      return {
+        q: `Richard missed <b>150%</b> as many days as Bella. Alan missed <b>20%</b> as many days as Richard. Bella missed ${B} days. How many days did Alan miss?`,
+        ans: num(A),
+        hint: `Go one step at a time: Bella → Richard → Alan.`,
+        trap: v => v[0] === B * .2 ? `20% is of Richard's days, not Bella's.` : null,
+        steps: [`Richard: 150% of ${B} = ${R1}.`, `Alan: 20% of ${R1} = <b>${f(A)}</b>.`, `Point of view: 20% of 150% is 30%, and 30% of ${B} = ${f(A)} ✓`]
+      };
+    },
+  ],
+};
+
+/* ───────── 4.7 Solving Percent Problems Using Fractions ───────── */
+const PF = [[20, 1, 5], [25, 1, 4], [40, 2, 5], [60, 3, 5], [75, 3, 4], [80, 4, 5], [12.5, 1, 8], [37.5, 3, 8], [62.5, 5, 8], [50, 1, 2]];
+G['4.7'] = {
+  mild: [
+    () => {
+      const [P, n, d] = pick(PF);
+      return {
+        q: `Which fraction is the same as <b>${f(P)}%</b>?`, ans: mc(`${n}/${d}`, shuffle(PF.filter(x => x[0] !== P)).slice(0, 3).map(x => `${x[1]}/${x[2]}`)),
+        hint: `Write ${f(P)} out of 100, then simplify.`,
+        steps: [`${f(P)}% = ${fr(f(P), 100)}.`, `Simplify: <b>${fr(n, d)}</b>.`]
+      };
+    },
+    () => {
+      const [P, n, d] = pick(PF), N = d * ri(3, 15);
+      return {
+        q: `Use a fraction to find <b>${f(P)}% of ${N}</b>.`, ans: num(N * n / d),
+        hint: `${f(P)}% = ${fr(n, d)}. Divide ${N} by ${d}${n > 1 ? `, then multiply by ${n}` : ''}.`,
+        steps: [`${f(P)}% = ${fr(n, d)}.`, `${N} ÷ ${d} = ${N / d}.`, n > 1 ? `${N / d} × ${n} = <b>${N * n / d}</b>.` : `<b>${N / d}</b>.`]
+      };
+    },
+  ],
+  medium: [
+    () => {
+      const [P, n, d] = pick(PF.filter(x => x[1] > 1 || x[0] === 25)), whole = d * ri(4, 12), part = whole * n / d;
+      return {
+        q: `<b>${part}</b> boys are in a class. They make up <b>${f(P)}%</b> of the class. How many students are in the class?`, ans: num(whole),
+        hint: `${f(P)}% = ${fr(n, d)}. So ${part} is ${n} of ${d} equal parts. Find one part first.`,
+        trap: v => v[0] === part * n / d || near(v[0], part * P / 100, 1e-9) ? `You found ${f(P)}% of ${part}. But ${part} is the part; the class is the whole.` : null,
+        steps: [`${f(P)}% = ${fr(n, d)}.`, `${n} part${n > 1 ? 's' : ''} = ${part}, so 1 part = ${part} ÷ ${n} = ${part / n}.`, `${d} parts = ${part / n} × ${d} = <b>${whole}</b>.`]
+      };
+    },
+    () => {
+      const [P, n, d] = pick(PF.filter(x => x[1] > 1)), p = d * ri(2, 12) * 5;
+      return {
+        q: `A $${p} bike is on sale for <b>${f(P)}%</b> of its price. Use a fraction to find the sale price.`, ans: cash(p * n / d),
+        hint: `${f(P)}% = ${fr(n, d)}.`,
+        steps: [`${f(P)}% = ${fr(n, d)}.`, `$${p} ÷ ${d} = ${$$(p / d)}.`, `${$$(p / d)} × ${n} = <b>${$$(p * n / d)}</b>.`]
+      };
+    },
+  ],
+  spicy: [
+    () => {
+      const [P, n, d] = pick(PF.filter(x => x[2] === 8 || x[0] === 40 || x[0] === 75)), N = d * ri(3, 9);
+      return {
+        q: `Which problem can be solved by taking ${fr(n, d)} of ${N}?`,
+        ans: mc(`What is ${f(P)}% of ${N}?`, [`What is ${n}${d}% of ${N}?`, `What is ${f(n / d)}% of ${N}?`, `${N} is ${f(P)}% of what number?`]),
+        hint: `Which percent is equal to ${fr(n, d)}? Also: is ${N} the part or the whole?`,
+        steps: [`${fr(n, d)} = ${n} ÷ ${d} = ${f(n / d)} = ${f(P)}%.`, `Taking ${fr(n, d)} <i>of</i> ${N} means ${N} is the whole.`, `<b>What is ${f(P)}% of ${N}?</b>`]
+      };
+    },
+    () => {
+      const [P, n, d] = pick(PF.filter(x => x[1] > 1)), part = n * ri(3, 12);
+      return {
+        q: `To solve a problem, Angèle divided ${part} by ${n}, then multiplied by ${d}. Which problem was she solving?`,
+        ans: mc(`${part} is ${f(P)}% of what number?`, [`What is ${f(P)}% of ${part}?`, `What percent of ${part} is ${n}?`, `${part} is ${f(100 - P)}% of what number?`]),
+        hint: `Dividing by ${n} and multiplying by ${d} is the same as dividing by ${fr(n, d)}. That finds a whole from a part.`,
+        steps: [`÷ ${n} × ${d} undoes "${fr(n, d)} of".`, `${fr(n, d)} = ${f(P)}%.`, `So ${part} is ${f(P)}% of the number: <b>${part} is ${f(P)}% of what number?</b>`]
+      };
+    },
+  ],
+};
+
+/* ───────── 4.8 Combining Percents ───────── */
+G['4.8'] = {
+  mild: [
+    () => {
+      const pv = pick(PROV.filter(x => x.pst));
+      return {
+        q: `${taxLine(pv)} What <b>single percent</b> of the price is the total tax?`, ans: num(5 + pv.pst, { post: '%' }),
+        hint: `Both taxes are percents of the same price, so you can add them.`,
+        steps: [`Both taxes use the same price as the base.`, `5% + ${pv.pst}% = <b>${5 + pv.pst}%</b>.`]
+      };
+    },
+    () => {
+      const p = pick([500, 1000, 200, 800, 1500, 400]), r = pick([3, 4, 5, 2.5, 3.5, 6]);
+      return {
+        q: `You deposit $${p} at <b>${f(r)}%</b> simple interest per year. How much interest do you earn in <b>one year</b>?`, ans: cash(p * r / 100),
+        hint: `Interest for one year = ${f(r)}% of $${p}.`,
+        steps: [`${f(r)}% = ${f(r / 100)}.`, `${f(r / 100)} × $${p} = <b>${$$(p * r / 100)}</b>.`]
+      };
+    },
+  ],
+  medium: [
+    () => {
+      const p = pick([500, 1000, 1200, 800, 2000]), r = pick([3.5, 4, 5, 2.5, 6, 8.25]), n = ri(2, 5);
+      if (!nice2(p * r / 100)) return G['4.8'].mild[1]();
+      return {
+        q: `You deposit $${p} at <b>${f(r)}%</b> simple interest per year. How much interest do you earn in <b>${n} years</b>?`, ans: cash(p * r / 100 * n),
+        hint: `Simple interest is the same every year: ${f(r)}% of the original $${p}. Find one year, then multiply.`,
+        trap: v => near(v[0], p * r / 100, .005) ? `That's one year. Multiply by ${n}.` : (near(v[0], p + p * r / 100 * n, .005) ? `That's the total in the account. The question asks for the interest only.` : null),
+        steps: [`One year: ${f(r / 100)} × $${p} = ${$$(p * r / 100)}.`, `${n} years: ${n} × ${$$(p * r / 100)} = <b>${$$(p * r / 100 * n)}</b>.`]
+      };
+    },
+    () => {
+      const pv = pick(PROV), T = 5 + pv.pst, P = pick([20, 25, 10, 15, 30]), p = priceOT(P, T, 10, 75), s = p * (100 - P) / 100;
+      return {
+        q: `A $${p} MP3 player is <b>${P}% off</b>. ${taxLine(pv)} What is the total cost?`, ans: cash(r6(s * (100 + T) / 100)),
+        hint: `Discount first. Then add ${pv.pst ? 'both taxes together' : 'the GST'} (${T}%) on the <i>sale</i> price.`,
+        trap: v => near(v[0], s, .005) ? `That's the sale price before tax.` : (near(v[0], p * (100 - P + T) / 100, .005) ? `You can't add the discount and tax percents: they use different bases (regular price vs. sale price).` : null),
+        steps: [`Discount: ${P}% of $${p} = ${$$(p * P / 100)}. Sale price: ${$$(s)}.`, `Tax: ${T}% of ${$$(s)} = ${$$(s * T / 100)}.`, `Total: ${$$(s)} + ${$$(s * T / 100)} = <b>${$$(s * (100 + T) / 100)}</b>.`]
+      };
+    },
+    () => {
+      const p = ri(10, 40) * 1000, P = pick([20, 15, 10, 25]);
+      return {
+        q: `A new car costs $${p}. It loses <b>${P}%</b> of its value in the first year. What is it worth after one year?`, ans: cash(p * (100 - P) / 100),
+        hint: `After losing ${P}%, it keeps ${100 - P}% of its value.`,
+        trap: v => near(v[0], p * P / 100, .005) ? `That's how much value it lost. Take it away from $${p}.` : null,
+        steps: [`It keeps 100% − ${P}% = ${100 - P}%.`, `${f((100 - P) / 100)} × $${p} = <b>${$$(p * (100 - P) / 100)}</b>.`]
+      };
+    },
+  ],
+  spicy: [
+    () => {
+      const p = pick([160, 80, 240, 320]), P = 25, up = p * 1.25, down = up * .75;
+      return {
+        q: `A $${p} item goes <b>up 25%</b>. Two weeks later, the new price goes <b>down 25%</b>. What is the final price?`, ans: cash(down),
+        hint: `The 25% decrease is 25% of the <i>new</i> price, not of $${p}.`,
+        trap: v => near(v[0], p, .005) ? `It doesn't go back to $${p}. The decrease is taken from a bigger price.` : null,
+        steps: [`Up 25%: 1.25 × $${p} = ${$$(up)}.`, `Down 25%: 0.75 × ${$$(up)} = <b>${$$(down)}</b>.`, `Not $${p}: the two 25%s have different bases.`]
+      };
+    },
+    () => {
+      const r = pick([149.95, 129.99, 89.95, 199.99]), d1 = pick([15, 20, 25]), r2 = r6(r - pick([10, 15, 20])), d2 = pick([5, 10]);
+      const a = r6(Math.round(r * (100 - d1)) / 100), b = r6(Math.round(r2 * (100 - d2)) / 100);
+      if (Math.abs(a - b) < .02) return G['4.8'].spicy[0]();
+      return {
+        q: `Store A sells skates for ${$$(r)} at <b>${d1}% off</b>. Store B sells the same skates for ${$$(r2)} at <b>${d2}% off</b>. Which store has the better price?`,
+        ans: mcFixed(['Store A', 'Store B', 'The prices are the same'], a < b ? 0 : 1),
+        hint: `Find each sale price. Lower is better.`,
+        steps: [`A: ${f((100 - d1) / 100)} × ${$$(r)} = ${$$(a)}.`, `B: ${f((100 - d2) / 100)} × ${$$(r2)} = ${$$(b)}.`, `<b>Store ${a < b ? 'A' : 'B'}</b> is cheaper.`]
+      };
+    },
+    () => {
+      const a = pick([6, 4, 5, 8]), b = pick([8, 10, 5, 3]), B = pick([120, 150, 200, 50]);
+      const ans = r6(a + b * B / 100);
+      return {
+        q: `Complete: &nbsp; ${a}% of 100 + ${b}% of ${B} = <b>■%</b> of 100`, ans: num(ans, { post: '%' }),
+        hint: `You can only add percents when they're of the same number. Work out ${b}% of ${B} first.`,
+        trap: v => v[0] === a + b ? `${a}% and ${b}% are of different numbers, so you can't just add them.` : null,
+        steps: [`${a}% of 100 = ${a}.`, `${b}% of ${B} = ${f(b * B / 100)}.`, `${a} + ${f(b * B / 100)} = ${f(ans)}, and ${f(ans)} is <b>${f(ans)}%</b> of 100.`]
+      };
+    },
+  ],
+};
+
+/* ───────── 4.9 Percent Change ───────── */
+G['4.9'] = {
+  mild: [
+    () => {
+      const P = pick([30, 150, 20, 10, 50, 200, 25]), N = pick([50, 40, 80, 120, 200, 60]);
+      return {
+        q: `Find a <b>${P}% increase</b> from ${N}.`, ans: num(r6(N * (100 + P) / 100)),
+        hint: `An increase of ${P}% means the new value is ${100 + P}% of ${N}.`,
+        trap: v => near(v[0], N * P / 100, 1e-9) ? `That's the increase. Add it to ${N}.` : null,
+        steps: [`New = 100% + ${P}% = ${100 + P}% of ${N}.`, `${f((100 + P) / 100)} × ${N} = <b>${f(N * (100 + P) / 100)}</b>.`]
+      };
+    },
+    () => {
+      const P = pick([20, 10, 25, 50, 0.5, 30]), N = P === 0.5 ? pick([200, 400, 1000]) : pick([50, 40, 80, 120, 200, 60]);
+      return {
+        q: `Find a <b>${f(P)}% decrease</b> from ${N}.`, ans: num(r6(N * (100 - P) / 100)),
+        hint: `After a ${f(P)}% decrease, ${f(100 - P)}% is left.`,
+        trap: v => near(v[0], N * P / 100, 1e-9) ? `That's the decrease. Take it away from ${N}.` : null,
+        steps: [`New = 100% − ${f(P)}% = ${f(100 - P)}% of ${N}.`, `${f((100 - P) / 100)} × ${N} = <b>${f(N * (100 - P) / 100)}</b>.`]
+      };
+    },
+    () => {
+      const up = Math.random() < .5, P = pick([8, 40, 150, 4.5, 15, 0.5, 200]);
+      if (!up && P >= 100) return G['4.9'].mild[0]();
+      return {
+        q: `A value <b>${up ? 'increases' : 'decreases'} by ${f(P)}%</b>. The new value is what percent of the old value?`, ans: num(r6(up ? 100 + P : 100 - P), { post: '%' }),
+        hint: `The old value is 100%. ${up ? 'Add' : 'Subtract'} the change.`,
+        trap: v => near(v[0], P, 1e-9) ? `${f(P)}% is the change. The new value is 100% ${up ? '+' : '−'} the change.` : null,
+        steps: [`Old = 100%.`, `New = 100% ${up ? '+' : '−'} ${f(P)}% = <b>${f(up ? 100 + P : 100 - P)}%</b>.`]
+      };
+    },
+  ],
+  medium: [
+    () => {
+      const [a, b] = pick([[200, 100], [80, 90], [50, 200], [500, 450], [40, 50], [250, 200], [60, 75], [800, 720]]), up = b > a, P = r6(Math.abs(b - a) / a * 100);
+      return {
+        q: `A value changes from <b>${a}</b> to <b>${b}</b>. What is the percent ${up ? 'increase' : 'decrease'}?`, ans: num(P, { post: '%' }),
+        hint: `Change ÷ original. The original is ${a}, the starting value.`,
+        trap: v => near(v[0], Math.abs(b - a) / b * 100, 1e-6) ? `You divided by the new value. Percent change always compares to the original (${a}).` : (near(v[0], b / a * 100, 1e-6) ? `That's the new value as a percent of the old. The ${up ? 'increase' : 'decrease'} is the difference from 100%.` : null),
+        steps: [`Change: ${b} − ${a} = ${b - a}.`, `${Math.abs(b - a)} ÷ ${a} = ${f(Math.abs(b - a) / a)}.`, `<b>${f(P)}% ${up ? 'increase' : 'decrease'}</b>.`]
+      };
+    },
+    () => {
+      const P = pick([40, 20, 25, 50, 10, 200]), old = ri(2, 12) * (P === 40 ? 50 : 20), now = old * (100 + P) / 100;
+      return {
+        q: `Jasleen's song library <b>increased by ${P}%</b>. She has ${now} songs now. How many did she have before?`, ans: num(old),
+        hint: `Now is ${100 + P}% of before. Work back to 100%.`,
+        trap: v => near(v[0], now * (100 - P) / 100, 1e-9) ? `Taking ${P}% off ${now} doesn't undo it: the ${P}% was of the old amount, not the new one.` : null,
+        steps: [`${now} ↔ ${100 + P}%.`, `■ × ${f((100 + P) / 100)} = ${now}.`, `■ = ${now} ÷ ${f((100 + P) / 100)} = <b>${old}</b>.`]
+      };
+    },
+    () => {
+      const B = pick([800, 500, 400, 250, 1000]), P = pick([10, 20, 25, 5, 40]), w = B * P / 100;
+      return {
+        q: `Ellen had $${B} in her account. She took out $${w}. By what <b>percent</b> did her balance decrease?`, ans: num(P, { post: '%' }),
+        hint: `Compare the change ($${w}) to the original balance ($${B}).`,
+        trap: v => near(v[0], w / (B - w) * 100, 1e-6) ? `You compared to the new balance. Use the original: $${B}.` : (v[0] === 100 - P ? `That's the percent that's left. The question asks for the decrease.` : null),
+        steps: [`${fr(w, B)} = ${f(w / B)}.`, `<b>${P}%</b> decrease.`, `Check: the new balance $${B - w} is ${100 - P}% of $${B} ✓`]
+      };
+    },
+  ],
+  spicy: [
+    () => {
+      const P = pick([10, 20, 50]);
+      const tot = r6(((1 + P / 100) ** 2 - 1) * 100);
+      return {
+        q: `Ticket sales go <b>up ${P}%</b> one year and <b>up ${P}%</b> again the next year. What is the <b>total percent increase</b> over the two years?`, ans: num(tot, { post: '%' }),
+        hint: `Try it with 100 tickets. The second ${P}% is of the new, bigger number.`,
+        trap: v => v[0] === 2 * P ? `${2 * P}% would be right only if the second increase were of the original. It's of the bigger number.` : null,
+        steps: [`Start with 100.`, `After year 1: ${f(100 * (1 + P / 100))}.`, `After year 2: ${f(100 * (1 + P / 100) ** 2)}.`, `Increase: ${f(100 * (1 + P / 100) ** 2)} − 100 = <b>${f(tot)}%</b>.`]
+      };
+    },
+    () => {
+      const P = pick([25, 20, 40, 10]);
+      return {
+        q: `The price of a computer <b>decreased by ${P}%</b>. Which gives the new price?`,
+        ans: mc(`multiply the old price by ${f((100 - P) / 100)}`, [`multiply the old price by ${f((100 + P) / 100)}`, `multiply the old price by ${f(P / 100)}`, `divide the old price by ${f((100 + P) / 100)}`]),
+        hint: `After a ${P}% decrease, what percent of the old price is left?`,
+        steps: [`100% − ${P}% = ${100 - P}% is left.`, `<b>Multiply by ${f((100 - P) / 100)}</b>.`]
+      };
+    },
+    () => {
+      const [a, b, u] = pick([[0.5, 2, 'h'], [20, 80, 'min'], [1, 3, 'h'], [10, 50, 'min'], [2, 5, 'h']]);
+      const P = r6((b - a) / a * 100);
+      return {
+        q: `Kendra's homework went from ${f(a)} ${u} to ${f(b)} ${u}. She says it increased by ${f(b / a * 100)}%. What was the actual <b>percent increase</b>?`, ans: num(P, { post: '%' }),
+        hint: `${f(b / a * 100)}% is the new amount as a percent of the old. The increase is only the part above 100%.`,
+        trap: v => near(v[0], b / a * 100, 1e-6) ? `That's Kendra's answer: the new time compared with the old. Take away the original 100%.` : null,
+        steps: [`Change: ${f(b)} − ${f(a)} = ${f(b - a)} ${u}.`, `${f(b - a)} ÷ ${f(a)} = ${f((b - a) / a)}.`, `<b>${f(P)}%</b> increase. (The new time is ${f(b / a * 100)}% of the old.)`]
+      };
+    },
+  ],
+};
+
+/* ══════════════════════════════════════════════════════════════
+   STATE + UI
+   ══════════════════════════════════════════════════════════════ */
+const LEVELS = [
+  { id: 'mild', t: '🌶️ Mild', d: 'Warm up' },
+  { id: 'medium', t: '🌶️🌶️ Medium', d: 'Getting there' },
+  { id: 'spicy', t: '🌶️🌶️🌶️ Spicy', d: 'Bring the heat' },
+  { id: 'mix', t: '🎲 Mix', d: 'All three levels' },
+];
+const LVNAME = { mild: '🌶️ Mild', medium: '🌶️🌶️ Medium', spicy: '🌶️🌶️🌶️ Spicy' };
+const S = { level: 'mix', mode: null, gen: null, p: null, wrong: 0, solved: false, shown: false, st: { right: 0, first: 0, seen: 0, streak: 0 }, done: {} };
+const $ = id => document.getElementById(id);
+
+function parseNum(s) {
+  s = String(s).trim().replace(/[−–—]/g, '-').replace(/[$,%×÷]/g, ' ').replace(/[a-zA-Z]+\.?$/, '').trim();
+  let m = s.match(/^(-?\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+  if (m) { const w = +m[1]; return w + (w < 0 ? -1 : 1) * (+m[2] / +m[3]); }
+  s = s.replace(/\s+/g, '');
+  m = s.match(/^(-?\d*\.?\d+)\/(-?\d*\.?\d+)$/);
+  if (m) return +m[2] === 0 ? NaN : +m[1] / +m[2];
+  if (/^-?\d*\.?\d+$/.test(s) || /^-?\d+\.$/.test(s)) return parseFloat(s);
+  return NaN;
+}
+
+function renderLevels(el, small) {
+  el.innerHTML = '';
+  LEVELS.forEach(L => {
+    const b = document.createElement('button');
+    b.className = `lvlbtn ${L.id}` + (S.level === L.id ? ' on' : '');
+    b.innerHTML = small ? L.t : `${L.t}<small>${L.d}</small>`;
+    b.onclick = () => { S.level = L.id; renderLevels($('levels')); renderLevels($('minilv'), true); };
+    el.appendChild(b);
+  });
+}
+
+function renderHome() {
+  renderLevels($('levels'));
+  $('reviews').innerHTML = '';
+  REVIEWS.forEach(r => {
+    const b = document.createElement('button'); b.className = 'revbtn';
+    b.innerHTML = `<b>${r.t}</b><span>${r.d}</span>`;
+    b.onclick = () => start({ type: 'review', ids: r.ids, title: r.t });
+    $('reviews').appendChild(b);
+  });
+  ['g1', 'g2'].forEach(g => $(g).innerHTML = '');
+  SECTIONS.forEach(s => {
+    const b = document.createElement('button'); b.className = 'secbtn';
+    const d = S.done[s.id];
+    b.innerHTML = `<b>${s.id}</b>${s.t}${d ? `<span class="done">✓ ${d}</span>` : ''}`;
+    b.onclick = () => start({ type: 'section', ids: [s.id], title: `${s.id} ${s.t}` });
+    $('g' + s.g).appendChild(b);
+  });
+}
+
+function start(mode) {
+  S.mode = mode; S.gen = null;
+  $('home').classList.add('hidden'); $('practice').classList.remove('hidden');
+  $('ptitle').textContent = mode.title;
+  renderLevels($('minilv'), true);
+  newProblem(false);
+  window.scrollTo(0, 0);
+}
+
+function chooseGen() {
+  const ids = S.mode.ids;
+  let sec = pick(ids);
+  if (ids.length > 1 && S.gen) { let tries = 0; while (sec === S.gen.sec && tries++ < 10) sec = pick(ids); }
+  const lvl = S.level === 'mix' ? pick(['mild', 'medium', 'spicy']) : S.level;
+  const arr = G[sec][lvl]; let idx = ri(0, arr.length - 1);
+  if (arr.length > 1 && S.gen && S.gen.sec === sec && S.gen.lvl === lvl) { while (idx === S.gen.idx) idx = ri(0, arr.length - 1); }
+  return { sec, lvl, idx };
+}
+
+function newProblem(sameType) {
+  if (!sameType || !S.gen) S.gen = chooseGen();
+  const fn = G[S.gen.sec][S.gen.lvl][S.gen.idx];
+  let p, tries = 0;
+  do p = fn(); while (sameType && S.p && p.q === S.p.q && tries++ < 12);
+  S.p = p; S.wrong = 0; S.solved = false; S.shown = false; S.walkStep = 0; S.op = null;
+  S.st.seen++;
+  renderProblem();
+}
+
+function renderProblem() {
+  const p = S.p, sec = SECTIONS.find(s => s.id === S.gen.sec);
+  $('qtag').innerHTML = `<span class="chip">${sec.id} ${sec.t}</span><span class="chip ${S.gen.lvl}">${LVNAME[S.gen.lvl]}</span>`;
+  $('prompt').innerHTML = p.q;
+  $('vis').innerHTML = p.vis || '';
+  $('vis').classList.toggle('hidden', !p.vis);
+  $('fb').textContent = ''; $('fb').className = 'fb';
+  $('hint').classList.add('hidden'); $('walk').classList.add('hidden');
+  $('walkBtn').classList.add('hidden'); $('walkBtn').classList.remove('pulse');
+  const A = $('answer'); A.innerHTML = '';
+  if (p.ans.type === 'mc') {
+    const box = document.createElement('div'); box.className = 'mcopts';
+    p.ans.opts.forEach((o, i) => {
+      const b = document.createElement('button'); b.className = 'mcopt';
+      b.innerHTML = `<span class="let">${'ABCD'[i]}</span>${o}`;
+      b.onclick = () => checkMC(i, b);
+      box.appendChild(b);
+    });
+    A.appendChild(box);
+  } else {
+    const box = document.createElement('div'); box.className = 'fields' + (p.ans.layout === 'list' ? ' list' : '');
+    const mk = fd => { const i = document.createElement('input'); i.className = 'ans'; i.type = 'text'; i.inputMode = 'decimal'; i.autocomplete = 'off'; i.setAttribute('aria-label', fd.lab || 'answer'); i.addEventListener('keydown', e => { if (e.key === 'Enter') checkFields(); }); i.addEventListener('input', () => i.classList.remove('ok', 'bad')); return i; };
+    const wrapF = (fd, inp) => { const s = document.createElement('span'); s.className = 'frow'; if (fd.lab) s.insertAdjacentHTML('beforeend', `<span class="lab">${fd.lab}</span>`); if (fd.factor) s.appendChild(opSel(inp)); else if (fd.pre) s.insertAdjacentHTML('beforeend', `<span>${fd.pre}</span>`); s.appendChild(inp); if (fd.post) s.insertAdjacentHTML('beforeend', `<span>${fd.post}</span>`); return s; };
+    S.inputs = [];
+    if (p.ans.layout === 'frac') {
+      const fbx = document.createElement('span'); fbx.className = 'ffrac';
+      p.ans.f.forEach((fd, i) => { const inp = mk(fd); S.inputs.push(inp); fbx.appendChild(inp); if (i === 0) { const bar = document.createElement('span'); bar.className = 'bar'; fbx.appendChild(bar); } });
+      box.appendChild(fbx);
+    } else {
+      p.ans.f.forEach((fd, i) => {
+        const inp = mk(fd); S.inputs.push(inp);
+        if (p.ans.layout === 'ratio' && i === 1) box.insertAdjacentHTML('beforeend', '<span>:</span>');
+        box.appendChild(wrapF(fd, inp));
+      });
+    }
+    A.appendChild(box);
+    const c = document.createElement('button'); c.className = 'check'; c.textContent = 'Check'; c.onclick = checkFields;
+    A.appendChild(c);
+    if (p.help) A.insertAdjacentHTML('beforeend', `<div class="typehelp">${p.help}</div>`);
+    setTimeout(() => S.inputs[0] && S.inputs[0].focus({ preventScroll: true }), 30);
+  }
+  renderStats();
+}
+
+function opSel(inp) {
+  const box = document.createElement('span'); box.className = 'opsel'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'multiply or divide');
+  const set = o => { S.op = o; box.classList.remove('need'); box.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.op === o)); inp.classList.remove('ok', 'bad'); };
+  ['×', '÷'].forEach(o => { const b = document.createElement('button'); b.type = 'button'; b.textContent = o; b.dataset.op = o; b.onclick = () => { set(o); inp.focus({ preventScroll: true }); }; box.appendChild(b); });
+  // typing a sign in the box picks it too: "÷4", "/4", "x 1/4", "*0.25"
+  inp.addEventListener('input', () => { const m = inp.value.match(/^\s*([×x*÷\/])\s*/i); if (m) { set(/[÷\/]/.test(m[1]) ? '÷' : '×'); inp.value = inp.value.slice(m[0].length); } });
+  S.opSet = set; S.opBox = box;
+  return box;
+}
+
+function near(a, b, tol) { return Math.abs(a - b) <= tol + 1e-9; }
+
+function checkFields() {
+  if (S.solved) return;
+  const p = S.p, vals = S.inputs.map(i => parseNum(i.value));
+  if (vals.some(v => isNaN(v))) { $('fb').className = 'fb bad'; $('fb').textContent = 'Fill in every box with a number first.'; return; }
+  let ok, each, note = null;
+  const fq = p.ans.f[0];
+  if (fq.factor) {
+    if (!S.op) { S.opBox.classList.add('need'); $('fb').className = 'fb bad'; $('fb').textContent = 'Choose × or ÷ first.'; return; }
+    const tol = fq.tol != null ? fq.tol : 1e-6, v = vals[0];
+    const eff = S.op === '÷' ? (v === 0 ? NaN : 1 / v) : v;
+    ok = near(eff, fq.v, tol);
+    // same number, wrong sign → direction slip (e.g. × 4 when it should be ÷ 4)
+    if (!ok && v !== 0 && near(S.op === '÷' ? v : 1 / v, fq.v, tol)) note = `Check the direction. Is the ratio getting bigger or smaller? Then choose × or ÷ to match.`;
+    each = [ok];
+    vals[0] = S.op === '÷' ? -Math.abs(v) : v; // traps look for a × value; a ÷ entry never matches them
+  } else if (p.ans.equiv) {
+    const [x, y] = p.ans.f.map(q => q.v);
+    ok = vals[1] !== 0 && near(vals[0] * y, vals[1] * x, 1e-6);
+    each = [ok, ok];
+  } else {
+    each = p.ans.f.map((q, i) => near(vals[i], q.v, q.tol != null ? q.tol : (q.money ? .005 : 1e-6)));
+    ok = each.every(Boolean);
+  }
+  S.inputs.forEach((inp, i) => { inp.classList.remove('ok', 'bad'); inp.classList.add(each[i] ? 'ok' : 'bad'); });
+  result(ok, ok ? null : ((p.trap ? p.trap(vals) : null) || note));
+}
+
+function checkMC(i, btn) {
+  if (S.solved) return;
+  const ok = i === S.p.ans.c;
+  btn.classList.add(ok ? 'ok' : 'bad');
+  if (!ok) btn.disabled = true;
+  result(ok, null);
+}
+
+function result(ok, trapMsg) {
+  const fb = $('fb');
+  if (ok) {
+    S.solved = true;
+    if (!S.shown) { S.st.right++; if (S.wrong === 0) { S.st.first++; S.st.streak++; } else S.st.streak = 0; }
+    S.done[S.gen.sec] = (S.done[S.gen.sec] || 0) + (S.shown ? 0 : 1);
+    fb.className = 'fb ok';
+    fb.textContent = S.shown ? '✓ That matches the walkthrough. Now try one with new numbers on your own!' : pick(S.wrong === 0 ? ['✓ Correct! Nice work.', '✓ Yes! Spot on.', '✓ Correct — first try!', '✓ Nailed it.'] : ['✓ Got it! Persistence pays off.', '✓ Correct now — well done fixing it.']);
+    document.querySelectorAll('.mcopt').forEach(b => b.disabled = true);
+    if (!S.shown && S.wrong === 0) burst();
+    $('walkBtn').classList.remove('hidden'); $('walkBtn').textContent = '🧭 See the steps';
+    $('newBtn').focus({ preventScroll: true });
+  } else {
+    S.wrong++; S.st.streak = 0;
+    fb.className = 'fb bad';
+    fb.textContent = S.wrong === 1 ? '✗ Not quite. Here\'s a hint:' : '✗ Still not it. Check the hint again, or let\'s walk through it together.';
+    const h = $('hint');
+    h.innerHTML = (trapMsg ? `<span class="trap">⚠️ ${trapMsg}</span>` : '') + `<span class="h">💡 Hint:</span>${S.p.hint}`;
+    h.classList.remove('hidden');
+    const wb = $('walkBtn'); wb.textContent = '🧭 Walk me through it'; wb.classList.remove('hidden');
+    if (S.wrong >= 2) { wb.classList.remove('pulse'); void wb.offsetWidth; wb.classList.add('pulse'); }
+  }
+  renderStats();
+}
+
+function openWalk() {
+  const w = $('walk'), steps = S.p.steps;
+  if (!S.solved) S.shown = true;
+  S.walkStep = S.solved ? steps.length : Math.max(S.walkStep, 1);
+  drawWalk();
+  w.classList.remove('hidden');
+  $('walkBtn').classList.add('hidden');
+  w.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function drawWalk() {
+  const w = $('walk'), steps = S.p.steps, n = S.walkStep;
+  w.innerHTML = `<h4>🧭 Step by step</h4><ol>${steps.slice(0, n).map((s, i) => `<li class="${i === steps.length - 1 ? 'final' : ''}">${s}</li>`).join('')}</ol>`;
+  if (n < steps.length) {
+    const b = document.createElement('button'); b.className = 'nextstep'; b.textContent = `Next step ▸ (${n} of ${steps.length})`;
+    b.onclick = () => { S.walkStep++; drawWalk(); };
+    w.appendChild(b);
+  } else if (!S.solved) {
+    w.insertAdjacentHTML('beforeend', `<div class="note" style="margin-top:10px">Now type the answer above to finish — then hit <b>🔁 Try with new numbers</b> to do one on your own.</div>`);
+  }
+}
+
+function renderStats() {
+  const s = S.st;
+  $('stats').innerHTML = `<span>✅ <b>${s.right}</b> correct</span><span>⭐ <b>${s.first}</b> first try</span><span>🔥 <b>${s.streak}</b> streak</span>`;
+}
+
+function burst() {
+  const r = $('fb').getBoundingClientRect();
+  for (let i = 0; i < 10; i++) {
+    const e = document.createElement('div'); e.className = 'confetti';
+    e.textContent = pick(['⭐', '✨', '🌶️', '🎉']);
+    e.style.left = (r.left + 40 + Math.random() * 240) + 'px'; e.style.top = (r.top - 10 + Math.random() * 20) + 'px';
+    e.style.animationDelay = (Math.random() * .2) + 's';
+    document.body.appendChild(e); setTimeout(() => e.remove(), 1500);
+  }
+}
+
+$('walkBtn').onclick = openWalk;
+$('sameBtn').onclick = () => newProblem(true);
+$('newBtn').onclick = () => newProblem(false);
+$('backBtn').onclick = () => { $('practice').classList.add('hidden'); $('home').classList.remove('hidden'); renderHome(); window.scrollTo(0, 0); };
+renderHome();
+renderStats();
+</script>
+</body>
+</html>
+
