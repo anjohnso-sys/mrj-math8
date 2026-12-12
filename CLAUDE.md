@@ -7,24 +7,29 @@ works offline once loaded. Sister site to `mrj-math7` (same conventions, same de
 
 ## Course context
 Elk Island Public Schools · Mathematics 8 · 2026-27
-Textbook: Math Focus 8 (Nelson). Units 4, 7 and 8 are PILOT units on draft outcomes
-(Rational and Irrational Numbers; Linear Equations; Linear Functions and Graphing) and have
-no fully aligned textbook chapter.
+Textbook: Math Focus 8 (Nelson). Rational and Irrational Numbers, Linear Equations and
+Linear Functions are PILOT units on draft outcomes with no fully aligned textbook chapter.
 
-## Curriculum structure
+## Unit numbering — UNRESOLVED, check before creating a file
+Andrew reordered the course on 2026-10-04 to follow Math Focus 8 chapter order:
 
-| Unit | Title | Organizing Idea |
-|------|-------|-----------------|
-| 1 | Square Roots and the Pythagorean Theorem | Number / Shape and Space |
-| 2 | Integers | Number |
-| 3 | Fractions | Number |
-| 4 | Rational and Irrational Numbers | Number (pilot) |
-| 5 | Proportional Reasoning | Number |
-| 6 | Percents | Number |
-| 7 | Linear Equations | Algebra (pilot) |
-| 8 | Linear Functions and Graphing | Functions (pilot) |
-| 9 | Surface Area and Volume | Shape and Space |
-| 10 | 3-D Objects and Views | Shape and Space |
+| Unit | Title |
+|------|-------|
+| 1 | Square Roots and the Pythagorean Theorem |
+| 2 | Fractions |
+| 3 | Proportional Reasoning |
+| 4 | Percents |
+| 5 | Surface Area and Volume |
+| 6 | Integers |
+| 7 | Rational and Irrational Numbers (pilot) |
+| 8 | Linear Equations and Inequalities (pilot) |
+| 9 | Linear Functions and Graphing (pilot) |
+| 10 | 3-D Objects and Views |
+
+The site has NOT been renumbered yet: `index.html` card titles and the existing `unit2/`
+(Integers) and `unit3/` (Fractions) folders still follow the old order. Until Andrew decides
+how to renumber, confirm the unit number with him before naming a new file, and don't put a
+unit number in a widget's subtitle.
 
 ## File naming convention
 ```
@@ -88,21 +93,27 @@ unit badge:     #2d6be4
    <li><a href="unit{N}/FileName.html"><span class="icon">EMOJI</span> Title</a></li>
    ```
 4. If the unit previously had only `<li><span class="coming-soon">Resources coming soon</span></li>`, remove that line.
-5. Tell the user which files changed so they can upload them.
+5. Open a PR (see Publishing).
 
-## Publishing — how this site actually gets updated
-There is **no local git repository and no git commands**. The user publishes by hand on
-github.com: *Add file → Upload files*, then drags the changed files and folders from
-`~/Documents/Claude/mrj-math8` onto the page and commits there.
+## Publishing — how this site gets updated
+The GitHub repo is the source of truth. GitHub Pages serves the `main` branch (root folder),
+so anything merged to `main` is live for students within a minute or two.
 
-What this means in practice:
-- Drag the **contents** of the project folder (`index.html`, `unit1/`, …) — never the
-  `mrj-math8` folder itself. Dropping the parent nests the whole site one level deep and
-  breaks the Pages URL.
-- Re-uploading a file at the same path overwrites it. **Uploading never deletes.**
-  Removing or renaming a file has to be done in the GitHub UI (open the file → delete icon).
-- Leave no hidden files (`.DS_Store`) in a folder that is about to be dragged.
+Claude publishes through pull requests:
+1. Work on a `claude/...` branch, commit, push.
+2. Open a PR into `main` describing what changed and what students will see.
+3. Andrew reviews (open the changed page from the PR's branch if needed) and clicks **Merge**.
+   Claude never pushes to `main` directly.
 
-At the end of every session, tell the user:
-1. which files changed, as full paths they can find in Finder, and
-2. anything that must be **deleted** on GitHub — a drag-upload cannot do it.
+Practical rules:
+- One PR per widget or per fix, so each can be reviewed and merged on its own.
+- Renaming or moving a published file breaks any link Andrew has already shared with students
+  (Google Classroom, slides). Ask before renaming; if it must move, keep the old path working.
+- Never link a file from `index.html` that is not in the same PR or already on `main`.
+- Andrew's local folder (`~/Documents/Claude/mrj-math8`) is an older working copy and can lag
+  behind or run ahead of GitHub. Before editing a file, check whether the local copy differs
+  from `main` and ask which one is current.
+- Manual upload on github.com (*Add file → Upload files*) still works as a fallback. If used,
+  drag the folder **contents**, never the `mrj-math8` folder itself, and remember uploads never delete.
+
+At the end of every session, give Andrew the PR link(s) and say what is waiting on his merge.
