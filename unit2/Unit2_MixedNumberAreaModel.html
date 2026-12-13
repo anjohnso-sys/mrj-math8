@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multiplying Mixed Numbers — Mr. J's Math 8</title>
+<style>
+  /* Light projector theme (approved 2026-12-12) */
+  :root {
+    --page: #f4f7fc; --card: #ffffff; --inset: #eaf0fa;
+    --ink: #13213f; --muted: #4a5878; --line: #6f86b0; --field: #5b6f96;
+    --blue: #1f4fbf; --blue-2: #2d6be4; --purple: #5b2bb5;
+    --good: #08703f; --good-line: #16a34a; --good-tint: #e3f6ea;
+    --bad: #b3261e; --bad-line: #dc2626; --bad-tint: #fde8e6;
+    --hint-bg: #fff4d6; --gold-line: #a86b00; --amber: #8a4300;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--page); color: var(--ink);
+    min-height: 100vh; font-size: 20px; line-height: 1.45; padding: 0 0 48px;
+  }
+  .band { background: linear-gradient(135deg, #1a3a6b 0%, #2d6be4 100%); color: #fff; padding: 22px 16px 26px; margin-bottom: 22px; }
+  .band .in { max-width: 900px; margin: 0 auto; }
+  .band .kicker { font-size: 17px; font-weight: 600; letter-spacing: .4px; }
+  h1 { margin: 2px 0 0; font-size: 36px; color: #fff; line-height: 1.15; }
+  .subtitle { margin: 4px 0 0; color: #fff; font-size: 19px; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 0 16px; }
+  .card { background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 20px 22px; box-shadow: 0 2px 0 rgba(19,33,63,.08); }
+
+  /* inputs */
+  .inputs-row { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; justify-content: center; }
+  .mixed-input { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .mixed-input label { font-size: 17px; color: var(--muted); font-weight: 700; }
+  .mixed-fields { display: flex; align-items: center; gap: 6px; }
+  .frac-fields { display: flex; flex-direction: column; align-items: center; }
+  .frac-bar { width: 62px; height: 4px; background: var(--ink); margin: 5px 0; border-radius: 2px; }
+  input.num {
+    width: 62px; text-align: center; font-size: 26px; font-weight: 700; padding: 5px 2px;
+    border: 3px solid var(--field); border-radius: 10px; background: #fff; color: var(--ink);
+    font-family: inherit; -moz-appearance: textfield;
+  }
+  input.num.whole { width: 70px; height: 70px; font-size: 34px; }
+  input.num::-webkit-outer-spin-button, input.num::-webkit-inner-spin-button { -webkit-appearance: none; }
+  input:focus { outline: none; border-color: var(--blue-2); box-shadow: 0 0 0 4px rgba(45,107,228,.25); }
+  .times-sign { font-size: 34px; color: var(--muted); padding-top: 24px; }
+  .error-msg { color: var(--bad); font-size: 18px; font-weight: 700; text-align: center; min-height: 1.4em; margin-top: 6px; }
+
+  /* buttons */
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 6px 0 12px; }
+  .btn {
+    padding: 10px 20px; border-radius: 10px; border: 2px solid var(--field);
+    font-size: 19px; font-weight: 700; cursor: pointer; background: #fff; color: var(--ink);
+    font-family: inherit; transition: transform .1s, background .15s;
+  }
+  .btn:active { transform: scale(.96); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+  .btn:focus-visible { outline: 4px solid var(--blue-2); outline-offset: 2px; }
+  .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #1a43a3; }
+  .btn-secondary:hover:not(:disabled) { border-color: var(--blue-2); background: #e8f0ff; }
+  .btn.on-blue { background: #e8f0ff; border-color: var(--blue); border-width: 3px; color: var(--blue); }
+
+  /* canvas */
+  .canvas-wrap { display: flex; justify-content: center; }
+  canvas { border-radius: 10px; border: 2px solid var(--line); background: #fff; touch-action: manipulation; }
+  .stage { position: relative; }
+  #overlay { position: absolute; inset: 0; pointer-events: none; }
+  .ov { position: absolute; display: flex; gap: 4px; transform: translate(-50%, -50%); pointer-events: auto; }
+  .ov input {
+    width: 84px; height: 46px; font-size: 24px; font-weight: 700; text-align: center; padding: 2px 4px;
+    border: 4px solid var(--pc, var(--ink)); border-radius: 10px; font-family: inherit; color: var(--ink); background: #ffd75e;
+  }
+  .ov button { width: 46px; height: 46px; font-size: 22px; font-weight: 800; border-radius: 10px; border: 3px solid var(--blue);
+    background: var(--blue); color: #fff; cursor: pointer; font-family: inherit; }
+  .ov.off { opacity: .45; }
+  .ov.off button { display: none; }
+  .ov.now input { border-width: 5px; box-shadow: 0 0 0 5px rgba(45,107,228,.35); }
+  .ov.bad input { border-color: var(--bad-line); border-width: 4px; background: var(--bad-tint); }
+  .part-msg { text-align: center; font-size: 20px; font-weight: 700; color: var(--bad); min-height: 1.3em; margin-top: 8px; }
+  .caption { text-align: center; font-size: 21px; font-weight: 700; min-height: 1.5em; margin: 0 0 12px; }
+
+  /* parts panel */
+  .parts { margin-top: 14px; display: none; }
+  .parts.show { display: block; }
+  .parts h2 { font-size: 24px; color: var(--blue); margin-bottom: 8px; }
+  .part-row {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 8px 12px; margin-bottom: 8px; border: 3px solid var(--line); border-radius: 12px; background: #fff;
+    font-size: 25px;
+  }
+  .part-row.ok { border-color: var(--good-line); background: var(--good-tint); }
+  .part-row.bad { border-color: var(--bad-line); background: var(--bad-tint); }
+  .part-row.active { box-shadow: 0 0 0 4px rgba(45,107,228,.35); }
+  .swatch { width: 30px; height: 30px; border-radius: 6px; border: 4px solid; flex: none; }
+  .expr { font-weight: 700; min-width: 190px; }
+  .part-row input.ans {
+    width: 130px; font-size: 25px; font-weight: 700; text-align: center; padding: 4px 6px;
+    border: 3px solid var(--field); border-radius: 10px; font-family: inherit; color: var(--ink);
+  }
+  .part-row .mark { font-size: 20px; font-weight: 700; }
+  .part-row.ok .mark { color: var(--good); }
+  .part-row.bad .mark { color: var(--bad); }
+  .total-row { background: var(--inset); }
+  .hint { display: none; margin-top: 10px; padding: 12px 16px; border-radius: 12px; font-size: 20px;
+    background: var(--hint-bg); border: 3px solid var(--gold-line); border-left-width: 10px; }
+  .hint.show { display: block; }
+  .hint .h { color: var(--amber); font-weight: 800; margin-right: 6px; }
+  .hint .trap { display: block; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 2px dashed var(--gold-line); color: var(--bad); font-weight: 600; }
+  .hint .steps { margin-top: 8px; padding: 10px 14px; background: #fff; border: 2px solid var(--line); border-radius: 10px; }
+  .hint .btn { margin-top: 8px; font-size: 17px; padding: 6px 14px; }
+  .sum-strip { display: none; margin-top: 12px; padding: 10px; text-align: center; font-size: 26px; font-weight: 700;
+    background: var(--inset); border-radius: 12px; border: 3px solid var(--good-line); }
+  .sum-strip.show { display: block; }
+  .sum-strip .q { display: block; font-size: 21px; color: var(--blue); margin-top: 6px; }
+  .tip { font-size: 17px; color: var(--muted); text-align: center; margin-top: 6px; }
+  /* step tracker */
+  .steps-bar { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 4px 0 12px; padding: 0; list-style: none; }
+  .steps-bar li { font-size: 17px; font-weight: 700; color: var(--muted); padding: 5px 12px; border-radius: 999px; border: 2px solid #c3cde0; background: #fff; }
+  .steps-bar li.done { color: var(--good); border-color: var(--good-line); background: var(--good-tint); }
+  .steps-bar li.now { color: #fff; background: var(--blue); border-color: var(--blue); }
+  .nav { display: flex; gap: 10px; justify-content: center; margin: 14px 0 16px; flex-wrap: wrap; }
+  .eq-strip { margin-top: 12px; padding: 10px 12px; text-align: center; font-size: 26px; font-weight: 700; line-height: 1.7;
+    background: var(--inset); border-radius: 12px; min-height: 64px; }
+  .eq-strip .op { color: var(--muted); font-weight: 600; margin: 0 6px; }
+  .eq-strip .t { white-space: nowrap; padding: 0 4px; border-radius: 6px; }
+  .eq-strip .t.box { border: 3px solid; background: #fff; }
+  .eq-strip .row { display: block; }
+  .foot { text-align: center; color: var(--muted); font-size: 16px; margin-top: 24px; }
+  .foot a { color: var(--blue); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<header class="band"><div class="in">
+  <div class="kicker">Mr. J's Math 8 &middot; Unit 2</div>
+  <h1>Multiplying Mixed Numbers</h1>
+  <div class="subtitle">Area Model: Adding Partial Areas</div>
+</div></header>
+
+<div class="wrap">
+<div class="card">
+  <div class="inputs-row">
+    <div class="mixed-input">
+      <label>First number (width)</label>
+      <div class="mixed-fields">
+        <input class="num whole" type="number" id="aW" value="2" min="0" max="4" aria-label="First number, whole part">
+        <div class="frac-fields">
+          <input class="num" type="number" id="aN" value="1" min="0" max="9" aria-label="First number, numerator">
+          <div class="frac-bar"></div>
+          <input class="num" type="number" id="aD" value="2" min="2" max="10" aria-label="First number, denominator">
+        </div>
+      </div>
+    </div>
+    <span class="times-sign">&times;</span>
+    <div class="mixed-input">
+      <label>Second number (height)</label>
+      <div class="mixed-fields">
+        <input class="num whole" type="number" id="bW" value="1" min="0" max="4" aria-label="Second number, whole part">
+        <div class="frac-fields">
+          <input class="num" type="number" id="bN" value="1" min="0" max="9" aria-label="Second number, numerator">
+          <div class="frac-bar"></div>
+          <input class="num" type="number" id="bD" value="4" min="2" max="10" aria-label="Second number, denominator">
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="error-msg" id="errorMsg"></div>
+
+  <div class="nav">
+    <button class="btn btn-secondary" id="btnBack" disabled>&#9664; Back</button>
+    <button class="btn btn-primary" id="btnNext">Start &#9654;</button>
+    <button class="btn btn-secondary" id="btnPieces" style="display:none">Check: count equal pieces</button>
+    <button class="btn btn-secondary" id="btnNew">&#127922; New numbers</button>
+  </div>
+
+  <ol class="steps-bar" id="stepsBar">
+    <li>1 Draw the rectangle</li>
+    <li>2 Split each side</li>
+    <li>3 Cut into parts</li>
+    <li>4 Find each area</li>
+    <li>5 Add them up</li>
+  </ol>
+  <div class="caption" id="caption">Type two mixed numbers, then press Start.</div>
+
+  <div class="canvas-wrap" id="cvWrap"><div class="stage"><canvas id="cv"></canvas><div id="overlay"></div></div></div>
+  <div class="part-msg" id="partMsg"></div>
+  <div class="eq-strip" id="eqStrip"></div>
+
+  <div class="parts" id="parts">
+    <div class="part-row total-row" id="totalRow" style="display:none">
+      <span class="expr">Whole rectangle =</span>
+      <input class="ans" id="totalAns" autocomplete="off" aria-label="Total area">
+      <button class="btn btn-secondary" id="totalCheck">Check</button>
+      <span class="mark" id="totalMark"></span>
+    </div>
+    <div class="hint" id="hint"></div>
+    <p class="tip">Answers can be whole numbers, fractions like 3/8, or mixed numbers like 1 1/2.</p>
+  </div>
+</div>
+<p class="foot"><a href="../index.html">&larr; Back to Mr. J's Math 8</a></p>
+</div>
+
+<script>
+'use strict';
+
+// ---------- fractions ----------
+function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b]; } return a || 1; }
+function R(n, d = 1) { if (d < 0) { n = -n; d = -d; } const g = gcd(n, d); return { n: n / g, d: d / g }; }
+const add = (x, y) => R(x.n * y.d + y.n * x.d, x.d * y.d);
+const mul = (x, y) => R(x.n * y.n, x.d * y.d);
+const eq  = (x, y) => x && y && x.n * y.d === y.n * x.d;
+function fmt(r) {
+  r = R(r.n, r.d);
+  if (r.d === 1) return String(r.n);
+  const w = Math.trunc(r.n / r.d), n = r.n - w * r.d;
+  return w ? `${w} ${n}/${r.d}` : `${n}/${r.d}`;
+}
+function parseAns(s) {
+  s = String(s).trim().replace(/\s+/g, ' ').replace(/−/g, '-');
+  let m;
+  if ((m = s.match(/^(\d+) (\d+)\s*\/\s*(\d+)$/))) { const d = +m[3]; if (!d) return null; return R(+m[1] * d + +m[2], d); }
+  if ((m = s.match(/^(\d+)\s*\/\s*(\d+)$/)))       { const d = +m[2]; if (!d) return null; return R(+m[1], d); }
+  if ((m = s.match(/^(\d*)\.(\d+)$/)))              { const p = 10 ** m[2].length; return R(+(m[1] || 0) * p + +m[2], p); }
+  if ((m = s.match(/^\d+$/)))                       return R(+s, 1);
+  return null;
+}
+
+
+// ---------- colours (light projector theme) ----------
+const C = {
+  ink: '#13213f', muted: '#4a5878', blue: '#1f4fbf', blue2: '#2d6be4',
+  bad: '#dc2626', inset: '#eaf0fa', hiFill: '#ffd75e',
+};
+// one colour per partial area: whole x whole, part x whole, whole x part, part x part
+// text colours are the darker shade so they read on white (all >= 4.5:1)
+const PART = {
+  WW: { line: '#2d6be4', fill: 'rgba(45,107,228,0.26)', text: '#1f4fbf', name: 'blue' },
+  PW: { line: '#7c3aed', fill: 'rgba(124,58,237,0.24)', text: '#5b2bb5', name: 'purple' },
+  WP: { line: '#a86b00', fill: 'rgba(255,215,94,0.70)', text: '#8a4300', name: 'gold' },
+  PP: { line: '#0f766e', fill: 'rgba(13,148,136,0.28)', text: '#0f766e', name: 'teal' },
+};
+
+// ---------- state ----------
+// step 0 = nothing yet, 1 rectangle, 2 split the sides, 3 cut into parts,
+// 4 find each partial area, 5 add them up, 6 finished
+let A = null, B = null;          // {w, n, d}
+let step = 0;
+let buildT = 0, splitT = 0, gapT = 0;   // animation tweens 0..1
+let pieces = false;
+let parts = [];                  // {id, col, row, area, state, tries}
+let activeId = null, hintFor = null;
+
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const W = 820, H = 540;
+const $ = id => document.getElementById(id);
+
+function setupCanvas() {
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = W * dpr; cv.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const maxW = Math.min($('cvWrap').clientWidth, W);
+  cv.style.width = maxW + 'px';
+  cv.style.height = (H * maxW / W) + 'px';
+}
+
+// ---------- inputs ----------
+function readSide(p) {
+  return { w: parseInt($(p + 'W').value || '0', 10), n: parseInt($(p + 'N').value || '0', 10), d: parseInt($(p + 'D').value || '0', 10) };
+}
+function validate() {
+  const a = readSide('a'), b = readSide('b');
+  for (const s of [a, b]) {
+    if ([s.w, s.n, s.d].some(Number.isNaN)) return 'Fill in every box (use 0 for no whole number or no fraction).';
+    if (s.w < 0 || s.w > 4) return 'Keep the whole numbers from 0 to 4 so the rectangle fits.';
+    if (s.d < 2 || s.d > 10) return 'Use a denominator from 2 to 10.';
+    if (s.n < 0 || s.n >= s.d) return 'The fraction part must be less than 1 (top smaller than bottom).';
+    if (s.w === 0 && s.n === 0) return 'Each number needs to be bigger than 0.';
+  }
+  return { a, b };
+}
+const val = s => R(s.w * s.d + s.n, s.d);
+
+// ---------- geometry ----------
+function cols() {
+  const c = [];
+  if (A.w > 0) c.push({ k: 'W', len: A.w, r: R(A.w) });
+  if (A.n > 0) c.push({ k: 'P', len: A.n / A.d, r: R(A.n, A.d) });
+  return c;
+}
+function rows() {
+  const r = [];
+  if (B.w > 0) r.push({ k: 'W', len: B.w, r: R(B.w) });
+  if (B.n > 0) r.push({ k: 'P', len: B.n / B.d, r: R(B.n, B.d) });
+  return r;
+}
+function layout() {
+  const gap = pieces ? 0 : 18 * gapT;
+  const ua = A.w + (A.n > 0 ? 1 : 0), ub = B.w + (B.n > 0 ? 1 : 0);   // room for the dotted whole
+  const L = 150, T = 100, Rm = 150, Bm = 64;
+  const u = Math.min((W - L - Rm - 18) / ua, (H - T - Bm - 18) / ub, 200);
+  const x0 = L + ((W - L - Rm - 18) - ua * u) / 2;
+  return { u, gap, x0, y0: T };
+}
+function partRect(p, Lo) {
+  const cs = cols(), rs = rows();
+  let x = Lo.x0, y = Lo.y0;
+  for (let i = 0; i < p.col; i++) x += cs[i].len * Lo.u + Lo.gap;
+  for (let j = 0; j < p.row; j++) y += rs[j].len * Lo.u + Lo.gap;
+  return { x, y, w: cs[p.col].len * Lo.u, h: rs[p.row].len * Lo.u };
+}
+// where a part's answer box sits: inside if it fits, else just outside (right edge or below)
+const BOX_W = 140, BOX_H = 50;
+function boxSpot(p, Lo) {
+  const r = partRect(p, Lo);
+  if (r.w >= BOX_W + 10 && r.h >= BOX_H + 10) return { cx: r.x + r.w / 2, cy: r.y + r.h / 2 };
+  if (p.col === cols().length - 1) return { cx: r.x + r.w + 12 + BOX_W / 2, cy: r.y + r.h / 2 };
+  return { cx: r.x + r.w / 2, cy: r.y + r.h + 8 + BOX_H / 2 };
+}
+
+// ---------- canvas text ----------
+function drawNum(r, cx, cy, size, color) {
+  // whole number, fraction, or mixed number, centred on (cx, cy)
+  r = R(r.n, r.d);
+  ctx.save();
+  ctx.fillStyle = color; ctx.strokeStyle = color;
+  ctx.textBaseline = 'middle';
+  const big = `bold ${size}px 'Segoe UI', system-ui, sans-serif`;
+  const sm  = `bold ${Math.round(size * 0.78)}px 'Segoe UI', system-ui, sans-serif`;
+  const w = Math.trunc(r.n / r.d), n = r.n - w * r.d;
+  ctx.font = big; const ww = (w || r.d === 1) ? ctx.measureText(String(w)).width : 0;
+  ctx.font = sm;  const fw = n ? Math.max(ctx.measureText(String(n)).width, ctx.measureText(String(r.d)).width) + 8 : 0;
+  const gapW = (ww && fw) ? 5 : 0;
+  let x = cx - (ww + gapW + fw) / 2;
+  if (ww) { ctx.font = big; ctx.textAlign = 'left'; ctx.fillText(String(w), x, cy + 1); x += ww + gapW; }
+  if (fw) {
+    ctx.font = sm; ctx.textAlign = 'center';
+    const fx = x + fw / 2, hh = size * 0.42;
+    ctx.fillText(String(n), fx, cy - hh);
+    ctx.fillRect(x, cy - 1.5, fw, 3);
+    ctx.fillText(String(r.d), fx, cy + hh + 1);
+  }
+  ctx.restore();
+}
+function chip(text, cx, cy) {
+  ctx.save();
+  ctx.font = "bold 22px 'Segoe UI', system-ui, sans-serif";
+  const w = Math.max(34, ctx.measureText(text).width + 16);
+  ctx.fillStyle = C.hiFill; ctx.strokeStyle = C.ink; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(cx - w / 2, cy - 17, w, 34, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = C.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, cx, cy + 1);
+  ctx.restore();
+}
+function bracketH(x1, x2, y, r) {
+  ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(x1 + 2, y + 8); ctx.lineTo(x1 + 2, y); ctx.lineTo(x2 - 2, y); ctx.lineTo(x2 - 2, y + 8); ctx.stroke();
+  ctx.restore();
+  drawNum(r, (x1 + x2) / 2, y - 28, 26, C.ink);
+}
+function bracketV(y1, y2, x, r) {
+  ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(x + 8, y1 + 2); ctx.lineTo(x, y1 + 2); ctx.lineTo(x, y2 - 2); ctx.lineTo(x + 8, y2 - 2); ctx.stroke();
+  ctx.restore();
+  drawNum(r, x - 44, (y1 + y2) / 2, 26, C.ink);
+}
+
+// dotted 1-by-1 square cut into small pieces, top-left corner at (x, y)
+function dottedWhole(x, y, u, cutsX, cutsY, label) {
+  ctx.save();
+  ctx.strokeStyle = C.blue;
+  ctx.setLineDash([3, 6]); ctx.lineWidth = 2;
+  for (let i = 1; i < cutsX; i++) { ctx.beginPath(); ctx.moveTo(x + i * u / cutsX, y); ctx.lineTo(x + i * u / cutsX, y + u); ctx.stroke(); }
+  for (let j = 1; j < cutsY; j++) { ctx.beginPath(); ctx.moveTo(x, y + j * u / cutsY); ctx.lineTo(x + u, y + j * u / cutsY); ctx.stroke(); }
+  ctx.setLineDash([10, 6]); ctx.lineWidth = 4;
+  ctx.strokeRect(x, y, u, u);
+  ctx.restore();
+  if (label) {
+    ctx.save();
+    ctx.font = "bold 18px 'Segoe UI', system-ui, sans-serif";
+    ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+    const tw = ctx.measureText('1 whole').width;
+    ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fillRect(x + u - tw - 12, y + u - 30, tw + 8, 25);
+    ctx.fillStyle = C.blue; ctx.fillText('1 whole', x + u - 8, y + u - 7);
+    ctx.restore();
+  }
+}
+
+
+// ---------- drawing ----------
+function plusSign(x, y) {
+  ctx.save(); ctx.fillStyle = C.muted; ctx.font = "bold 24px 'Segoe UI', system-ui, sans-serif";
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('+', x, y); ctx.restore();
+}
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  if (!A || step === 0) {
+    ctx.fillStyle = C.muted; ctx.font = "bold 22px 'Segoe UI', system-ui, sans-serif";
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('The rectangle will appear here.', W / 2, H / 2);
+    return;
+  }
+  const Lo = layout(), g = Lo.gap, u = Lo.u;
+  const totalW = (A.w + A.n / A.d) * u, totalH = (B.w + B.n / B.d) * u;
+  const cs = cols(), rs = rows();
+  const apart = step >= 3 && !pieces;
+
+  ctx.save();
+  if (buildT < 1) { ctx.beginPath(); ctx.rect(0, 0, Lo.x0 + (totalW + 4) * buildT, H); ctx.clip(); }
+
+  if (!apart) {
+    // one whole rectangle
+    ctx.fillStyle = C.inset; ctx.fillRect(Lo.x0, Lo.y0, totalW, totalH);
+    if (pieces) {
+      const cx = A.n ? A.d : 1, cy = B.n ? B.d : 1;
+      ctx.strokeStyle = 'rgba(19,33,63,0.45)'; ctx.lineWidth = 2;
+      for (let x = u / cx; x < totalW - 0.5; x += u / cx) { ctx.beginPath(); ctx.moveTo(Lo.x0 + x, Lo.y0); ctx.lineTo(Lo.x0 + x, Lo.y0 + totalH); ctx.stroke(); }
+      for (let y = u / cy; y < totalH - 0.5; y += u / cy) { ctx.beginPath(); ctx.moveTo(Lo.x0, Lo.y0 + y); ctx.lineTo(Lo.x0 + totalW, Lo.y0 + y); ctx.stroke(); }
+    }
+    // whole-unit grid lines
+    ctx.strokeStyle = 'rgba(19,33,63,0.6)'; ctx.lineWidth = 2;
+    for (let i = 1; i < totalW / u - 1e-6; i++) { ctx.beginPath(); ctx.moveTo(Lo.x0 + i * u, Lo.y0); ctx.lineTo(Lo.x0 + i * u, Lo.y0 + totalH); ctx.stroke(); }
+    for (let j = 1; j < totalH / u - 1e-6; j++) { ctx.beginPath(); ctx.moveTo(Lo.x0, Lo.y0 + j * u); ctx.lineTo(Lo.x0 + totalW, Lo.y0 + j * u); ctx.stroke(); }
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 4;
+    ctx.strokeRect(Lo.x0, Lo.y0, totalW, totalH);
+
+    // step 2: dashed cut lines where each side splits
+    if (step === 2 && !pieces) {
+      ctx.save(); ctx.strokeStyle = C.blue; ctx.lineWidth = 5; ctx.setLineDash([12, 8]);
+      if (A.w > 0 && A.n > 0) {
+        const x = Lo.x0 + A.w * u;
+        ctx.beginPath(); ctx.moveTo(x, Lo.y0 - 6); ctx.lineTo(x, Lo.y0 - 6 + (totalH + 12) * splitT); ctx.stroke();
+      }
+      if (B.w > 0 && B.n > 0) {
+        const y = Lo.y0 + B.w * u;
+        ctx.beginPath(); ctx.moveTo(Lo.x0 - 6, y); ctx.lineTo(Lo.x0 - 6 + (totalW + 12) * splitT, y); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    if (pieces) dottedWhole(Lo.x0, Lo.y0, u, A.n ? A.d : 1, B.n ? B.d : 1, true);
+  } else {
+    // the partial areas, pulled apart
+    for (const p of parts) {
+      const r = partRect(p, Lo), col = PART[p.id];
+      const dim = step === 4 && activeId && p.id !== activeId && p.state !== 'found';
+      ctx.globalAlpha = dim ? 0.35 : 1;
+      ctx.fillStyle = col.fill; ctx.fillRect(r.x, r.y, r.w, r.h);
+      ctx.strokeStyle = 'rgba(19,33,63,0.5)'; ctx.lineWidth = 2;
+      for (let x = u; x < r.w - 0.5; x += u) { ctx.beginPath(); ctx.moveTo(r.x + x, r.y); ctx.lineTo(r.x + x, r.y + r.h); ctx.stroke(); }
+      for (let y = u; y < r.h - 0.5; y += u) { ctx.beginPath(); ctx.moveTo(r.x, r.y + y); ctx.lineTo(r.x + r.w, r.y + y); ctx.stroke(); }
+      ctx.strokeStyle = p.state === 'bad' ? C.bad : col.line;
+      ctx.lineWidth = (p.id === activeId && step === 4) || p.state === 'bad' ? 7 : 4;
+      ctx.strokeRect(r.x, r.y, r.w, r.h);
+      ctx.globalAlpha = 1;
+    }
+    const pp = parts.find(p => p.id === 'PP');
+    if (pp && hintFor === 'PP') { const r = partRect(pp, Lo); dottedWhole(r.x, r.y, u, A.d, B.d, true); }
+    if (gapT > 0.95) {
+      for (const p of parts) {
+        const { cx, cy } = boxSpot(p, Lo);
+        if (p.state === 'found') {
+          ctx.save(); ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.strokeStyle = PART[p.id].line; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.roundRect(cx - 34, cy - 26, 68, 52, 8); ctx.fill(); ctx.stroke(); ctx.restore();
+          drawNum(p.area, cx, cy, 24, C.ink);
+        } else if (step < 4) {
+          chip('?', cx, cy);
+        }
+      }
+    }
+  }
+
+  placeOverlay(apart && gapT > 0.95 && step >= 4 ? Lo : null);
+
+  // side lengths: whole number on step 1, split into parts from step 2
+  const split = step >= 2 && !pieces;
+  if (!split) {
+    bracketH(Lo.x0, Lo.x0 + totalW, Lo.y0 - 16, val(A));
+    bracketV(Lo.y0, Lo.y0 + totalH, Lo.x0 - 16, val(B));
+  } else {
+    let x = Lo.x0;
+    cs.forEach((c, i) => {
+      bracketH(x, x + c.len * u, Lo.y0 - 16, c.r);
+      if (i === 1 && g < 6) plusSign(x - 1, Lo.y0 - 44);
+      x += c.len * u + g;
+    });
+    let y = Lo.y0;
+    rs.forEach((r, j) => {
+      bracketV(y, y + r.len * u, Lo.x0 - 16, r.r);
+      if (j === 1 && g < 6) plusSign(Lo.x0 - 84, y - 1);
+      y += r.len * u + g;
+    });
+  }
+  ctx.restore();
+}
+
+// ---------- animation loop ----------
+let last = null;
+function tick(t) {
+  const dt = last ? Math.min(0.05, (t - last) / 1000) : 0; last = t;
+  if (step >= 1 && buildT < 1) buildT = Math.min(1, buildT + dt * 1.3);
+  if (step >= 2 && splitT < 1) splitT = Math.min(1, splitT + dt * 1.5);
+  if (step >= 3 && gapT < 1) gapT = Math.min(1, gapT + dt * 1.6);
+  if (step < 3 && gapT > 0) gapT = Math.max(0, gapT - dt * 2);
+  draw();
+  requestAnimationFrame(tick);
+}
+
+// ---------- words for each step ----------
+const F = r => fmt(r);
+function sideSum(s) {
+  if (s.w && s.n) return `${s.w} + ${s.n}/${s.d}`;
+  return s.w ? String(s.w) : `${s.n}/${s.d}`;
+}
+function captionFor() {
+  const nParts = parts.length;
+  switch (step) {
+    case 1: return `This rectangle is ${F(val(A))} wide and ${F(val(B))} tall, so its area is ${F(val(A))} × ${F(val(B))}. Each grid square is 1 whole.`;
+    case 2: {
+      const bits = [];
+      if (A.w && A.n) bits.push(`${F(val(A))} = ${sideSum(A)}`);
+      if (B.w && B.n) bits.push(`${F(val(B))} = ${sideSum(B)}`);
+      return bits.length ? `A mixed number is a whole number plus a fraction: ${bits.join(' and ')}. Cut each side where the whole number ends.`
+                         : 'Neither number has both a whole part and a fraction part, so there is nothing to split.';
+    }
+    case 3: return `The cuts make ${nParts} smaller rectangle${nParts > 1 ? 's' : ''}. Each one is a partial area. Together they still cover the whole rectangle.`;
+    case 4: {
+      const p = parts.find(q => q.id === activeId);
+      if (!p) return 'Every partial area is found.';
+      const { w, h } = describe(p);
+      return `Find the area of the highlighted rectangle. It is ${F(w)} wide and ${F(h)} tall. Type it in the yellow box.`;
+    }
+    case 5: return 'Add the partial areas. The total is the area of the whole rectangle.';
+    case 6: return `Done: ${F(val(A))} × ${F(val(B))} is the sum of the partial areas.`;
+  }
+  return 'Type two mixed numbers, then press Start.';
+}
+function term(p, text) {
+  const c = PART[p.id];
+  const boxed = step === 4 && p.id === activeId;
+  return `<span class="t${boxed ? ' box' : ''}" style="color:${c.text};${boxed ? `border-color:${c.line}` : ''}">${text}</span>`;
+}
+function equation() {
+  if (step < 1) return '';
+  const op = s => `<span class="op">${s}</span>`;
+  const head = `${F(val(A))} ${op('×')} ${F(val(B))}`;
+  if (step === 1) return head;
+  const split = `(${sideSum(A)}) ${op('×')} (${sideSum(B)})`;
+  if (step === 2) return `${head} ${op('=')} ${split}`;
+  let html = `<span class="row">${head} ${op('=')} ${split}</span>`;
+  const prods = parts.map(p => { const { w, h } = describe(p); return term(p, `${F(w)} × ${F(h)}`); });
+  html += `<span class="row">${op('=')} ${prods.join(` ${op('+')} `)}</span>`;
+  if (step >= 4) {
+    const vals = parts.map(p => term(p, p.state === 'found' ? F(p.area) : '?'));
+    html += `<span class="row">${op('=')} ${vals.join(` ${op('+')} `)}</span>`;
+  }
+  if (step >= 5) {
+    const total = parts.reduce((s, p) => add(s, p.area), R(0));
+    html += `<span class="row">${op('=')} ${step === 6 ? `<span class="t box" style="color:${C.ink};border-color:#16a34a">${F(total)}</span>` : '?'}</span>`;
+  }
+  return html;
+}
+function refresh() {
+  [...$('stepsBar').children].forEach((li, i) => {
+    li.className = step === i + 1 ? 'now' : step > i + 1 ? 'done' : '';
+  });
+  $('caption').textContent = pieces
+    ? 'Every small piece is the same size. How many pieces fill the dotted whole? How many cover the rectangle?'
+    : captionFor();
+  $('eqStrip').innerHTML = equation();
+  $('btnBack').disabled = step <= 1;
+  const nb = $('btnNext');
+  nb.innerHTML = step === 0 ? 'Start &#9654;' : 'Next &#9654;';
+  nb.disabled = step >= 4 && step !== 0;
+  nb.style.display = step >= 4 ? 'none' : '';
+  $('btnPieces').style.display = step === 6 ? '' : 'none';
+  $('btnPieces').classList.toggle('on-blue', pieces);
+  $('parts').classList.toggle('show', step >= 4);
+  $('totalRow').style.display = step >= 5 ? 'flex' : 'none';
+}
+
+// ---------- the partial areas ----------
+function describe(p) { return { w: cols()[p.col].r, h: rows()[p.row].r }; }
+function buildParts() {
+  parts = [];
+  rows().forEach((r, j) => cols().forEach((c, i) => {
+    parts.push({ id: c.k + r.k, col: i, row: j, area: mul(c.r, r.r), state: 'new', tries: 0 });
+  }));
+  const box = $('overlay'); box.innerHTML = ''; $('partMsg').textContent = '';
+  parts.forEach(p => {
+    const col = PART[p.id];
+    const ov = document.createElement('div');
+    ov.className = 'ov off'; ov.id = 'ov-' + p.id; ov.style.display = 'none'; ov.style.setProperty('--pc', col.line);
+    ov.innerHTML =
+      `<input id="ans-${p.id}" autocomplete="off" inputmode="text" placeholder="?" aria-label="Area of the ${col.name} rectangle" disabled>` +
+      `<button type="button" aria-label="Check">&#10003;</button>`;
+    box.appendChild(ov);
+    ov.querySelector('button').onclick = () => checkPart(p.id);
+    ov.querySelector('input').onkeydown = e => { if (e.key === 'Enter') checkPart(p.id); };
+    ov.querySelector('input').oninput = () => { ov.classList.remove('bad'); $('partMsg').textContent = ''; };
+  });
+  $('totalAns').value = ''; $('totalAns').disabled = false; $('totalCheck').disabled = false;
+  $('totalMark').textContent = ''; $('totalRow').className = 'part-row total-row';
+}
+function placeOverlay(Lo) {
+  const k = cv.clientWidth / W;
+  parts.forEach(p => {
+    const ov = $('ov-' + p.id);
+    if (!ov) return;
+    if (!Lo || p.state === 'found') { ov.style.display = 'none'; return; }
+    const { cx, cy } = boxSpot(p, Lo);
+    ov.style.display = 'flex';
+    ov.style.left = (cx * k) + 'px'; ov.style.top = (cy * k) + 'px';
+  });
+}
+function activate(id) {
+  activeId = id;
+  parts.forEach(p => {
+    const on = p.id === id, ov = $('ov-' + p.id);
+    ov.classList.toggle('now', on); ov.classList.toggle('off', !on);
+    if (p.state !== 'found') $('ans-' + p.id).disabled = !on;
+  });
+  if (id) setTimeout(() => $('ans-' + id).focus(), 30);
+}
+
+function trapFor(p, ans) {
+  const { w, h } = describe(p);
+  if (eq(ans, add(w, h))) return 'You added the two sides. Area is width times height, not width plus height.';
+  if (eq(ans, R(p.area.d, p.area.n)) && p.area.n !== p.area.d) return 'Your answer is upside down. Is this rectangle bigger or smaller than 1 whole square?';
+  if (p.id === 'PP') {
+    if (eq(ans, R(A.n * B.n, Math.max(A.d, B.d))) || eq(ans, R(A.n * B.n, A.d + B.d)))
+      return 'Check the bottom number. How many small pieces does it take to fill the dotted whole?';
+    if (eq(ans, R(A.n, A.d)) || eq(ans, R(B.n, B.d)))
+      return 'That is one of the side lengths, not the area. This piece is only part of a part.';
+  }
+  if (p.id === 'PW' || p.id === 'WP') {
+    const f = p.id === 'PW' ? R(A.n, A.d) : R(B.n, B.d);
+    if (eq(ans, f)) return 'That is just one strip. Count how many strips this rectangle has.';
+  }
+  return '';
+}
+function hintText(p) {
+  const { w, h } = describe(p);
+  if (p.id === 'WW') return `Count the whole squares. The rectangle is ${F(w)} wide and ${F(h)} tall.`;
+  if (p.id === 'PP') return 'Look at the dotted square. It is 1 whole. How many small pieces fill it? How many of those pieces are in this rectangle?';
+  const f = p.id === 'PW' ? w : h;
+  return `This rectangle is made of strips. Each strip is ${F(f)} of a whole square. How many strips are there?`;
+}
+function stepsText(p) {
+  const { w, h } = describe(p);
+  if (p.id === 'WW') return `${F(w)} &times; ${F(h)} = ${F(p.area)} whole squares.`;
+  if (p.id === 'PP') {
+    const pcs = A.d * B.d, take = A.n * B.n;
+    return `The dotted whole is cut into ${A.d} &times; ${B.d} = ${pcs} equal pieces. This rectangle holds ${A.n} &times; ${B.n} = ${take} of them, so its area is ${take}/${pcs}` +
+      (R(take, pcs).d !== pcs ? ` = ${F(R(take, pcs))}.` : '.');
+  }
+  const whole = p.id === 'PW' ? h : w, f = p.id === 'PW' ? w : h;
+  const strips = whole.n, fr = R(f.n * strips, f.d);
+  return `There ${strips > 1 ? 'are' : 'is'} ${strips} strip${strips > 1 ? 's' : ''}, each ${F(f)} of a square. ${strips} &times; ${F(f)} = ${f.n * strips}/${f.d}` +
+    (fr.d !== f.d || fr.n > fr.d ? ` = ${F(fr)}.` : '.');
+}
+function showHint(p, trap) {
+  hintFor = p.id;
+  const el = $('hint');
+  el.innerHTML = (trap ? `<span class="trap">${trap}</span>` : '') +
+    `<span class="h">Hint:</span>${hintText(p)}` +
+    (p.tries >= 2 ? `<br><button class="btn btn-secondary" id="showSteps">Show me step by step</button>` : '');
+  el.classList.add('show');
+  const sb = $('showSteps');
+  if (sb) sb.onclick = () => { sb.outerHTML = `<div class="steps">${stepsText(p)}</div>`; };
+}
+function clearHint() { hintFor = null; $('hint').classList.remove('show'); $('hint').innerHTML = ''; }
+
+function checkPart(id) {
+  const p = parts.find(q => q.id === id), ov = $('ov-' + id), mark = $('partMsg');
+  const ans = parseAns($('ans-' + id).value);
+  if (!ans) { mark.textContent = 'Type a number like 2, 3/8 or 1 1/2.'; return; }
+  if (eq(ans, p.area)) {
+    p.state = 'found';
+    ov.classList.remove('bad'); mark.textContent = '';
+    $('ans-' + id).disabled = true;
+    clearHint();
+    const next = parts.find(q => q.state !== 'found');
+    if (next) activate(next.id);
+    else { activate(null); step = 5; setTimeout(() => $('totalAns').focus(), 30); }
+    refresh();
+    return;
+  }
+  p.state = 'bad'; p.tries++;
+  ov.classList.add('bad'); mark.textContent = '✖ Not yet. Read the hint below.';
+  showHint(p, trapFor(p, ans));
+  setTimeout(() => { if (p.state === 'bad') p.state = 'new'; }, 900);
+}
+
+function checkTotal() {
+  const ans = parseAns($('totalAns').value);
+  const total = parts.reduce((s, p) => add(s, p.area), R(0));
+  const mark = $('totalMark'), row = $('totalRow');
+  if (!ans) { mark.textContent = 'Type a number like 2, 3/8 or 1 1/2.'; return; }
+  if (eq(ans, total)) {
+    clearHint();
+    row.className = 'part-row total-row ok'; mark.textContent = '✔ Yes';
+    $('totalAns').disabled = true; $('totalCheck').disabled = true;
+    step = 6; refresh();
+    return;
+  }
+  row.className = 'part-row total-row bad'; mark.textContent = '✖ Not yet';
+  const firstLast = parts.length === 4 ? add(parts[0].area, parts[3].area) : null;
+  let trap = '';
+  if (firstLast && eq(ans, firstLast)) trap = 'You added only two of the partial areas. There are four rectangles, and all of them are part of the area.';
+  else if (eq(ans, add(val(A), val(B)))) trap = 'You added the two side lengths. The area comes from the partial areas, not the edges.';
+  hintFor = null;
+  $('hint').innerHTML = (trap ? `<span class="trap">${trap}</span>` : '') +
+    '<span class="h">Hint:</span>Add the partial areas you found. It helps to write them all with the same denominator first.';
+  $('hint').classList.add('show');
+}
+
+// ---------- moving between steps ----------
+function start() {
+  const v = validate();
+  if (typeof v === 'string') { $('errorMsg').textContent = v; return false; }
+  $('errorMsg').textContent = '';
+  A = v.a; B = v.b; pieces = false; clearHint();
+  buildT = 0; splitT = 0; gapT = 0; parts = []; activeId = null;
+  buildParts();
+  return true;
+}
+function goTo(s) {
+  pieces = false;
+  if (s === 2) splitT = 0;
+  step = s;
+  if (step === 4) { const nx = parts.find(q => q.state !== 'found'); activate(nx ? nx.id : null); }
+  refresh();
+}
+$('btnNext').onclick = () => {
+  if (step === 0) { if (start()) goTo(1); return; }
+  if (step < 4) goTo(step + 1);
+};
+$('btnBack').onclick = () => {
+  if (step <= 1) return;
+  if (step >= 4) {           // going back before step 4 resets the answers
+    buildParts(); clearHint(); activeId = null;
+    goTo(3); return;
+  }
+  goTo(step - 1);
+};
+$('btnPieces').onclick = () => { pieces = !pieces; refresh(); };
+$('btnNew').onclick = () => {
+  const dens = [2, 3, 4, 5, 6, 8];
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  for (const s of ['a', 'b']) {
+    const d = pick(dens);
+    $(s + 'W').value = 1 + Math.floor(Math.random() * 3);
+    $(s + 'D').value = d;
+    $(s + 'N').value = 1 + Math.floor(Math.random() * (d - 1));
+  }
+  if (start()) goTo(1);
+};
+$('totalCheck').onclick = checkTotal;
+$('totalAns').onkeydown = e => { if (e.key === 'Enter') checkTotal(); };
+['aW', 'aN', 'aD', 'bW', 'bN', 'bD'].forEach(id => {
+  $(id).addEventListener('input', () => {
+    if (step) { step = 0; A = null; clearHint(); refresh(); $('caption').textContent = 'The numbers changed. Press Start to draw the new rectangle.'; }
+  });
+  $(id).addEventListener('keydown', e => { if (e.key === 'Enter' && step === 0 && start()) goTo(1); });
+});
+
+window.addEventListener('resize', setupCanvas);
+setupCanvas();
+refresh();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
