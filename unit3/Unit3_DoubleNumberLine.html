@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Double Number Line — Mr. J's Math 8</title>
+<style>
+  /* Light projector theme (approved 2026-12-12) */
+  :root {
+    --page: #f4f7fc; --card: #ffffff; --inset: #eaf0fa;
+    --ink: #13213f; --muted: #4a5878; --line: #6f86b0; --field: #5b6f96;
+    --blue: #1f4fbf; --blue-2: #2d6be4; --purple: #5b2bb5;
+    --red: #b3261e; --red-line: #dc2626; --green: #08703f; --green-line: #16a34a;
+    --gold-line: #a86b00; --hl: #ffd75e;
+  }
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--page); color: var(--ink);
+    min-height: 100vh; font-size: 20px; line-height: 1.45;
+    margin: 0; padding: 0 0 48px; user-select: none;
+  }
+  .band { background: linear-gradient(135deg, #1a3a6b 0%, #2d6be4 100%); color: #fff; padding: 22px 16px 26px; margin-bottom: 22px; }
+  .band .in { max-width: 1092px; margin: 0 auto; }
+  .band .kicker { font-size: 17px; font-weight: 600; letter-spacing: .4px; }
+  .band h1 { margin: 2px 0 0; font-size: 36px; color: #fff; line-height: 1.15; }
+  .band .subtitle { margin: 4px 0 0; color: #fff; font-size: 19px; }
+  .wrap { max-width: 1092px; margin: 0 auto; padding: 0 16px; }
+
+
+
+  .card {
+    background: var(--card); border: 2px solid var(--line); border-radius: 14px;
+    padding: 20px 22px; box-shadow: 0 2px 0 rgba(19,33,63,.08);
+  }
+
+  /* ── SENTENCE ── */
+  .sentence {
+    text-align: center;
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--ink);
+    min-height: 36px;
+  }
+  .sentence .top    { color: var(--blue); font-weight: 700; }
+  .sentence .bottom { color: var(--purple); font-weight: 700; }
+  .sentence .sep    { color: var(--muted); margin: 0 6px; }
+
+  /* ── CANVAS ── */
+  .stage {
+    position: relative;
+    margin: 8px 0 14px;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 370px;
+    background: #ffffff;
+    border: 2px solid var(--line);
+    border-radius: 10px;
+    touch-action: none;
+    cursor: pointer;
+  }
+
+  /* ── CONTROLS ── */
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 14px 26px;
+  }
+  .controls + .controls { margin-top: 14px; }
+
+  .ctrl {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .ctrl-label {
+    font-size: 18px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .seg {
+    display: flex;
+    border: 2px solid var(--field);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .seg button {
+    height: 46px;
+    padding: 0 18px;
+    border: none;
+    background: #fff;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .seg button + button { border-left: 2px solid var(--field); }
+  .seg button.on { background: var(--blue); color: #fff; }
+  .seg button:focus-visible { outline: 4px solid var(--blue-2); outline-offset: -4px; }
+
+  /* Given-ratio boxes, parked on the given-ratio tick by the draw loop */
+  .term {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    transform: translate(-50%, -50%);
+    padding: 0 6px;
+    height: 40px;
+    background: #fff;
+    border: 3px dashed var(--field);
+    border-radius: 10px;
+    cursor: text;
+  }
+  .term:hover { border-color: var(--ink); }
+  .term:focus-within { border-style: solid; }
+  #topBox:focus-within    { border-color: var(--blue-2); }
+  #bottomBox:focus-within { border-color: #7c3aed; }
+  .term.bad { border-color: var(--red-line) !important; background: #fde8e6; }
+  .term.hidden { visibility: hidden; }
+
+  .term input {
+    background: transparent;
+    border: none;
+    outline: none;
+    font-family: inherit;
+    font-size: 22px;
+    font-weight: 700;
+    text-align: center;
+    padding: 0;
+    min-width: 1ch;
+  }
+  #topVal    { color: var(--blue); }
+  #bottomVal { color: var(--purple); }
+
+  .pct {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--purple);
+    display: none;
+  }
+  .percent .pct { display: inline; }
+
+  /* Row labels at the left end of the line */
+  .rowlbl {
+    position: absolute;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    border-bottom: 2px dashed transparent;
+    outline: none;
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 700;
+    text-align: right;
+    padding: 2px 0;
+  }
+  .rowlbl:hover, .rowlbl:focus { border-bottom-color: var(--field); }
+  .rowlbl::placeholder { color: #6b7894; font-weight: 500; }
+  #topLbl    { color: var(--blue); }
+  #bottomLbl { color: var(--purple); }
+
+  .stepper {
+    display: flex;
+    align-items: center;
+    background: var(--inset);
+    border: 2px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .step-btn {
+    width: 46px;
+    height: 46px;
+    border: none;
+    background: transparent;
+    color: var(--blue);
+    font-size: 26px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background .12s;
+  }
+  .step-btn:hover:not(:disabled) { background: #d6e2f7; }
+  .step-btn:disabled { color: #a9b5cc; cursor: default; }
+  .step-btn:focus-visible { outline: 4px solid var(--blue-2); outline-offset: -4px; }
+
+  .step-val {
+    min-width: 64px;
+    text-align: center;
+    font-size: 24px;
+    font-weight: 700;
+    padding: 0 4px;
+  }
+  #moveVal { color: #9a4a00; }
+
+  .fr {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    font-size: 16px;
+    line-height: 1.05;
+    margin-left: 1px;
+  }
+  .fr span:first-child { border-bottom: 2px solid currentColor; }
+
+  .btn {
+    height: 46px;
+    padding: 0 18px;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    border: 2px solid var(--field);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 19px;
+    transition: transform 0.1s, background 0.15s;
+  }
+  .btn:focus-visible { outline: 4px solid var(--blue-2); outline-offset: 2px; }
+  .btn:hover { background: #e8f0ff; border-color: var(--blue-2); }
+  .btn.on { border: 3px solid var(--gold-line); background: #fff4d6; color: #8a4300; }
+
+  .hint {
+    margin-top: 16px;
+    color: var(--muted);
+    font-size: 16px;
+    text-align: center;
+  }
+  .foot { text-align: center; color: var(--muted); font-size: 16px; margin-top: 24px; }
+  .foot a { color: var(--blue); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<header class="band"><div class="in">
+  <div class="kicker">Mr. J's Math 8 &middot; Unit 3</div>
+  <h1>Double Number Line</h1>
+  <div class="subtitle">Ratios, Rates and Percent</div>
+</div></header>
+<div class="wrap">
+
+<div class="card">
+  <div class="sentence" id="sentence"></div>
+
+  <!-- The given ratio and the row labels are typed straight onto the line. -->
+  <div class="stage" id="stage">
+    <canvas id="cv"></canvas>
+    <div class="term" id="topBox"><input class="val" id="topVal" inputmode="decimal" autocomplete="off" title="Type the first term"></div>
+    <div class="term" id="bottomBox"><input class="val" id="bottomVal" inputmode="decimal" autocomplete="off" title="Type the second term"><span class="pct">%</span></div>
+    <input class="rowlbl" id="topLbl" placeholder="add label" autocomplete="off" maxlength="24">
+    <input class="rowlbl" id="bottomLbl" placeholder="add label" autocomplete="off" maxlength="24">
+  </div>
+
+  <div class="controls">
+    <div class="seg">
+      <button id="modeRatio"   onclick="setMode('ratio')">Ratio</button>
+      <button id="modePercent" onclick="setMode('percent')">Percent</button>
+    </div>
+
+    <div class="ctrl">
+      <span class="ctrl-label">Partition</span>
+      <div class="stepper">
+        <button class="step-btn" id="pMinus" onclick="bumpSplit(-1)">−</button>
+        <span class="step-val" id="splitVal">1</span>
+        <button class="step-btn" id="pPlus" onclick="bumpSplit(1)">+</button>
+      </div>
+    </div>
+
+    <div class="ctrl">
+      <span class="ctrl-label">Iterate</span>
+      <div class="stepper">
+        <button class="step-btn" id="mMinus" onclick="bumpSel(-1)">◀</button>
+        <span class="step-val" id="moveVal"></span>
+        <button class="step-btn" id="mPlus" onclick="bumpSel(1)">▶</button>
+      </div>
+    </div>
+
+    <button class="btn" id="hideFactorBtn" onclick="toggleHide('factor')">? Factor</button>
+    <button class="btn" id="hideTopBtn" onclick="toggleHide('top')">? Top</button>
+    <button class="btn" id="hideBottomBtn" onclick="toggleHide('bottom')">? Bottom</button>
+    <button class="btn" id="showAllBtn" onclick="toggleShowAll()">Show all terms</button>
+    <button class="btn" onclick="reset()">Reset</button>
+  </div>
+
+  <div class="hint"><b>Partition</b> cuts each copy of the ratio into equal parts (4 : 6 in 2 parts → 2 : 3). <b>Iterate</b> steps the gold pin along those parts.<br>
+    Drag the pin right to iterate (×2, ×3 …) or left toward 0 to partition (÷2, ÷3 …) · ← → iterate, ↑ ↓ partition.<br>
+    Click the numbers on the dark tick (the given ratio) to type a new ratio (whole numbers, decimals, or fractions like 1/2) · click “add label” to name each row.<br>
+    “? Factor / Top / Bottom” keep that part secret at the pin — tap a ? to reveal it; moving the pin hides it again.</div>
+</div>
+
+<p class="foot"><a href="../index.html">&larr; Back to Mr. J's Math 8</a></p>
+</div>
+
+<script>
+// ── Constants ────────────────────────────────────────────────────────────────
+const MAX_FACTOR = 20;     // the pin can travel out to 20 copies of the ratio
+const MAX_SPLIT  = 10;
+const COL_TOP    = '#1f4fbf';
+const COL_BOT    = '#5b2bb5';
+const COL_GOLD   = '#a86b00';   // arcs, pin and outlines (lines only)
+const COL_GOLD_T = '#8a4300';   // text in the gold family (old gold is unreadable on white)
+const COL_PIN    = '#ffd75e';   // pin fill
+const COL_LINE   = '#13213f';
+const COL_BG     = '#ffffff';
+
+const PRESETS = {
+  ratio:   { top: '3',  bottom: '2',   topLbl: '',       bottomLbl: '' },
+  percent: { top: '40', bottom: '100', topLbl: 'Amount', bottomLbl: 'Percent' },
+};
+
+// ── State ────────────────────────────────────────────────────────────────────
+let mode       = 'ratio';
+let topR       = { n: 3, d: 1 };   // first term, as an exact fraction
+let botR       = { n: 2, d: 1 };   // second term
+let topLabel   = '';
+let botLabel   = '';
+let split      = 1;                // equal parts each copy of the ratio is cut into
+let sel        = 3;                // pin position, counted in parts from 0
+let showAll    = false;            // label every tick, not just 0 and the given ratio
+// What the pin keeps secret: hidden items show "?" until tapped, and hide again when the pin moves.
+const hide     = { factor: true, top: false, bottom: true };
+let revealed   = { factor: false, top: false, bottom: false };
+let pinKey     = '';
+// Nothing is secret at 0 or on the given ratio itself.
+const secret   = k => hide[k] && !revealed[k] && sel !== 0 && sel !== split;
+
+// Animated shadows, so every change eases instead of snapping (both in "copies of the ratio").
+let selDisp = 3;
+let hiDisp  = 4.35;
+
+const cv  = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+let W = 1000, H = 370;
+
+// Hit boxes for the hidden "?" values, refreshed every frame.
+let qBoxes = { factor: [], top: [], bottom: [] };
+
+// ── Exact fraction helpers ───────────────────────────────────────────────────
+function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; }
+function frac(n, d = 1) { const g = gcd(n, d); return { n: n / g, d: d / g }; }
+function times(r, n, d) { return frac(r.n * n, r.d * d); }
+
+// Accepts 3, 2.5, .75, 1/2, 1 1/2. Returns null for anything else, zero, or absurd sizes.
+function parseTerm(str) {
+  str = str.trim().replace(/,/g, '');
+  let m;
+  if ((m = str.match(/^(\d+)\s+(\d+)\s*\/\s*(\d+)$/))) {
+    const w = +m[1], n = +m[2], d = +m[3];
+    return d ? check(frac(w * d + n, d)) : null;
+  }
+  if ((m = str.match(/^([\d.]+)\s*\/\s*([\d.]+)$/))) {
+    const p = parseDecimal(m[1]), q = parseDecimal(m[2]);
+    return p && q && q.n ? check(frac(p.n * q.d, p.d * q.n)) : null;
+  }
+  return check(parseDecimal(str));
+
+  function check(r) { return r && r.n > 0 && r.n / r.d <= 100000 && r.d <= 10000 ? r : null; }
+}
+
+function parseDecimal(str) {
+  const m = str.match(/^(\d*)(?:\.(\d{0,4}))?$/);
+  if (!m || (m[1] === '' && !m[2])) return null;
+  const dec = m[2] || '';
+  return frac(parseInt((m[1] || '0') + dec, 10), Math.pow(10, dec.length));
+}
+
+// Split a fraction into what gets drawn: a clean decimal when there is one, else a mixed number.
+function numParts(r) {
+  for (let p = 0; p <= 3; p++) {
+    if (Math.pow(10, p) % r.d === 0) {
+      const v = r.n / r.d;
+      return { t: p === 0 ? v.toLocaleString('en-US') : v.toFixed(p) };
+    }
+  }
+  const w = Math.floor(r.n / r.d);
+  return { w: w ? w.toLocaleString('en-US') : '', n: String(r.n - w * r.d), d: String(r.d) };
+}
+
+function numHTML(r) {
+  const p = numParts(r);
+  if (p.t != null) return p.t;
+  return `${p.w}<span class="fr"><span>${p.n}</span><span>${p.d}</span></span>`;
+}
+
+// ── Canvas number drawing (stacked fractions stay legible on a projector) ───
+const font = (wt, sz) => `${wt} ${sz}px "Segoe UI", system-ui, sans-serif`;
+
+function numWidth(p, size, wt, prefix = '', suffix = '') {
+  ctx.font = font(wt, size);
+  if (p.t != null) return ctx.measureText(prefix + p.t + suffix).width;
+  let w = ctx.measureText(prefix + p.w + suffix).width + (p.w ? 3 : 0);
+  ctx.font = font(wt, Math.round(size * 0.64));
+  return w + Math.max(ctx.measureText(p.n).width, ctx.measureText(p.d).width) + 4;
+}
+
+function drawNum(p, cx, y, size, color, wt, prefix = '', suffix = '') {
+  const w = numWidth(p, size, wt, prefix, suffix);
+  let x = cx - w / 2;
+  ctx.fillStyle    = color;
+  ctx.strokeStyle  = color;
+  ctx.textAlign    = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.font = font(wt, size);
+  if (p.t != null) { ctx.fillText(prefix + p.t + suffix, x, y); return w; }
+
+  const head = prefix + p.w;
+  if (head) { ctx.fillText(head, x, y); x += ctx.measureText(head).width + 3; }
+
+  const fs = Math.round(size * 0.64);
+  ctx.font = font(wt, fs);
+  const fw  = Math.max(ctx.measureText(p.n).width, ctx.measureText(p.d).width) + 4;
+  const bar = y - size * 0.34;
+  ctx.textAlign = 'center';
+  ctx.fillText(p.n, x + fw / 2, bar - 3);
+  ctx.textBaseline = 'top';
+  ctx.fillText(p.d, x + fw / 2, bar + 2);
+  ctx.textBaseline = 'alphabetic';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x, bar);
+  ctx.lineTo(x + fw, bar);
+  ctx.stroke();
+  x += fw;
+
+  if (suffix) { ctx.font = font(wt, size); ctx.textAlign = 'left'; ctx.fillText(suffix, x, y); }
+  return w;
+}
+
+// ── Controls ─────────────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const maxSel = () => MAX_FACTOR * split;
+const botSuffix = () => mode === 'percent' ? '%' : '';
+
+function setMode(m) {
+  mode = m;
+  const p = PRESETS[m];
+  $('topVal').value    = p.top;
+  $('bottomVal').value = p.bottom;
+  $('topLbl').value    = p.topLbl;
+  $('bottomLbl').value = p.bottomLbl;
+  sizeTerm($('topVal'));
+  sizeTerm($('bottomVal'));
+  readInputs();
+  split = 1;
+  sel   = m === 'percent' ? 1 : 3;
+  syncUI();
+}
+
+function readInputs() {
+  for (const [id, set] of [['topVal', r => topR = r], ['bottomVal', r => botR = r]]) {
+    const r = parseTerm($(id).value);
+    $(id).parentElement.classList.toggle('bad', !r);
+    if (r) set(r);
+  }
+  topLabel = $('topLbl').value.trim();
+  botLabel = $('bottomLbl').value.trim();
+  syncUI();
+}
+
+function bumpSplit(d) {
+  const next = Math.max(1, Math.min(MAX_SPLIT, split + d));
+  if (next === split) return;
+  // Keep the pin where it was on the line, landing on the nearest new part.
+  sel   = Math.round(sel / split * next);
+  split = next;
+  syncUI();
+}
+
+function bumpSel(d) {
+  sel = Math.max(0, Math.min(maxSel(), sel + d));
+  syncUI();
+}
+
+function toggleHide(which) {
+  hide[which] = !hide[which];
+  revealed[which] = false;
+  syncUI();
+}
+
+function toggleShowAll() { showAll = !showAll; syncUI(); }
+
+function reset() { setMode(mode); }
+
+for (const id of ['topVal', 'bottomVal', 'topLbl', 'bottomLbl']) {
+  $(id).addEventListener('input', e => { if (e.target.classList.contains('val')) sizeTerm(e.target); readInputs(); });
+  $(id).addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+}
+
+for (const id of ['topBox', 'bottomBox']) {
+  $(id).addEventListener('pointerdown', e => {
+    if (e.target.tagName !== 'INPUT') { e.preventDefault(); $(id).querySelector('input').focus(); }
+  });
+}
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if      (e.key === 'ArrowRight') bumpSel( 1);
+  else if (e.key === 'ArrowLeft')  bumpSel(-1);
+  else if (e.key === 'ArrowUp')    bumpSplit( 1);
+  else if (e.key === 'ArrowDown')  bumpSplit(-1);
+  else return;
+  e.preventDefault();
+});
+
+// ── UI text ──────────────────────────────────────────────────────────────────
+function syncUI() {
+  $('modeRatio').classList.toggle('on',   mode === 'ratio');
+  $('modePercent').classList.toggle('on', mode === 'percent');
+  $('stage').classList.toggle('percent', mode === 'percent');
+
+  $('splitVal').textContent = split;
+  $('pMinus').disabled = split <= 1;
+  $('pPlus').disabled  = split >= MAX_SPLIT;
+  $('mMinus').disabled = sel <= 0;
+  $('mPlus').disabled  = sel >= maxSel();
+
+  // The stepper only names the factor when the factor arrows are showing.
+  // A new pin position is a new question: everything hidden goes back to "?".
+  const f = frac(sel, split), key = f.n + '/' + f.d;
+  if (key !== pinKey) { pinKey = key; revealed = { factor: false, top: false, bottom: false }; }
+
+  $('moveVal').textContent = secret('factor') ? '?' : sel === 0 ? '×0'
+    : factorSteps().map(st => st.text).join(' ');
+
+  $('hideFactorBtn').classList.toggle('on', hide.factor);
+  $('hideTopBtn').classList.toggle('on', hide.top);
+  $('hideBottomBtn').classList.toggle('on', hide.bottom);
+  const sa = $('showAllBtn');
+  sa.classList.toggle('on', showAll);
+  sa.textContent = showAll ? 'Hide other terms' : 'Show all terms';
+
+  // The given ratio, in words — never the scaled one.
+  const t = `<span class="top">${numHTML(topR)}</span>`;
+  const b = `<span class="bottom">${numHTML(botR)}${botSuffix()}</span>`;
+  const tl = topLabel ? ` <span class="top">${esc(topLabel)}</span>` : '';
+  const bl = botLabel && mode !== 'percent' ? ` <span class="bottom">${esc(botLabel)}</span>` : '';
+  $('sentence').innerHTML = mode === 'percent'
+    ? `${t}${tl} <span class="sep">is</span> ${b}`
+    : `${t}${tl}<span class="sep">:</span>${b}${bl}`;
+}
+
+function esc(s) {
+  return s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
+// ── Sizing ───────────────────────────────────────────────────────────────────
+function fit() {
+  const rect = cv.getBoundingClientRect();
+  const dpr  = window.devicePixelRatio || 1;
+  cv.width   = Math.round(rect.width  * dpr);
+  cv.height  = Math.round(rect.height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  W = rect.width;
+  H = rect.height;
+}
+window.addEventListener('resize', fit);
+
+// ── Geometry (shared by drawing and pointer input) ──────────────────────────
+function layout() {
+  const labelW = Math.max(labelWidth(topLabel), labelWidth(botLabel));
+  const x0 = labelW + 58;
+  const x1 = W - 44;
+  const lineY = Math.round(H / 2) - 4;
+  return { x0, x1, lineY, x: f => x0 + f / hiDisp * (x1 - x0) };
+}
+
+function labelWidth(text) {
+  ctx.font = font(text ? 600 : 500, 17);
+  return Math.min(220, ctx.measureText(text || 'add label').width + 4);
+}
+
+// Keep the typed-in boxes sitting on the canvas where the given ratio and row labels belong.
+function placeOverlays(x0, lineY, topY, botY, givenX, pinClash) {
+  const bx = 2 + givenX;                                  // 2px canvas border
+  for (const [id, y] of [['topBox', topY - 8], ['bottomBox', botY - 8]]) {
+    const el = $(id);
+    el.style.left = bx + 'px';
+    el.style.top  = (2 + y) + 'px';
+    el.classList.toggle('hidden', pinClash && !el.contains(document.activeElement));
+  }
+  for (const [id, y] of [['topLbl', topY - 8], ['bottomLbl', botY - 8]]) {
+    const el = $(id);
+    const w  = labelWidth(el.value.trim());
+    el.style.width = w + 'px';
+    el.style.left  = (2 + x0 - 38 - w) + 'px';
+    el.style.top   = (2 + y) + 'px';
+  }
+}
+
+// Size a term box's input to what's typed in it.
+function sizeTerm(input) {
+  ctx.font = font(700, 22);
+  input.style.width = Math.max(14, ctx.measureText(input.value || '0').width + 4) + 'px';
+}
+
+// ── Pointer: tap a ? to reveal it, otherwise tap/drag to move the pin ──────
+let dragging = false;
+
+function pointerToSel(e) {
+  const r = cv.getBoundingClientRect();
+  const px = e.clientX - r.left;
+  const { x0, x1 } = layout();
+  const f = (px - x0) / (x1 - x0) * hiDisp;
+
+  // Past the given ratio the pin iterates whole copies; short of it, it partitions into equal parts.
+  if (f >= 1) {
+    split = 1;
+    sel   = Math.max(1, Math.min(MAX_FACTOR, Math.floor(hiDisp + 1e-6), Math.round(f)));
+  } else {
+    let best = 1;
+    for (let n = 2; n <= MAX_SPLIT; n++) if (Math.abs(1 / n - f) < Math.abs(1 / best - f)) best = n;
+    split = best;
+    sel   = 1;
+  }
+  syncUI();
+}
+
+const inBox = (b, x, y) => b && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
+
+cv.addEventListener('pointerdown', e => {
+  const r = cv.getBoundingClientRect();
+  const px = e.clientX - r.left, py = e.clientY - r.top;
+  for (const k of ['factor', 'top', 'bottom']) {
+    if (secret(k) && qBoxes[k].some(b => inBox(b, px, py))) { revealed[k] = true; syncUI(); return; }
+  }
+  dragging = true;
+  cv.setPointerCapture(e.pointerId);
+  pointerToSel(e);
+});
+cv.addEventListener('pointermove', e => { if (dragging) pointerToSel(e); });
+cv.addEventListener('pointerup',     () => dragging = false);
+cv.addEventListener('pointercancel', () => dragging = false);
+
+// ── Animation ────────────────────────────────────────────────────────────────
+const lerp = (a, b, rate, dt) => a + (b - a) * (1 - Math.exp(-rate * dt));
+
+function targetHi() {
+  const selF = sel / split;
+  const minF = mode === 'percent' ? 1.2 : split === 1 ? 4 : 2;
+  const room = split === 1 ? 1 : 0.5;          // always keep a little line past the pin
+  const hi = Math.max(minF, selF + room) + 0.35;   // so the last tick isn't jammed against the end
+  return dragging ? Math.max(hi, hiDisp) : hi;     // never shrink the line out from under a drag
+}
+
+function update(dt) {
+  selDisp = lerp(selDisp, sel / split, 16, dt);
+  hiDisp  = lerp(hiDisp, targetHi(), 6, dt);
+  if (Math.abs(selDisp - sel / split) < 0.0005) selDisp = sel / split;
+}
+
+// ── Drawing ──────────────────────────────────────────────────────────────────
+const VAL_SIZE = 20;
+const SEL_SIZE = 26;
+
+function drawArrowHead(x, y, dx, dy, color) {
+  const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len, uy = dy / len;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x - ux * 14 - uy * 8, y - uy * 14 + ux * 8);
+  ctx.lineTo(x - ux * 14 + uy * 8, y - uy * 14 - ux * 8);
+  ctx.closePath();
+  ctx.fill();
+}
+
+// A curved jump between two ticks, above (dir −1) or below (dir +1) the line.
+function drawFactorArc(xa, xb, baseY, dir, text, hMin = 22, hMax = 56) {
+  const dist = Math.abs(xb - xa);
+  if (dist < 16) return;
+  const h   = Math.max(hMin, Math.min(hMax, 16 + dist * 0.16));
+  const mid = (xa + xb) / 2;
+  const cy  = baseY + dir * 2 * h;
+
+  ctx.strokeStyle = COL_GOLD;
+  ctx.lineWidth   = 4;
+  ctx.lineCap     = 'round';
+  ctx.beginPath();
+  ctx.moveTo(xa, baseY);
+  ctx.quadraticCurveTo(mid, cy, xb, baseY);
+  ctx.stroke();
+  drawArrowHead(xb, baseY, xb - mid, baseY - cy, COL_GOLD);
+
+  const ly = dir < 0 ? baseY - h - 12 : baseY + h + 30;
+  if (text === '?') { qBoxes.factor.push(drawQuestion(mid, ly + 2, 22)); return; }
+  ctx.font = font(700, 22);
+  const w  = ctx.measureText(text).width;
+  ctx.fillStyle = COL_BG;
+  ctx.fillRect(mid - w / 2 - 6, ly - 24, w + 12, 32);
+  ctx.fillStyle = COL_GOLD_T;
+  ctx.textAlign = 'center';
+  ctx.fillText(text, mid, ly);
+}
+
+// How to get from the given ratio to the pin: ×m, ÷n, or partition then iterate (÷n then ×m).
+function factorSteps() {
+  const f = frac(sel, split);
+  if (f.d === 1) return [{ from: 1, to: f.n, text: '×' + f.n }];
+  if (f.n === 1) return [{ from: 1, to: 1 / f.d, text: '÷' + f.d }];
+  return [{ from: 1, to: 1 / f.d, text: '÷' + f.d }, { from: 1 / f.d, to: f.n / f.d, text: '×' + f.n }];
+}
+
+function drawQuestion(cx, y, size) {
+  const w = size * 1.5, h = size * 1.45;
+  const box = { x: cx - w / 2, y: y - size * 1.08, w, h };
+  ctx.fillStyle   = '#fff4d6';
+  ctx.strokeStyle = COL_GOLD;
+  ctx.lineWidth   = 3;
+  ctx.beginPath();
+  ctx.roundRect(box.x, box.y, box.w, box.h, 8);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = COL_GOLD_T;
+  ctx.font      = font(700, size);
+  ctx.textAlign = 'center';
+  ctx.fillText('?', cx, y);
+  return box;
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  const { x0, x1, lineY, x } = layout();
+
+  const topY = lineY - 24;              // baseline of the top values
+  const botY = lineY + 24 + VAL_SIZE;   // baseline of the bottom values
+  const suffix = botSuffix();
+
+
+  // ── The line ──
+  ctx.strokeStyle = COL_LINE;
+  ctx.lineWidth   = 4;
+  ctx.lineCap     = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x0, lineY);
+  ctx.lineTo(x1 + 10, lineY);
+  ctx.stroke();
+  drawArrowHead(x1 + 26, lineY, 1, 0, COL_LINE);
+
+  // ── Which ticks get numbers ──
+  const lastTick = Math.floor(hiDisp * split + 1e-6);
+  const pxPart   = (x1 - x0) / hiDisp / split;
+  const topVal   = s => numParts(times(topR, s, split));
+  const botVal   = s => numParts(times(botR, s, split));
+
+  let widest = 0;
+  for (let s = 0; s <= lastTick; s++) {
+    widest = Math.max(widest, numWidth(topVal(s), VAL_SIZE, 600), numWidth(botVal(s), VAL_SIZE, 600, '', suffix));
+  }
+  const need = widest + 14;
+
+  // Every part if they fit; otherwise whole parts of the split, then whole copies, then multiples of copies.
+  const strides = [];
+  for (let d = 1; d <= split; d++) if (split % d === 0) strides.push(d);
+  for (const m of [2, 5, 10, 20]) strides.push(split * m);
+  const stride = strides.find(st => st * pxPart >= need) || strides[strides.length - 1];
+
+  // The pin always wins; the given ratio and 0 come next; the regular labels fill in around them.
+  const selPx   = x(sel / split);
+  const clearOf = (s, px) => Math.abs(x(s / split) - px) >= need;
+  const labeled = new Set();
+  for (const s of [0, split]) if (s <= lastTick && s !== sel && clearOf(s, selPx)) labeled.add(s);
+  labeled.add(split);   // the typed-in boxes always hold this spot
+  for (let s = 0; showAll && s <= lastTick; s += stride) {
+    if (s === sel || labeled.has(s) || !clearOf(s, selPx)) continue;
+    if ([...labeled].some(o => (o === 0 || o === split) && !clearOf(s, x(o / split)))) continue;
+    labeled.add(s);
+  }
+
+  // ── Ticks and their paired values ──
+  for (let s = 0; s <= lastTick; s++) {
+    const px     = x(s / split);
+    const whole  = s % split === 0;
+    const given  = s === split;
+    const zero   = s === 0;
+    const len    = given || zero ? 18 : whole ? 15 : 9;
+
+    ctx.strokeStyle = given || zero ? '#13213f' : whole ? '#13213f' : '#4a5878';
+    ctx.lineWidth   = given || zero ? 4 : whole ? 4 : 2.5;
+    ctx.beginPath();
+    ctx.moveTo(px, lineY - len);
+    ctx.lineTo(px, lineY + len);
+    ctx.stroke();
+
+    if (!labeled.has(s) || given) continue;
+    const wt = given || zero ? 700 : 500;
+    ctx.globalAlpha = given || zero ? 1 : 0.85;
+    drawNum(topVal(s), px, topY, VAL_SIZE, COL_TOP, wt);
+    drawNum(botVal(s), px, botY, VAL_SIZE, COL_BOT, wt, '', suffix);
+    ctx.globalAlpha = 1;
+  }
+
+  // ── Factor jumps: the same steps on top and bottom ──
+  const pinX = x(selDisp);
+  qBoxes = { factor: [], top: [], bottom: [] };
+  if (sel > 0 && sel !== split) {
+    const steps = factorSteps();
+    // Iterate arc first, so the partition label sits on top where they cross.
+    [...steps.entries()].reverse().forEach(([i, st]) => {
+      // The iterate arc of a two-step jump rides higher so both labels stay clear.
+      const [hMin, hMax] = steps.length === 1 ? [22, 56] : i === 0 ? [20, 28] : [58, 70];
+      const xb = i === steps.length - 1 ? pinX : x(st.to);
+      const text = secret('factor') ? '?' : st.text;
+      drawFactorArc(x(st.from), xb, topY - 30, -1, text, hMin, hMax);
+      drawFactorArc(x(st.from), xb, botY + 16,  1, text, hMin, hMax);
+    });
+  }
+
+  // ── The pin: one gold tie through both values ──
+  ctx.strokeStyle = COL_GOLD;
+  ctx.lineWidth   = 5;
+  ctx.lineCap     = 'round';
+  ctx.beginPath();
+  ctx.moveTo(pinX, topY + 8);
+  ctx.lineTo(pinX, botY - VAL_SIZE - 6);
+  ctx.stroke();
+  ctx.fillStyle   = COL_PIN;
+  ctx.strokeStyle = '#13213f';
+  ctx.lineWidth   = 3;
+  ctx.beginPath();
+  ctx.arc(pinX, lineY, 10, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  const selTop = topVal(sel), selBot = botVal(sel);
+  const tY = topY - 4, bY = botY + 6;
+  const onGiven = sel === split;
+
+  // If the pin crowds the given ratio's boxes, the pin wins (the ratio is still in the heading).
+  const boxW  = Math.max($('topBox').offsetWidth, $('bottomBox').offsetWidth);
+  const pillW = Math.max(numWidth(selTop, SEL_SIZE, 700), numWidth(selBot, SEL_SIZE, 700, '', suffix)) + 18;
+  placeOverlays(x0, lineY, topY, botY, x(1), !onGiven && Math.abs(pinX - x(1)) < boxW / 2 + pillW / 2 + 4);
+
+  if (!onGiven) {
+    if (secret('top')) qBoxes.top.push(drawQuestion(pinX, tY, SEL_SIZE));
+    else         pill(selTop, pinX, tY, COL_TOP, '');
+    if (secret('bottom')) qBoxes.bottom.push(drawQuestion(pinX, bY, SEL_SIZE));
+    else            pill(selBot, pinX, bY, COL_BOT, suffix);
+  }
+
+  function pill(p, cx, y, color, sfx) {
+    const w = numWidth(p, SEL_SIZE, 700, '', sfx);
+    ctx.fillStyle   = COL_BG;
+    ctx.strokeStyle = COL_GOLD;
+    ctx.lineWidth   = 3;
+
+    ctx.beginPath();
+    ctx.roundRect(cx - w / 2 - 9, y - SEL_SIZE * 1.02, w + 18, SEL_SIZE * 1.4, 8);
+    ctx.fill();
+    ctx.stroke();
+    drawNum(p, cx, y, SEL_SIZE, color, 700, '', sfx);
+  }
+}
+
+// ── Loop ─────────────────────────────────────────────────────────────────────
+let last = performance.now();
+
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  update(dt);
+  draw();
+  requestAnimationFrame(frame);
+}
+
+fit();
+setMode('ratio');
+selDisp = sel / split;
+hiDisp  = targetHi();
+requestAnimationFrame(frame);
+</script>
+
+</body>
+</html>
