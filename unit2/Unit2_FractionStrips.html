@@ -5,30 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Fraction Strip Tower — Mr. J's Math 8</title>
 <style>
+  /* Light projector theme (approved 2026-12-12) */
+  :root {
+    --page: #f4f7fc; --card: #ffffff; --inset: #eaf0fa;
+    --ink: #13213f; --muted: #4a5878; --line: #6f86b0; --field: #5b6f96;
+    --blue: #1f4fbf; --blue-2: #2d6be4; --purple: #5b2bb5;
+    --red: #b3261e; --red-line: #dc2626; --green: #08703f; --green-line: #16a34a;
+    --gold-line: #a86b00; --hl: #ffd75e;
+  }
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   body {
     font-family: 'Segoe UI', system-ui, sans-serif;
-    background: #1F3864;
-    color: #f1f5f9;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 24px 16px 40px;
-    user-select: none;
-    -webkit-user-select: none;
+    background: var(--page); color: var(--ink);
+    min-height: 100vh; font-size: 20px; line-height: 1.45;
+    margin: 0; padding: 0 0 48px; user-select: none;
   }
+  .band { background: linear-gradient(135deg, #1a3a6b 0%, #2d6be4 100%); color: #fff; padding: 22px 16px 26px; margin-bottom: 22px; }
+  .band .in { max-width: 1132px; margin: 0 auto; }
+  .band .kicker { font-size: 17px; font-weight: 600; letter-spacing: .4px; }
+  .band h1 { margin: 2px 0 0; font-size: 36px; color: #fff; line-height: 1.15; }
+  .band .subtitle { margin: 4px 0 0; color: #fff; font-size: 19px; }
+  .wrap { max-width: 1132px; margin: 0 auto; padding: 0 16px; }
 
-  h1 { font-size: 1.6rem; font-weight: 700; color: #F5A623; text-align: center; }
-  .subtitle { font-size: 0.95rem; color: #94a3b8; margin: 4px 0 16px; text-align: center; }
 
   /* ── CARD ── */
   .card {
-    background: #142850; border-radius: 14px; padding: 16px 18px;
-    width: 100%; max-width: 1100px;
-    border: 1px solid #2d4f8e;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    background: var(--card); border: 2px solid var(--line); border-radius: 14px;
+    padding: 20px 22px; box-shadow: 0 2px 0 rgba(19,33,63,.08);
   }
 
   /* ── TOOLBAR ── */
@@ -37,55 +41,67 @@
     align-items: center; justify-content: center; margin-bottom: 10px;
   }
   .toolbar .lbl {
-    font-size: 0.72rem; font-weight: 700; color: #94a3b8;
+    font-size: 16px; font-weight: 700; color: var(--muted);
     text-transform: uppercase; letter-spacing: 0.06em; margin-right: 4px;
   }
   .strip-btn {
     min-width: 54px; padding: 8px 10px; border-radius: 8px;
-    font-family: inherit; font-size: 1.05rem; font-weight: 700;
-    background: transparent; color: #f1f5f9;
-    border: 2px solid var(--c); cursor: pointer;
+    font-family: inherit; font-size: 20px; font-weight: 700;
+    background: #fff; color: var(--ink);
+    border: 3px solid var(--k); cursor: pointer;
     transition: background 0.15s, color 0.15s, transform 0.1s;
   }
   .strip-btn:hover { transform: translateY(-1px); }
-  .strip-btn.on { background: var(--c); color: var(--t); }
+  .strip-btn.on { background: var(--c); color: var(--t); border-color: var(--ink); }
+  .strip-btn:focus-visible { outline: 4px solid var(--blue-2); outline-offset: 2px; }
 
   .btn {
-    padding: 9px 18px; border-radius: 8px; border: none; cursor: pointer;
-    font-family: inherit; font-size: 0.95rem; font-weight: 700;
-    transition: background 0.15s, transform 0.1s;
+    padding: 9px 18px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 700;
+    border: 2px solid var(--field);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 19px;
+    transition: transform 0.1s, background 0.15s;
   }
+  .btn:focus-visible { outline: 4px solid var(--blue-2); outline-offset: 2px; }
   .btn:hover { transform: translateY(-1px); }
-  .btn-primary { background: #F5A623; color: #1F3864; box-shadow: 0 4px 14px rgba(245,166,35,0.3); }
-  .btn-secondary { background: #2d4f8e; color: #f1f5f9; }
-  .btn-secondary:hover { background: #3a63b0; }
+  .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn-secondary { background: #fff; color: var(--ink); }
+  .btn-secondary:hover { border-color: var(--blue-2); background: #e8f0ff; }
 
   /* ── CANVAS ── */
   #wrap { width: 100%; }
   canvas {
     display: block; width: 100%;
-    background: #0f1a2e; border: 1px solid #2d4f8e; border-radius: 10px;
+    background: #ffffff; border: 2px solid var(--line); border-radius: 10px;
     touch-action: none;
   }
 
   /* ── LEGEND ── */
   .legend {
     display: flex; flex-wrap: wrap; gap: 22px; justify-content: center;
-    margin-top: 12px; font-size: 0.9rem; color: #94a3b8;
+    margin-top: 12px; font-size: 18px; color: var(--muted);
   }
   .legend span { display: inline-flex; align-items: center; gap: 8px; }
-  .sw { width: 34px; height: 18px; border-radius: 4px; background: #3b82f6; }
-  .sw.fit { background: #76a8f8; box-shadow: 0 0 0 2px #fff, 0 0 10px rgba(255,255,255,0.8); }
+  .sw { width: 34px; height: 18px; border-radius: 4px; background: #3b82f6; border: 2px solid #13213f; }
+  .sw.fit { background: #76a8f8; border: 4px solid #13213f; box-shadow: 0 0 8px 3px rgba(255,215,94,0.95); }
   .sw.miss { opacity: 0.5; }
-  .foot { margin-top: 18px; font-size: 0.82rem; color: #94a3b8; text-align: center; }
-  .foot a { color: #F5A623; text-decoration: none; }
-  .foot a:hover { text-decoration: underline; }
+  .foot { text-align: center; color: var(--muted); font-size: 16px; margin-top: 24px; }
+  .foot a { color: var(--blue); font-weight: 600; }
 </style>
 </head>
 <body>
 
-<h1>Fraction Strip Tower</h1>
-<p class="subtitle">Lay pieces on top of another strip. Do they fit exactly?</p>
+<header class="band"><div class="in">
+  <div class="kicker">Mr. J's Math 8 &middot; Unit 2</div>
+  <h1>Fraction Strip Tower</h1>
+  <div class="subtitle">Lay pieces on top of another strip. Do they fit exactly?</div>
+</div></header>
+<div class="wrap">
 
 <div class="card">
   <div class="toolbar" id="stripBar"><span class="lbl">Strips</span></div>
@@ -104,6 +120,7 @@
 </div>
 
 <p class="foot"><a href="../index.html">&larr; Back to Mr. J's Math 8</a></p>
+</div>
 
 <script>
 // Positions along a strip are stored in "ticks": 27720 = LCM(1..12), so every
@@ -156,7 +173,12 @@ function target(p) {
 
 // ── colours ──
 function rgb(hex) { const n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
-function textColor(hex) { const [r, g, b] = rgb(hex); return 0.299*r + 0.587*g + 0.114*b > 130 ? '#0f1a2e' : '#ffffff'; }
+function textColor(hex) { const [r, g, b] = rgb(hex); return 0.299*r + 0.587*g + 0.114*b > 130 ? '#13213f' : '#ffffff'; }
+// darker shade of a strip colour, for text and thin lines on white (keeps >= 4.5:1)
+function darken(hex, a = 0.45) {
+  const [r, g, b] = rgb(hex).map(c => Math.round(c * (1 - a)));
+  return `rgb(${r},${g},${b})`;
+}
 function lighten(hex, a) {
   const [r, g, b] = rgb(hex).map(c => Math.round(c + (255 - c) * a));
   return `rgb(${r},${g},${b})`;
@@ -369,7 +391,7 @@ function drawPiece(p, alpha, shadow) {
   ctx.save();
   ctx.globalAlpha = alpha;
   if (shadow) {
-    ctx.shadowColor = 'rgba(0,0,0,0.55)';
+    ctx.shadowColor = 'rgba(19,33,63,0.3)';
     ctx.shadowBlur = shadow;
     ctx.shadowOffsetY = shadow / 3;
   }
@@ -378,7 +400,7 @@ function drawPiece(p, alpha, shadow) {
   ctx.fill();
   ctx.shadowColor = 'transparent';
   ctx.lineWidth = 2;
-  ctx.strokeStyle = 'rgba(15,26,46,0.85)';
+  ctx.strokeStyle = '#13213f';
   ctx.stroke();
   if (showLabels) drawFrac(p.d, x + w / 2, y + RH / 2, textColor(base));
   ctx.restore();
@@ -387,24 +409,24 @@ function drawPiece(p, alpha, shadow) {
 function draw(now) {
   const lh = LH();
   ctx.clearRect(0, 0, LW, lh);
-  ctx.fillStyle = '#0f1a2e';
+  ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, LW, lh);
 
   // Workspace area
   const st = scratchTop();
   ctx.save();
   ctx.setLineDash([8, 8]);
-  ctx.strokeStyle = '#2d4f8e';
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#6f86b0';
+  ctx.lineWidth = 3;
   rr(14, st, LW - 28, SCRATCH - 14, 10);
   ctx.stroke();
   ctx.restore();
-  ctx.fillStyle = '#94a3b8';
-  ctx.font = '600 16px "Segoe UI", system-ui, sans-serif';
+  ctx.fillStyle = '#4a5878';
+  ctx.font = '600 17px "Segoe UI", system-ui, sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
   ctx.fillText('Workspace', 28, st + 10);
-  ctx.fillStyle = 'rgba(45,79,142,0.16)';
+  ctx.fillStyle = '#eaf0fa';
   for (let i = 0; i < LANES; i++) { rr(WX0, laneTop(i), LW - 2 * WX0, RH, 6); ctx.fill(); }
 
   if (!rows.length) {
@@ -417,18 +439,18 @@ function draw(now) {
   // Row tracks: empty slots stay outlined so the strip's divisions are always visible
   for (const r of rows) {
     const y = rowTop(r);
-    ctx.fillStyle = '#142850';
+    ctx.fillStyle = '#eaf0fa';
     rr(X0, y, W, RH, 6);
     ctx.fill();
     ctx.save();
     ctx.setLineDash([6, 6]);
-    ctx.strokeStyle = 'rgba(148,163,184,0.45)';
+    ctx.strokeStyle = 'rgba(19,33,63,0.4)';
     ctx.lineWidth = 2;
     for (let k = 0; k < r; k++) { rr(X0 + k * W / r + 1, y, W / r - 2, RH, 6); ctx.stroke(); }
     ctx.restore();
     if (showLabels) {
-      ctx.fillStyle = COLORS[r];
-      ctx.font = 'bold 17px "Segoe UI", system-ui, sans-serif';
+      ctx.fillStyle = darken(COLORS[r]);
+      ctx.font = 'bold 18px "Segoe UI", system-ui, sans-serif';
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
       ctx.fillText(NAMES[r], X0 - 16, y + RH / 2);
@@ -445,10 +467,10 @@ function draw(now) {
     const w = c.chain.reduce((s, q) => s + pieceW(q.d), 0);
     const pulse = Math.max(0, 1 - (now - c.born) / 700);
     ctx.save();
-    ctx.shadowColor = 'rgba(255,255,255,0.85)';
-    ctx.shadowBlur = 8 + pulse * 22;
-    ctx.strokeStyle = `rgba(255,255,255,${0.85 + 0.15 * pulse})`;
-    ctx.lineWidth = 3 + pulse * 2;
+    ctx.shadowColor = 'rgba(255,215,94,1)';
+    ctx.shadowBlur = 10 + pulse * 22;
+    ctx.strokeStyle = '#13213f';
+    ctx.lineWidth = 4 + pulse * 3;
     rr(first.dx - 1, first.dy - 2, w + 2, RH + 4, 8);
     ctx.stroke();
     ctx.restore();
@@ -460,8 +482,8 @@ function draw(now) {
       const t = target(pv);
       ctx.save();
       ctx.setLineDash([6, 5]);
-      ctx.strokeStyle = 'rgba(255,255,255,0.75)';
-      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = 'rgba(19,33,63,0.7)';
+      ctx.lineWidth = 3;
       rr(t.x + 1, t.y, pieceW(dragging.d) - 2, RH, 6);
       ctx.stroke();
       ctx.restore();
@@ -567,6 +589,8 @@ for (let d = 1; d <= 12; d++) {
   b.title = NAMES[d];
   b.style.setProperty('--c', COLORS[d]);
   b.style.setProperty('--t', textColor(COLORS[d]));
+  b.style.setProperty('--k', darken(COLORS[d], 0.25));
+
   b.addEventListener('click', () => {
     if (drag) return;
     rows.includes(d) ? removeRow(d) : addRow(d);
