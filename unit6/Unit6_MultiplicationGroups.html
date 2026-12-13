@@ -5,48 +5,42 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Groups on a Number Line — Mr. J's Math 8</title>
 <style>
+  /* Light projector theme (approved 2026-12-12) */
+  :root {
+    --page: #f4f7fc; --card: #ffffff; --inset: #eaf0fa;
+    --ink: #13213f; --muted: #4a5878; --line: #6f86b0; --field: #5b6f96;
+    --blue: #1f4fbf; --blue-2: #2d6be4; --purple: #5b2bb5;
+    --red: #b3261e; --red-line: #dc2626; --green: #08703f; --green-line: #16a34a;
+    --gold-line: #a86b00; --hl: #ffd75e;
+  }
   * { box-sizing: border-box; }
 
   body {
-    margin: 0;
-    padding: 24px 16px 40px;
-    background: #1F3864;
-    color: #f1f5f9;
     font-family: 'Segoe UI', system-ui, sans-serif;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+    background: var(--page); color: var(--ink);
+    min-height: 100vh; font-size: 20px; line-height: 1.45;
+    margin: 0; padding: 0 0 48px; user-select: none;
   }
+  .band { background: linear-gradient(135deg, #1a3a6b 0%, #2d6be4 100%); color: #fff; padding: 22px 16px 26px; margin-bottom: 22px; }
+  .band .in { max-width: 1012px; margin: 0 auto; }
+  .band .kicker { font-size: 17px; font-weight: 600; letter-spacing: .4px; }
+  .band h1 { margin: 2px 0 0; font-size: 36px; color: #fff; line-height: 1.15; }
+  .band .subtitle { margin: 4px 0 0; color: #fff; font-size: 19px; }
+  .wrap { max-width: 1012px; margin: 0 auto; padding: 0 16px; }
 
-  h1 {
-    margin: 0;
-    font-size: 30px;
-    color: #F5A623;
-    text-align: center;
-  }
 
-  .subtitle {
-    margin: 4px 0 20px;
-    color: #94a3b8;
-    font-size: 16px;
-    text-align: center;
-  }
 
   .card {
-    background: #142850;
-    border: 2px solid #2d4f8e;
-    border-radius: 14px;
-    padding: 18px;
-    width: 100%;
-    max-width: 980px;
+    background: var(--card); border: 2px solid var(--line); border-radius: 14px;
+    padding: 20px 22px; box-shadow: 0 2px 0 rgba(19,33,63,.08);
   }
 
   /* ── SENTENCE ── */
   .sentence {
     text-align: center;
     font-size: 25px;
-    font-weight: 600;
-    color: #F5A623;
+    font-weight: 700;
+    color: #9a4a00;
     min-height: 34px;
     letter-spacing: .2px;
   }
@@ -55,7 +49,7 @@
     text-align: center;
     font-size: 26px;
     font-weight: 600;
-    color: #f1f5f9;
+    color: var(--ink);
     min-height: 34px;
     margin-top: 6px;
     letter-spacing: 1px;
@@ -69,16 +63,16 @@
     width: 100%;
     aspect-ratio: 940 / 300;
     margin: 8px 0 4px;
-    background: #0f1a2e;
-    border: 2px solid #2d4f8e;
+    background: #ffffff;
+    border: 2px solid var(--line);
     border-radius: 10px;
     touch-action: manipulation;
   }
 
   .caption {
     text-align: center;
-    color: #94a3b8;
-    font-size: 16px;
+    color: var(--muted);
+    font-size: 18px;
     min-height: 24px;
     margin-bottom: 14px;
   }
@@ -100,15 +94,15 @@
 
   .ctrl-label {
     font-size: 18px;
-    color: #94a3b8;
+    color: var(--muted);
     font-weight: 600;
   }
 
   .stepper {
     display: flex;
     align-items: center;
-    background: #0f1a2e;
-    border: 2px solid #2d4f8e;
+    background: var(--inset);
+    border: 2px solid var(--line);
     border-radius: 10px;
     overflow: hidden;
   }
@@ -118,15 +112,17 @@
     height: 46px;
     border: none;
     background: transparent;
-    color: #f1f5f9;
+    color: var(--blue);
     font-size: 26px;
+    font-weight: 800;
     font-family: inherit;
     cursor: pointer;
     transition: background .12s;
   }
 
-  .step-btn:hover:not(:disabled) { background: #2d4f8e; }
-  .step-btn:disabled { color: #3f5578; cursor: default; }
+  .step-btn:hover:not(:disabled) { background: #d6e2f7; }
+  .step-btn:disabled { color: #a9b5cc; cursor: default; }
+  .step-btn:focus-visible { outline: 4px solid var(--blue-2); outline-offset: -4px; }
 
   .step-val {
     min-width: 62px;
@@ -136,42 +132,46 @@
     padding: 0 4px;
   }
 
-  #groupVal.pos { color: #60a5fa; }
-  #groupVal.neg { color: #f87171; }
-  #groupVal.zero { color: #94a3b8; }
+  #groupVal.pos { color: var(--blue); }
+  #groupVal.neg { color: var(--red); }
+  #groupVal.zero { color: var(--muted); }
 
   .btn {
     height: 46px;
     padding: 0 20px;
-    border: 2px solid #2d4f8e;
-    border-radius: 10px;
-    background: #0f1a2e;
-    color: #f1f5f9;
     font-family: inherit;
-    font-size: 16px;
     font-weight: 600;
     cursor: pointer;
-    transition: background .12s, border-color .12s;
+    border: 2px solid var(--field);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 19px;
+    transition: transform 0.1s, background 0.15s;
   }
+  .btn:focus-visible { outline: 4px solid var(--blue-2); outline-offset: 2px; }
 
-  .btn:hover { background: #2d4f8e; }
-  .btn.on { border-color: #F5A623; color: #F5A623; }
+  .btn:hover { background: #e8f0ff; border-color: var(--blue-2); }
+  .btn.on { border: 3px solid var(--gold-line); background: #fff4d6; color: #8a4300; }
 
   .hint {
     margin-top: 16px;
-    color: #7f93b0;
-    font-size: 14px;
+    color: var(--muted);
+    font-size: 16px;
     text-align: center;
   }
-  .foot { margin-top: 18px; font-size: 0.82rem; color: #94a3b8; text-align: center; }
-  .foot a { color: #F5A623; text-decoration: none; }
-  .foot a:hover { text-decoration: underline; }
+  .foot { text-align: center; color: var(--muted); font-size: 16px; margin-top: 24px; }
+  .foot a { color: var(--blue); font-weight: 600; }
 </style>
 </head>
 <body>
 
-<h1>Groups on a Number Line</h1>
-<p class="subtitle">Multiplying Integers — Grade 8 Math</p>
+<header class="band"><div class="in">
+  <div class="kicker">Mr. J's Math 8 &middot; Unit 6</div>
+  <h1>Groups on a Number Line</h1>
+  <div class="subtitle">Multiplying Integers</div>
+</div></header>
+<div class="wrap">
 
 <div class="card">
   <div class="sentence" id="sentence"></div>
@@ -207,16 +207,18 @@
 </div>
 
 <p class="foot"><a href="../index.html">&larr; Back to Mr. J's Math 8</a></p>
+</div>
 
 <script>
 // ── Constants ────────────────────────────────────────────────────────────────
 const LIMIT      = 5;     // factors run from −5 to 5
 const MARGIN     = 34;    // canvas padding either side of the number line, in px
 const PAD        = 3;     // units of number line kept clear beyond the product
-const COL_POS    = '#60a5fa';
-const COL_NEG    = '#f87171';
-const COL_ZERO   = '#7f9bc4';
-const COL_GOLD   = '#F5A623';
+const COL_POS    = '#1f4fbf';
+const COL_NEG    = '#b3261e';
+const COL_ZERO   = '#4a5878';
+const COL_GOLD   = '#ffd75e';   // landing marker fill only
+const COL_LAND   = '#9a4a00';   // landing number text (old gold is unreadable on white)
 
 // ── State ────────────────────────────────────────────────────────────────────
 let count =  2;           // how many groups are put on / taken away  (first factor)
@@ -345,7 +347,7 @@ function drawArrow(x1, x2, y, color, ghost) {
   const tail = x2 - dir * head;
 
   ctx.save();
-  ctx.globalAlpha = ghost ? 0.5 : 1;
+  ctx.globalAlpha = ghost ? 0.7 : 1;
   ctx.strokeStyle = color;
   ctx.fillStyle   = color;
   ctx.lineWidth   = 5;
@@ -378,7 +380,7 @@ function draw() {
   const color   = groupColor(group);
 
   // ── Number line ──
-  ctx.strokeStyle = '#7c9bd0';
+  ctx.strokeStyle = '#13213f';
   ctx.lineWidth   = 4;
   ctx.lineCap     = 'round';
   ctx.beginPath();
@@ -394,7 +396,7 @@ function draw() {
     const isZero = v === 0;
     const label = isZero || v % labelStep === 0;
 
-    ctx.strokeStyle = isZero ? '#f1f5f9' : label ? '#5f83bd' : '#3d5a8c';
+    ctx.strokeStyle = isZero ? '#13213f' : label ? '#4a5878' : '#6f86b0';
     ctx.lineWidth   = isZero ? 4 : label ? 3 : 2;
     ctx.beginPath();
     ctx.moveTo(px, lineY - (isZero ? 14 : label ? 10 : 6));
@@ -402,7 +404,7 @@ function draw() {
     ctx.stroke();
 
     if (label) {
-      ctx.fillStyle = isZero ? '#f1f5f9' : '#94a3b8';
+      ctx.fillStyle = isZero ? '#13213f' : '#4a5878';
       ctx.font      = (isZero ? '700 ' : '400 ') + '17px "Segoe UI", system-ui, sans-serif';
       ctx.fillText(fmt(v), px, lineY + 32);
     }
@@ -416,7 +418,7 @@ function draw() {
   const startVal  = ghost ? markerVal : 0;
 
   // Home base at 0, so the start (or the place you'd land on putting the groups back) reads clearly.
-  ctx.strokeStyle = '#94a3b8';
+  ctx.strokeStyle = '#4a5878';
   ctx.lineWidth   = 3;
   ctx.beginPath();
   ctx.arc(x(0), lineY, 8, 0, Math.PI * 2);
@@ -434,7 +436,7 @@ function draw() {
     const len = Math.abs(x(next) - x(cur));
     if (len >= 36 && t > 0.75) {
       ctx.save();
-      ctx.globalAlpha = ghost ? 0.6 : 1;
+      ctx.globalAlpha = ghost ? 0.8 : 1;
       ctx.fillStyle   = color;
       ctx.font        = '700 18px "Segoe UI", system-ui, sans-serif';
       ctx.textAlign   = 'center';
@@ -447,9 +449,9 @@ function draw() {
   // ── Drop line from the end of the chain to the number line ──
   if (kEff > 0.02 && Math.abs(markerVal) > 0.02) {
     ctx.save();
-    ctx.strokeStyle = '#F5A623';
-    ctx.globalAlpha = 0.45;
-    ctx.lineWidth   = 2;
+    ctx.strokeStyle = '#a86b00';
+    ctx.globalAlpha = 0.8;
+    ctx.lineWidth   = 3;
     ctx.setLineDash([4, 5]);
     ctx.beginPath();
     ctx.moveTo(x(markerVal), arrowY + 12);
@@ -460,22 +462,23 @@ function draw() {
 
   // ── Where you land ──
   ctx.fillStyle   = COL_GOLD;
-  ctx.strokeStyle = '#0f1a2e';
+  ctx.strokeStyle = '#13213f';
   ctx.lineWidth   = 3;
   ctx.beginPath();
   ctx.arc(x(markerVal), lineY, 13, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = COL_GOLD;
+  ctx.fillStyle = COL_LAND;
   ctx.font      = '700 28px "Segoe UI", system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText(fmt(group * count), x(markerVal), lineY + 68);
 
   // ── Key: one group, drawn at the same scale as the line ──
   ctx.textAlign = 'left';
-  ctx.fillStyle = '#94a3b8';
-  ctx.font      = '600 15px "Segoe UI", system-ui, sans-serif';
+  ctx.fillStyle = '#4a5878';
+  ctx.font      = '600 16px "Segoe UI", system-ui, sans-serif';
+
   ctx.fillText('each group', 26, 32);
   ctx.fillStyle = color;
   ctx.font      = '700 17px "Segoe UI", system-ui, sans-serif';
