@@ -183,6 +183,38 @@
   svg text { font-family: 'Segoe UI', system-ui, sans-serif; }
   svg.dnl { width: 100%; max-width: 720px; height: auto; display: block; }
 
+  /* walkthrough: one step per row, text left, diagram right (stacks on narrow screens) */
+  .walk ol.steps { list-style: none; margin: 0; padding: 0; }
+  .walk ol.steps > li { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; gap: 6px 14px; align-items: center; margin: 0 0 12px; padding: 10px 12px; background: #fff; border: 2px solid #c9d5ea; border-radius: 12px; }
+  .walk ol.steps > li:last-child { margin-bottom: 0; }
+  .walk ol.steps > li.now { border-color: var(--blue-2); border-width: 3px; }
+  .walk ol.steps > li.final { border-color: var(--ok-line); border-width: 3px; background: var(--ok-bg); color: var(--ok); font-weight: 700; }
+  .walk .sn { align-self: start; width: 34px; height: 34px; border-radius: 50%; background: var(--blue); color: #fff; font-weight: 800; font-size: 19px; display: flex; align-items: center; justify-content: center; }
+  .walk li.final .sn { background: var(--ok); }
+  .walk .st { min-width: 0; }
+  .walk .sd { justify-self: end; max-width: 100%; overflow-x: auto; }
+  .walk .def { display: block; margin-top: 6px; padding: 4px 10px; border-left: 4px solid var(--purple); background: #f3eefd; color: var(--ink); font-size: 18px; font-weight: 400; border-radius: 0 6px 6px 0; }
+  .walk .def b { color: var(--purple); }
+  .vocab { color: var(--purple); font-weight: 700; }
+  @media (max-width: 720px) {
+    .walk ol.steps > li { grid-template-columns: 34px minmax(0, 1fr); padding: 8px; gap: 6px 10px; }
+    .walk { padding: 12px 10px; }
+    .walk .sd { grid-column: 1 / -1; justify-self: center; }
+  }
+  /* step diagrams */
+  .sdcap { font-size: 17px; font-weight: 700; color: var(--muted); text-align: center; }
+  .sd svg { display: block; height: auto; max-width: 100%; }
+  .sd-calc { display: inline-flex; flex-direction: column; gap: 4px; background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 8px 16px; font-size: 24px; font-weight: 700; white-space: nowrap; color: var(--ink); }
+  .sd-calc .c { color: var(--muted); font-size: 17px; font-weight: 600; }
+  .sd-calc mark, .sd-cmp mark { display: inline-block; line-height: 1.2; background: none; color: inherit; border: 3px solid var(--ok-line); border-radius: 6px; padding: 0 5px; }
+  .sd-calc .ga { color: var(--blue); }
+  .sd-calc .gb { color: var(--purple); }
+  .sd-calc .x { color: var(--bad); text-decoration: line-through; text-decoration-thickness: 3px; }
+  .sd-cmp { display: inline-flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .sd-cmp > div { background: #fff; border: 3px solid var(--line); border-radius: 10px; padding: 6px 14px; text-align: center; font-size: 22px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .sd-cmp > div small { display: block; font-size: 16px; color: var(--muted); font-weight: 600; }
+  .sd-cmp > div.win { border-color: var(--ok-line); background: var(--ok-bg); }
+  .sd-cmp > div.lose { border-color: var(--bad-line); }
   .foot { text-align: center; color: var(--muted); font-size: 16px; margin-top: 24px; }
   .foot a { color: var(--blue); font-weight: 600; }
   .confetti { position: fixed; pointer-events: none; font-size: 28px; animation: fall 1.1s ease-out forwards; z-index: 10; }
@@ -316,6 +348,286 @@ function hgrid(n) {
   return s + `<rect x="1" y="1" width="250" height="250" fill="none" stroke="#13213f" stroke-width="2"/></svg>`;
 }
 
+/* ══════════════════════════════════════════════════════════════
+   STEP DIAGRAMS: a small picture beside each walkthrough step
+   A step is a string, or st(text, diagram). In step text, wrap a
+   vocabulary word as [[related terms]] (or [[key|shown words]]):
+   the first time it appears in a walkthrough it is defined in plain
+   words, after that it is just highlighted. Colour groups:
+     a = blue (first terms), b = purple (second terms),
+     q = gold (the unknown), ans = green (the answer), x = red (wrong)
+   ══════════════════════════════════════════════════════════════ */
+const st = (t, d) => ({ t, d });
+const SDC = {
+  a:   { s: '#1f4fbf', f: '#e3ecff', t: '#13213f' },
+  b:   { s: '#5b2bb5', f: '#efe8fd', t: '#13213f' },
+  q:   { s: '#a86b00', f: '#ffd75e', t: '#13213f' },
+  ans: { s: '#16a34a', f: '#e3f6ea', t: '#08703f' },
+  x:   { s: '#dc2626', f: '#fde8e6', t: '#b3261e' },
+  n:   { s: '#9fb0cf', f: '#ffffff', t: '#13213f' },
+};
+const SDARROW = { a: '#1f4fbf', b: '#5b2bb5', ans: '#08703f', x: '#b3261e', q: '#8a4300', n: '#13213f' };
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const sdTxt = v => typeof v === 'number' ? f(v) : String(v);
+const sdLen = v => (v && typeof v === 'object') ? Math.max(sdTxt(v.n).length, sdTxt(v.d).length) : sdTxt(v).length;
+// draw one term (number, text, '?' or {n, d} fraction) centred at x, y
+const sdW = (v, fs = 26) => Math.max(fs * 2, sdLen(v) * fs * .6 + 24);
+function sdTerm(v, x, y, g, h, fs = 26) {
+  const w = sdW(v, fs);
+  let s = '';
+  if (v === '?' && !g) g = 'q';
+  const cc = SDC[g] || null;
+  if (cc) s += `<rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="8" fill="${cc.f}" stroke="${cc.s}" stroke-width="4"/>`;
+  const col = cc ? cc.t : '#13213f';
+  if (v && typeof v === 'object') {
+    s += `<text x="${x}" y="${y - 7}" text-anchor="middle" font-size="22" font-weight="800" fill="${col}">${esc(sdTxt(v.n))}</text>`;
+    s += `<line x1="${x - w / 2 + 10}" y1="${y + 1}" x2="${x + w / 2 - 10}" y2="${y + 1}" stroke="${col}" stroke-width="3"/>`;
+    s += `<text x="${x}" y="${y + 25}" text-anchor="middle" font-size="22" font-weight="800" fill="${col}">${esc(sdTxt(v.d))}</text>`;
+  } else s += `<text x="${x}" y="${y + fs * .35}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="${col}">${esc(sdTxt(v))}</text>`;
+  return { s, w };
+}
+// curved arrow between x1 and x2, bulging up (dir -1) or down (dir 1), with a label pill at the apex
+function sdArc(x1, x2, y, dir, label, g) {
+  const col = SDARROW[g] || SDARROW.n, H = 34, mx = (x1 + x2) / 2, cy = y + dir * H * 2;
+  const ex = x2 + (x1 < x2 ? -4 : 4);
+  let s = `<path d="M${x1} ${y} Q${mx} ${cy} ${ex} ${y}" fill="none" stroke="${col}" stroke-width="4"/>`;
+  // arrowhead along the tangent at the end point
+  const tx = ex - mx, ty = y - cy, L = Math.hypot(tx, ty), ux = tx / L, uy = ty / L;
+  const px = -uy, py = ux, hx = ex + ux * 2, hy = y + uy * 2;
+  s += `<polygon points="${hx},${hy} ${hx - ux * 14 + px * 8},${hy - uy * 14 + py * 8} ${hx - ux * 14 - px * 8},${hy - uy * 14 - py * 8}" fill="${col}"/>`;
+  if (label) {
+    const lw = Math.max(54, String(label).length * 12 + 20), ly = y + dir * H;
+    s += `<rect x="${mx - lw / 2}" y="${ly - 16}" width="${lw}" height="32" rx="16" fill="#fff" stroke="${col}" stroke-width="3"/>`;
+    s += `<text x="${mx}" y="${ly + 7}" text-anchor="middle" font-size="20" font-weight="800" fill="${col}">${esc(label)}</text>`;
+  }
+  return s;
+}
+/* Two equivalent ratios written out: a : b = c : d.
+   t = [a, b, c, d] (or [a, b] for one ratio). o.hl = { index: group }.
+   o.top / o.bot = factor label for the arrow linking the first terms (0 and 2) / second terms (1 and 3).
+   o.topDir / o.botDir = 'l' to point from right to left. o.sep = '=' (default) or a word like '→'.
+   o.names = [first, second] shown as a caption above, like "girls : all". */
+function sdPair(t, o = {}) {
+  const hl = o.hl || {}, fracRow = t.some(v => v && typeof v === 'object'), h = fracRow ? 70 : 50;
+  const topH = o.top ? 74 : 8, botH = o.bot ? 74 : 8, y = topH + h / 2, W0 = 10;
+  let x = W0, xs = [], body = '';
+  const seps = t.length === 4 ? [':', o.sep || '=', ':'] : [':'];
+  t.forEach((v, i) => {
+    const w = sdW(v);
+    xs.push(x + w / 2);
+    body += sdTerm(v, x + w / 2, y, hl[i], h).s;
+    x += w;
+    if (i < seps.length) { const sw = seps[i] === ':' ? 26 : 46; body += `<text x="${x + sw / 2}" y="${y + 9}" text-anchor="middle" font-size="28" font-weight="800" fill="#13213f">${esc(seps[i])}</text>`; x += sw; }
+  });
+  const W = x + W0;
+  let arcs = '';
+  if (o.top && t.length === 4) { const r = o.topDir === 'l'; arcs += sdArc(r ? xs[2] : xs[0], r ? xs[0] : xs[2], y - h / 2 - 4, -1, o.top, o.topG || hl[0] || hl[2] || 'a'); }
+  if (o.bot && t.length === 4) { const r = o.botDir === 'l'; arcs += sdArc(r ? xs[3] : xs[1], r ? xs[1] : xs[3], y + h / 2 + 4, 1, o.bot, o.botG || hl[1] || hl[3] || 'b'); }
+  const H = topH + h + botH;
+  const cap = o.names ? `<div class="sdcap">${o.names[0]} : ${o.names[1]}</div>` : '';
+  return `${cap}<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="ratio diagram">${body}${arcs}</svg>`;
+}
+/* A small calculation card. lines = HTML strings. Use <mark> for the result,
+   <span class="ga"> / <span class="gb"> to colour related terms, <span class="x"> to cross out. */
+const sdCalc = (...lines) => `<div class="sd-calc">${lines.map(l => `<div>${l}</div>`).join('')}</div>`;
+const ga = v => `<span class="ga">${v}</span>`, gb = v => `<span class="gb">${v}</span>`, mk = v => `<mark>${v}</mark>`;
+/* Side-by-side cards to compare. items = [{ top, main, win|lose }] */
+const sdCmp = items => `<div class="sd-cmp">${items.map(i => `<div class="${i.win ? 'win' : i.lose ? 'lose' : ''}">${i.top ? `<small>${i.top}</small>` : ''}${i.main}${i.sub ? `<small>${i.sub}</small>` : ''}</div>`).join('')}</div>`;
+/* Part + part = whole bar. parts = [{ v, label, g, t }] (v sets the width, t is optional text in place of v), o.whole = label under the brace */
+function sdTape(parts, o = {}) {
+  const tot = parts.reduce((s, p) => s + p.v, 0), W = o.w || 360, x0 = 6;
+  let x = x0, s = '';
+  // each part is at least wide enough for its text; the rest is shared out by size
+  const need = parts.map(p => Math.max(56, String(p.t != null ? p.t : sdTxt(p.v)).length * 13 + 18, p.label ? String(p.label).length * 9 + 14 : 0));
+  const ws = parts.map((p, i) => Math.max(need[i], (p.v / tot) * W));
+  const sc = 1;
+  parts.forEach((p, i) => {
+    const w = ws[i] * sc, c = SDC[p.g || 'n'];
+    s += `<rect x="${x}" y="6" width="${w}" height="54" fill="${c.f}" stroke="${c.s}" stroke-width="4"/>`;
+    s += `<text x="${x + w / 2}" y="${p.label ? 31 : 41}" text-anchor="middle" font-size="22" font-weight="800" fill="${c.t}">${esc(p.t != null ? p.t : sdTxt(p.v))}</text>`;
+    if (p.label) s += `<text x="${x + w / 2}" y="52" text-anchor="middle" font-size="16" font-weight="600" fill="${c.t}">${esc(p.label)}</text>`;
+    x += w;
+  });
+  let H = 66;
+  if (o.whole) {
+    s += `<path d="M${x0} 70 v10 H${x} v-10" fill="none" stroke="#13213f" stroke-width="3"/>`;
+    s += `<text x="${(x0 + x) / 2}" y="104" text-anchor="middle" font-size="20" font-weight="800" fill="${o.wholeG ? SDC[o.wholeG].t : '#13213f'}">${esc(o.whole)}</text>`;
+    H = 112;
+  }
+  return `<svg viewBox="0 0 ${x + 6} ${H}" width="${x + 6}" role="img" aria-label="part and whole bar">${s}</svg>`;
+}
+/* Cross products: a/b and c/d side by side with an X. o.hl as in sdPair. */
+function sdCross(t, o = {}) {
+  const hl = o.hl || {}, w = Math.max(...t.map(v => sdW(v))), gap = 70, h = 46;
+  const xL = 10 + w / 2, xR = xL + w + gap, yT = 34, yB = 104, W = xR + w / 2 + 10;
+  let s = '';
+  [[0, xL, yT], [1, xL, yB], [2, xR, yT], [3, xR, yB]].forEach(([i, X, Y]) => { s += sdTerm(t[i], X, Y, hl[i], h).s; });
+  s += `<line x1="${xL - w / 2}" y1="69" x2="${xL + w / 2}" y2="69" stroke="#13213f" stroke-width="3"/><line x1="${xR - w / 2}" y1="69" x2="${xR + w / 2}" y2="69" stroke="#13213f" stroke-width="3"/>`;
+  s += `<line x1="${xL + w / 2 + 2}" y1="${yT + 6}" x2="${xR - w / 2 - 2}" y2="${yB - 6}" stroke="${SDARROW[o.g1 || 'a']}" stroke-width="4"/>`;
+  s += `<line x1="${xL + w / 2 + 2}" y1="${yB - 6}" x2="${xR - w / 2 - 2}" y2="${yT + 6}" stroke="${SDARROW[o.g2 || 'b']}" stroke-width="4" stroke-dasharray="8 5"/>`;
+  return `<svg viewBox="0 0 ${W} 132" width="${W}" role="img" aria-label="cross products">${s}</svg>`;
+}
+/* Double number line. top/bot = labels at each tick (numbers or '?'), pos = tick positions.
+   o.hl = { index: group } boxes both labels at that tick (o.hlT / o.hlB for one line only); o.hop = [{ from, to, label, g }] arcs above. */
+function sdLine(pos, top, bot, o = {}) {
+  const L = o.names ? 110 : 30, Rr = L + (o.w || 400), max = Math.max(...pos), min = o.from0 || pos.includes(0) ? 0 : Math.min(...pos), X = p => L + ((p - min) / (max - min)) * (Rr - L), hl = o.hl || {};
+  const hT = o.hlT || {}, hB = o.hlB || {}, isL = v => typeof v === 'string' && /^[A-D?]$/.test(v);
+  const yT = o.hop ? 96 : 30, gap = 64;
+  let s = '';
+  if (o.names) {
+    s += `<text x="${L - 18}" y="${yT + 26 + 7}" text-anchor="end" font-size="18" font-weight="700" fill="#1f4fbf">${esc(o.names[0])}</text>`;
+    s += `<text x="${L - 18}" y="${yT + 26 + gap + 7}" text-anchor="end" font-size="18" font-weight="700" fill="#5b2bb5">${esc(o.names[1])}</text>`;
+  }
+  const y1 = yT + 26, y2 = y1 + gap;
+  s += `<line x1="${L - 6}" y1="${y1}" x2="${Rr + 14}" y2="${y1}" stroke="#2d6be4" stroke-width="5"/><line x1="${L - 6}" y1="${y2}" x2="${Rr + 14}" y2="${y2}" stroke="#7c3aed" stroke-width="5"/>`;
+  pos.forEach((p, i) => {
+    const x = X(p);
+    s += `<line x1="${x}" y1="${y1 - 9}" x2="${x}" y2="${y1 + 9}" stroke="#13213f" stroke-width="3"/><line x1="${x}" y1="${y2 - 9}" x2="${x}" y2="${y2 + 9}" stroke="#13213f" stroke-width="3"/>`;
+    s += sdTerm(top[i], x, y1 - 30, hT[i] || hl[i] || (isL(top[i]) ? 'q' : null), 36, 20).s + sdTerm(bot[i], x, y2 + 30, hB[i] || hl[i] || (isL(bot[i]) ? 'q' : null), 36, 20).s;
+  });
+  (o.hop || []).forEach(hp => { s += sdArc(X(pos[hp.from]), X(pos[hp.to]), y1 - 52, -1, hp.label, hp.g || 'a'); });
+  const W = Rr + 40;
+  return `<svg viewBox="0 0 ${W} ${y2 + 56}" width="${W}" role="img" aria-label="double number line">${s}</svg>`;
+}
+/* Add (or subtract) ratios term by term, like column addition. rows = [[a, b], ...], last row is the result. */
+function sdStack(rows, o = {}) {
+  const op = o.op || '+', res = rows[rows.length - 1], ins = rows.slice(0, -1);
+  const rc = v => v === '?' ? `<span class="blank">?</span>` : `<mark>${sdTxt(v)}</mark>`;
+  const cellA = v => `<td class="ga">${sdTxt(v)}</td>`, cellB = v => `<td class="gb">${sdTxt(v)}</td>`;
+  let h = `<table style="border-collapse:collapse;font-size:24px;font-weight:800;text-align:right">`;
+  ins.forEach((r, i) => { h += `<tr><td style="padding:0 8px;color:#13213f">${i ? op : ''}</td>${cellA(r[0])}<td style="padding:0 8px">:</td>${cellB(r[1])}</tr>`; });
+  h += `<tr style="border-top:3px solid #13213f"><td></td><td>${rc(res[0])}</td><td style="padding:0 8px">:</td><td>${rc(res[1])}</td></tr></table>`;
+  return `<div class="sd-calc">${h}</div>`;
+}
+/* Ratio table. names = [row1, row2], cols = [[top, bottom], ...]. o.hl = { 'col,row': group }, o.hop = [{ from, to, label, g, below }] arcs above (or below). */
+function sdTable(names, cols, o = {}) {
+  const hl = o.hl || {}, nameW = Math.max(...names.map(n => String(n).length)) * 9 + 20, cw = Math.max(64, ...cols.flat().map(v => sdW(v, 22) + 8)), rh = 48;
+  const up = (o.hop || []).filter(h => !h.below), dn = (o.hop || []).filter(h => h.below);
+  const top = up.length ? 70 : 6, bot = dn.length ? 70 : 6, W = nameW + cols.length * cw + 8, cx = c => nameW + c * cw + cw / 2;
+  let s = '';
+  names.forEach((n, r) => {
+    s += `<rect x="2" y="${top + r * rh}" width="${nameW}" height="${rh}" fill="#eaf0fa" stroke="#6f86b0" stroke-width="2"/>`;
+    s += `<text x="${nameW - 8}" y="${top + r * rh + 30}" text-anchor="end" font-size="17" font-weight="700" fill="${r ? '#5b2bb5' : '#1f4fbf'}">${esc(n)}</text>`;
+  });
+  cols.forEach((c, i) => c.forEach((v, r) => {
+    s += `<rect x="${nameW + i * cw}" y="${top + r * rh}" width="${cw}" height="${rh}" fill="#fff" stroke="#6f86b0" stroke-width="2"/>`;
+    const g = hl[i + ',' + r] || (typeof v === 'string' && /^[A-D?]$/.test(v) ? 'q' : null);
+    s += sdTerm(v, cx(i), top + r * rh + rh / 2, g, rh - 10, 22).s;
+  }));
+  up.forEach(hp => { s += sdArc(cx(hp.from), cx(hp.to), top - 2, -1, hp.label, hp.g || 'a'); });
+  dn.forEach(hp => { s += sdArc(cx(hp.from), cx(hp.to), top + 2 * rh + 2, 1, hp.label, hp.g || 'b'); });
+  return `<svg viewBox="0 0 ${W} ${top + 2 * rh + bot}" width="${W}" role="img" aria-label="ratio table">${s}</svg>`;
+}
+// whole-number divisors of n, with any in hl wrapped in a green box
+const divs = (n, hl = []) => { const d = []; for (let i = 1; i <= n; i++) if (n % i === 0) d.push(hl.includes(i) ? mk(i) : i); return d.join(', '); };
+// replace the words of the last step, keep its diagram
+const endWith = (steps, t) => { const l = steps[steps.length - 1]; steps[steps.length - 1] = st(t, l.d); return steps; };
+/* 10 by 10 percent grid with n squares shaded (g colour) and optional label */
+function sdGrid(n, g = 'a', size = 160) {
+  const c = size / 10, col = SDC[g].s;
+  let s = `<svg viewBox="0 0 ${size + 4} ${size + 4}" width="${size + 4}" role="img" aria-label="hundred grid">`;
+  for (let i = 0; i < 100; i++) { const cx = Math.floor(i / 10), r = i % 10; s += `<rect x="${2 + cx * c}" y="${2 + r * c}" width="${c}" height="${c}" fill="${i < n ? col : '#fff'}" stroke="#9fb3d6" stroke-width="1"/>`; }
+  return s + `<rect x="2" y="2" width="${size}" height="${size}" fill="none" stroke="#13213f" stroke-width="2"/></svg>`;
+}
+
+/* several 100-grids: n hundredths in all (one full grid = 100%) */
+function sdGrids(n, g = 'a', size = 110) {
+  let out = '<div style="display:flex;flex-wrap:wrap;gap:10px">';
+  for (let i = 0; i < Math.max(1, Math.ceil(n / 100)); i++) out += sdGrid(Math.min(100, n - i * 100), g, size);
+  return out + '</div>';
+}
+// short money label: $25 for whole dollars, $12.50 otherwise
+const $s = v => Number.isInteger(r6(v)) ? '$' + f(v) : $$(v);
+/* a bar cut into d equal parts; the first n are coloured g. val = text in each part, o.whole = label under the bar */
+function partsTape(d, n, val, g = 'a', o = {}) {
+  const txt = i => typeof val === 'function' ? val(i) : val, len = Math.max(...Array.from({ length: d }, (_, i) => String(txt(i)).length));
+  return sdTape(Array.from({ length: d }, (_, i) => ({ v: 1, t: txt(i), g: i < n ? g : 'n' })), { w: Math.min(640, d * Math.max(70, len * 14 + 22)), ...o });
+}
+
+/* ── vocabulary: one plain definition per word, shown the first time it is used ── */
+const VOCAB = {
+  'ratio': 'compares two amounts, like <span class="rt">3 : 5</span>.',
+  'term': 'one of the numbers in a ratio. In <span class="rt">3 : 5</span>, the terms are 3 and 5.',
+  'first term': 'the number before the colon.',
+  'second term': 'the number after the colon.',
+  'related terms': 'terms in the same spot in two ratios: the two first terms, or the two second terms.',
+  'equivalent ratios': 'ratios that compare amounts the same way, like <span class="rt">1 : 2</span> and <span class="rt">3 : 6</span>. You get one from the other by multiplying or dividing both terms by the same number.',
+  'factor': 'the number you multiply or divide every term by to get an equivalent ratio.',
+  'iterate': 'make a ratio bigger by multiplying both terms by the same number (more batches).',
+  'partition': 'make a ratio smaller by dividing both terms by the same number (fewer or smaller batches).',
+  'simplest form': 'a ratio is in simplest form when no whole number bigger than 1 divides both terms.',
+  'greatest common factor': 'the biggest whole number that divides both numbers with nothing left over.',
+  'part-to-part': 'a ratio that compares one part of a group with another part.',
+  'part-to-whole': 'a ratio that compares one part with the whole group.',
+  'whole': 'all the parts added together.',
+  'batch': 'one copy of the ratio. Two batches of <span class="rt">2 : 3</span> is <span class="rt">4 : 6</span>.',
+  'cross products': 'in <span class="rt">a : b = c : d</span>, multiply a × d and b × c. Equivalent ratios have equal cross products.',
+  'common term': 'a term that is the same number in both ratios, so you can compare the other terms.',
+  'rate': 'a ratio that compares two different kinds of units, like dollars and kilograms.',
+  'unit rate': 'a rate for exactly 1 of something, like $3 for 1 kg.',
+  'percent': 'a ratio out of 100. 35% means <span class="rt">35 : 100</span>.',
+  'benchmark': 'an easy percent to find, like 50%, 25%, 10%, 5% or 1%.',
+  'discount': 'the amount taken off the price.',
+  'tax': 'an amount added on to the price.',
+  'percent change': 'how much something went up or down, as a percent of the starting amount.',
+  'original': 'the starting amount, before the change. It is always 100%.',
+  'proportion': 'two equivalent ratios written as an equation, like <span class="rt">3 : 4 = 9 : 12</span>.',
+  'scale factor': 'the number you multiply by to scale a recipe, map or shape up or down.',
+  'decimal': 'a number written with a decimal point, like 0.35 or 1.2. 1 whole is 100%, so 0.35 is 35%.',
+  'simple interest': 'money a bank pays you for keeping your money there. It is the same percent of the amount you first put in, every year.',
+  'sale price': 'the price after the discount comes off.',
+};
+// renders a list of steps: [[word]] markup becomes highlighted words, with a definition the first time
+function renderSteps(steps, n) {
+  const seen = new Set();
+  return `<ol class="steps">${steps.slice(0, n).map((s0, i) => {
+    const s = typeof s0 === 'string' ? { t: s0 } : s0;
+    const defs = [];
+    // keep short calculations like 30 ÷ 6 = 5 on one line
+    const txt = s.t.replace(/([\d?%)]) ([×÷+−=]) (?=[\d$−?(])/g, '$1&nbsp;$2&nbsp;').replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (m, key, shown) => {
+      const k = key.toLowerCase();
+      if (VOCAB[k] && !seen.has(k)) { seen.add(k); defs.push(`<span class="def">📘 <b>${key[0].toUpperCase() + key.slice(1)}:</b> ${VOCAB[k]}</span>`); }
+      return `<span class="vocab">${shown || key}</span>`;
+    });
+    const cls = i === steps.length - 1 ? 'final' : (i === n - 1 ? 'now' : '');
+    return `<li class="${cls}"><span class="sn">${i + 1}</span><div class="st">${txt}${defs.join('')}</div>${s.d ? `<div class="sd">${s.d}</div>` : ''}</li>`;
+  }).join('')}</ol>`;
+}
+
+/* Shared walkthrough: find a missing term in a : b = c : d.
+   t = all four values, pos = index of the unknown, op = '×' or '÷', k = factor as shown (text).
+   o.find = optional sentence explaining how to find k, o.names = [first, second] labels, o.fmt = value formatter,
+   o.unit = words after the answer in the last step, o.kLabel = plain-text factor for the arrows (when k is a fraction). */
+function walkMissing(t, pos, op, k, o = {}) {
+  const F = o.fmt || (v => typeof v === 'number' ? f(v) : v);
+  const col = 1 - pos % 2, src = pos < 2 ? col + 2 : col, dst = pos < 2 ? col : col + 2, across = pos < 2 ? pos + 2 : pos - 2;
+  const g1 = col === 0 ? 'a' : 'b', g2 = col === 0 ? 'b' : 'a';
+  const show = t.map((v, i) => i === pos ? '?' : F(v, i)), done = t.map((v, i) => F(v, i));
+  // arrows run from the complete ratio to the ratio with the unknown
+  const arr = (which, lbl) => { const g = which === col ? g1 : g2, d = pos < 2 ? 'l' : 'r'; return which === 0 ? { top: lbl, topDir: d, topG: g } : { bot: lbl, botDir: d, botG: g }; };
+  const kl = o.kLabel || k, a1 = arr(col, `${op} ${kl}`), a2 = arr(1 - col, `${op} ${kl}`);
+  const nm = o.names ? { names: o.names } : {};
+  return [
+    st(`Find the [[related terms]] where you know both numbers: ${done[src]} and ${done[dst]}.`, sdPair(show, { hl: { [src]: g1, [dst]: g1, [pos]: 'q' }, ...nm })),
+    st(o.find || `Find the [[factor]] that turns ${done[src]} into ${done[dst]}. ${op === '÷' ? `It gets smaller, so divide. ${done[src]} ÷ ${done[dst]} = ${k}, so ${done[src]} ÷ ${k} = ${done[dst]}.` : `It gets bigger, so multiply. ${done[dst]} ÷ ${done[src]} = ${k}, so ${done[src]} × ${k} = ${done[dst]}.`} The factor is ${op} ${k}.`,
+      sdPair(show, { hl: { [src]: g1, [dst]: g1, [pos]: 'q' }, ...a1, ...nm })),
+    st(`Use the same factor on the other related terms, ${done[across]} and the missing term: ${done[across]} ${op} ${k} = ${done[pos]}.`,
+      sdPair(done, { hl: { [src]: g1, [dst]: g1, [across]: g2, [pos]: 'ans' }, ...a1, ...a2, ...nm })),
+    st(`The missing term is ${done[pos]}${o.unit ? ' ' + o.unit : ''}.`, sdPair(done, { hl: { [pos]: 'ans' }, ...nm })),
+  ];
+}
+
+/* Shared walkthrough: iterate or partition a ratio. t = [a, b, c, d] for the diagram (numbers, or {n, d} fractions),
+   o.tx = the same four as text (defaults to the numbers), o.intro = first sentence, o.end = last sentence. */
+function walkScale(t, op, k, o = {}) {
+  const D = t.map(v => typeof v === 'number' ? f(v) : v), T = o.tx || D, arr = { top: `${op} ${o.kLabel || k}`, bot: `${op} ${o.kLabel || k}` };
+  return [
+    st(o.intro || (op === '×' ? `To [[iterate]] by ${k}, multiply both terms by ${k}.` : `To [[partition]] by ${k}, divide both terms by ${k}.`), sdPair([D[0], D[1], '?', '?'], arr)),
+    st(`First terms: ${T[0]} ${op} ${k} = ${T[2]}.`, sdPair([D[0], D[1], D[2], '?'], { hl: { 0: 'a', 2: 'a' }, ...arr })),
+    st(`Second terms: ${T[1]} ${op} ${k} = ${T[3]}.`, sdPair(D, { hl: { 0: 'a', 2: 'a', 1: 'b', 3: 'b' }, ...arr })),
+    st(o.end || `The new ratio is <span class="rt">${T[2]} : ${T[3]}</span>.`, sdPair([D[2], D[3]], { hl: { 0: 'ans', 1: 'ans' } })),
+  ];
+}
 /* ── shared step text ── */
 const benchHow = { 50: 'half: ÷ 2', 25: 'a quarter: ÷ 4', 10: 'a tenth: ÷ 10', 5: 'half of 10%', 1: 'a hundredth: ÷ 100' };
 function benchParts(P) {
@@ -324,13 +636,43 @@ function benchParts(P) {
   for (const k of [50, 25, 10, 5, 1]) while (r >= k) { parts.push(k); r -= k; }
   return parts;
 }
+/* Percent number line: pcts on top (as %), amounts below. Same options as sdLine. */
+function sdPct(pcts, amts, o = {}) {
+  // a tick very close to 0% would crowd the 0 label, so drop the 0 tick and shift the indexes
+  if (pcts[0] === 0 && pcts.length > 2 && pcts[1] / Math.max(...pcts) < .2) {
+    const sh = m => Object.fromEntries(Object.entries(m || {}).map(([k, v]) => [k - 1, v]));
+    pcts = pcts.slice(1); amts = amts.slice(1);
+    o = { ...o, hl: sh(o.hl), hlT: sh(o.hlT), hlB: sh(o.hlB), hop: (o.hop || []).map(h => ({ ...h, from: h.from - 1, to: h.to - 1 })) };
+  }
+  // two ticks crowded together far from 0: drop the 0 tick so they spread out
+  let z = true;
+  if (pcts[0] === 0 && pcts.length > 2) {
+    const mx = Math.max(...pcts), gaps = pcts.slice(2).map((p, i) => p - pcts[i + 1]);
+    if (Math.min(...gaps) / mx * (o.w || 400) < 100) {
+      const sh = m => Object.fromEntries(Object.entries(m || {}).map(([k, v]) => [k - 1, v]));
+      pcts = pcts.slice(1); amts = amts.slice(1); z = false;
+      o = { ...o, hl: sh(o.hl), hlT: sh(o.hlT), hlB: sh(o.hlB), hop: (o.hop || []).map(h => ({ ...h, from: h.from - 1, to: h.to - 1 })) };
+    }
+  }
+  return sdLine(pcts, pcts.map(p => typeof p === 'number' ? f(p) + '%' : p), amts, { names: ['percent', o.unit || 'amount'], from0: z, ...o });
+}
+const benchDiv = { 50: 2, 25: 4, 10: 10, 5: 20, 1: 100 };
+// one benchmark piece: k% of N, as a step with a percent line
+function benchPiece(k, N, u = v => f(v)) {
+  if (k === 5) return st(`5% is half of 10%. 10% is ${u(N)} ÷ 10 = ${u(N / 10)}, and half of that is ${u(N / 10)} ÷ 2 = ${u(N / 20)}.`,
+    sdPct([0, 5, 10], [0, u(N / 20), u(N / 10)], { hlB: { 1: 'ans' }, hop: [{ from: 2, to: 1, label: '÷ 2' }], w: 300 }));
+  return st(`${k}% of ${u(N)}: divide by ${benchDiv[k]}. ${u(N)} ÷ ${benchDiv[k]} = ${u(N * k / 100)}.`,
+    sdPct([0, k, 100], [0, u(N * k / 100), u(N)], { hlB: { 1: 'ans' }, hop: [{ from: 2, to: 1, label: `÷ ${benchDiv[k]}` }] }));
+}
 // steps for P% of N built from benchmarks (P ≤ 100)
 function benchSteps(P, N, unit = '') {
   const parts = benchParts(P), uniq = [...new Set(parts)], steps = [];
   const u = v => unit === '$' ? $$(v) : f(v) + unit;
-  steps.push(`Build ${P}% out of benchmarks: ${P}% = ${parts.map(p => p + '%').join(' + ')}.`);
-  uniq.forEach(k => steps.push(`${k}% of ${u(N)} is ${benchHow[k]} → <b>${u(N * k / 100)}</b>.`));
-  if (parts.length > 1) steps.push(`Add them up: ${parts.map(k => u(N * k / 100)).join(' + ')} = <b>${u(N * P / 100)}</b>.`);
+  if (parts.length > 1) steps.push(st(`Build ${P}% out of [[benchmark|benchmarks]]: ${P}% = ${parts.map(p => p + '%').join(' + ')}.`, sdTape(parts.map(k => ({ v: k, t: k + '%', g: 'a' })), { whole: `${P}%` })));
+  else steps.push(st(`${P}% is a [[benchmark]]: ${P === 5 ? 'half of 10%' : `100% divided by ${benchDiv[P]}`}.`, sdPct([0, P, 100], [0, '?', u(N)])));
+  uniq.forEach(k => steps.push(benchPiece(k, N, u)));
+  if (parts.length > 1) steps.push(st(`Add the pieces: ${parts.map(k => u(N * k / 100)).join(' + ')} = ${u(N * P / 100)}.`, sdTape(parts.map(k => ({ v: k, t: u(N * k / 100), label: k + '%', g: 'ans' })), { whole: `${P}% of ${u(N)} = ${u(N * P / 100)}`, wholeG: 'ans' })));
+  else steps.push(st(`${P}% of ${u(N)} = ${u(N * P / 100)}.`, sdCalc(mk(u(N * P / 100)))));
   return steps;
 }
 
@@ -412,7 +754,10 @@ G['4.1'] = {
         q: `One full grid is 100%. What <b>percent</b> do the grids show?`, vis: grids(n), ans: num(n, { post: '%' }),
         hint: `Each full grid is 100%. Each small square is 1%. Count the full grids first, then the squares in the last grid.`,
         trap: v => v[0] === n % 100 ? `You only counted the last grid. The full grids count too: each one is 100%.` : null,
-        steps: [`${Math.floor(n / 100)} full grid${n >= 200 ? 's' : ''}: ${Math.floor(n / 100) * 100}%.`, `The last grid has ${n % 100} squares shaded: ${n % 100}%.`, `${Math.floor(n / 100) * 100}% + ${n % 100}% = ${n}%.`]
+        steps: (() => { const F = Math.floor(n / 100), r = n % 100; return [
+          st(`Each full grid is 100%. There ${F === 1 ? 'is 1 full grid' : `are ${F} full grids`}: ${F} × 100% = ${F * 100}%.`, sdGrids(F * 100)),
+          st(`Each small square is 1%. The last grid has ${r} squares shaded, so it shows ${r}%.`, sdGrid(r, 'b', 110)),
+          st(`Add: ${F * 100}% + ${r}% = ${n}%.`, sdCalc(`${ga(F * 100 + '%')} + ${gb(r + '%')} = ${mk(n + '%')}`))]; })()
       };
     },
     () => {
@@ -421,7 +766,14 @@ G['4.1'] = {
         q: `Find <b>${P}%</b> of ${N}.`, ans: num(N * P / 100),
         hint: `100% of ${N} is ${N}, the whole. ${P}% is more than the whole.`,
         trap: v => v[0] === N + P ? `You added ${P} to ${N}. ${P}% means ${f(P / 100)} times the whole.` : null,
-        steps: [`100% of ${N} = ${N}.`, P % 100 === 0 ? `${P}% is ${P / 100} wholes: ${P / 100} × ${N}.` : `${P}% = ${Math.floor(P / 100) * 100}% + 50%: ${Math.floor(P / 100)} × ${N} and half of ${N} more.`, `${P}% of ${N} = <b>${f(N * P / 100)}</b>.`]
+        steps: (() => { const W = Math.floor(P / 100), A = f(N * P / 100); return [
+          st(`100% of ${N} is the [[whole]]: ${N}.`, sdPct([0, 100], [0, N], { hlB: { 1: 'a' } })),
+          ...(P % 100 === 0
+            ? [st(`${P}% is ${W} wholes. Multiply: ${W} × ${N} = ${A}.`, sdPct([0, 100, P], [0, N, A], { hlB: { 1: 'a', 2: 'ans' }, hop: [{ from: 1, to: 2, label: `× ${W}` }] }))]
+            : [st(`Split ${P}% into ${W * 100}% + 50%.`, sdTape([{ v: W * 100, t: W * 100 + '%', g: 'a' }, { v: 50, t: '50%', g: 'b' }], { whole: P + '%' })),
+               st(`${W * 100}% of ${N} is ${W} × ${N} = ${W * N}. 50% is half: ${N} ÷ 2 = ${f(N / 2)}.`, sdTape([{ v: W * 100, t: f(W * N), label: W * 100 + '%', g: 'a' }, { v: 50, t: f(N / 2), label: '50%', g: 'b' }])),
+               st(`Add the parts: ${W * N} + ${f(N / 2)} = ${A}.`, sdTape([{ v: W * 100, t: f(W * N), label: W * 100 + '%', g: 'ans' }, { v: 50, t: f(N / 2), label: '50%', g: 'ans' }], { whole: `${P}% of ${N} = ${A}`, wholeG: 'ans' }))]),
+          st(`So ${P}% of ${N} is ${A}.`, sdCalc(mk(A)))]; })()
       };
     },
     () => {
@@ -430,7 +782,10 @@ G['4.1'] = {
       return {
         q: `Which situation could use a percent <b>greater than 100%</b>?`, ans: mc(yes, no),
         hint: `A percent over 100% means "more than the whole." Which one can grow past the starting amount?`,
-        steps: [`You can't get more than all of a test, a pizza, a class, a tank or a jar.`, `Something that grows can end up bigger than where it started.`, `<b>${yes}</b>.`]
+        steps: [
+          st(`A percent compares a part with a [[whole]]. You can't get more than all of a test, a pizza, a class, a tank or a jar, so those stop at 100%.`, sdTape([{ v: 100, t: '100% = all of it', g: 'a' }])),
+          st(`Something that grows can end up bigger than where it started. Then the new amount is more than 100% of the start.`, sdTape([{ v: 100, t: 'start: 100%', g: 'a' }, { v: 60, t: 'growth', g: 'b' }], { whole: 'more than 100%' })),
+          st(`Answer: ${yes}.`, sdCmp([{ main: yes, win: true, sub: 'it can grow' }]))]
       };
     },
   ],
@@ -442,7 +797,12 @@ G['4.1'] = {
         q: `Find <b>${P}%</b> of ${N}.`, ans: num(N * P / 100),
         hint: `Split it: ${P}% = ${big}% + ${ex}%.`,
         trap: v => v[0] === N + P ? `You added ${P} to ${N}. ${P}% is the whole and some more of it.` : (v[0] === N * ex / 100 ? `That's just the ${ex}% part. Add the ${big}% too.` : null),
-        steps: [`${P}% = ${big}% + ${ex}%.`, `${big}% of ${N} = ${f(N * big / 100)}.`, `${ex}% of ${N} = ${f(N * ex / 100)}.`, `${f(N * big / 100)} + ${f(N * ex / 100)} = <b>${f(N * P / 100)}</b>.`]
+        steps: [
+          st(`Split ${P}% into ${big}% + ${ex}%.`, sdTape([{ v: big, t: big + '%', g: 'a' }, { v: ex, t: ex + '%', g: 'b' }], { whole: P + '%' })),
+          big === 100 ? st(`100% of ${N} is the [[whole]]: ${N}.`, sdPct([0, 100], [0, N], { hlB: { 1: 'a' } }))
+                      : st(`${big}% of ${N} is ${big / 100} wholes: ${big / 100} × ${N} = ${f(N * big / 100)}.`, sdPct([0, 100, big], [0, N, f(N * big / 100)], { hlB: { 2: 'a' }, hop: [{ from: 1, to: 2, label: `× ${big / 100}` }] })),
+          ...(benchParts(ex).length > 1 ? benchSteps(ex, N).slice(0, -1).concat([st(`So ${ex}% of ${N} is ${f(N * ex / 100)}.`, sdCalc(gb(f(N * ex / 100))))]) : [benchPiece(ex, N)]),
+          st(`Add the two parts: ${f(N * big / 100)} + ${f(N * ex / 100)} = ${f(N * P / 100)}.`, sdTape([{ v: big, t: f(N * big / 100), label: big + '%', g: 'a' }, { v: ex, t: f(N * ex / 100), label: ex + '%', g: 'b' }], { whole: `${P}% of ${N} = ${f(N * P / 100)}`, wholeG: 'ans' }))]
       };
     },
     () => {
@@ -452,7 +812,11 @@ G['4.1'] = {
         q: `${c.w} ${c.u === 'dollars' ? '$' + a : a + ' ' + c.u} ${c.t} <b>${P}%</b> of that. What is it now?`, ans: c.u === 'dollars' ? cash(a * P / 100) : num(a * P / 100),
         hint: `The starting amount is 100%. ${P}% is ${f(P / 100)} times as much.`,
         trap: v => r6(v[0]) === r6(a * (P - 100) / 100) ? `That's only the extra part. ${P}% includes the original 100% too.` : null,
-        steps: [`Start = 100% = ${a}${unit}.`, `${P}% is ${f(P / 100)} × ${a}.`, `<b>${f(a * P / 100)}</b>${unit}.`]
+        steps: (() => { const U = v => c.u === 'dollars' ? $$(v) : f(v) + unit; return [
+          st(`The starting amount is the [[original]]. It is 100%: ${U(a)}.`, sdPct([0, 100], [0, U(a)], { hlB: { 1: 'a' } })),
+          st(`Change ${P}% to a [[decimal]]: ${P} ÷ 100 = ${f(P / 100)}. So the new amount is ${f(P / 100)} times the original.`, sdCalc(`${P}% = ${mk(f(P / 100))}`)),
+          st(`Multiply: ${f(P / 100)} × ${a} = ${f(a * P / 100)}.`, sdPct([0, 100, P], [0, U(a), U(a * P / 100)], { hlB: { 1: 'a', 2: 'ans' }, hop: [{ from: 1, to: 2, label: `× ${f(P / 100)}` }] })),
+          st(`Now it is ${U(a * P / 100)}.`, sdCalc(mk(U(a * P / 100))))]; })()
       };
     },
     () => {
@@ -463,7 +827,11 @@ G['4.1'] = {
         ans: num(r6(k * 100), { post: '%' }),
         hint: `The old height is 100%. How many times bigger is the new height?`,
         trap: v => near(v[0], (k - 1) * 100, 1e-6) ? `That's how much it grew (the increase). The question asks for the new height as a percent of the old.` : null,
-        steps: [`Old height ${h1} cm is 100%.`, `${f(h2)} ÷ ${h1} = ${f(k)}.`, `${f(k)} × 100% = <b>${f(k * 100)}%</b>.`]
+        steps: [
+          st(`The old height, ${h1} cm, is the [[original]]. It is 100%.`, sdPct([0, 100], [0, h1 + ' cm'], { unit: 'height', hlB: { 1: 'a' } })),
+          st(`Find how many times bigger the new height is. Divide: ${f(h2)} ÷ ${h1} = ${f(k)}.`, sdCalc(`${f(h2)} ÷ ${h1} = ${mk(f(k))}`)),
+          st(`${f(k)} times the original is ${f(k)} × 100% = ${f(k * 100)}%.`, sdPct([0, 100, k * 100], [0, h1 + ' cm', f(h2) + ' cm'], { unit: 'height', hlT: { 2: 'ans' }, hop: [{ from: 1, to: 2, label: `× ${f(k)}` }] })),
+          st(`The new height is ${f(k * 100)}% of the old height.`, sdCalc(mk(f(k * 100) + '%')))]
       };
     },
     () => {
@@ -472,7 +840,10 @@ G['4.1'] = {
         q: `One full grid is 100%. Write the shaded amount as a <b>decimal</b>.`, vis: grids(n), ans: num(n / 100),
         hint: `First find the percent. Then remember 100% = 1.`,
         trap: v => v[0] === n ? `That's the percent. As a decimal, 100% is 1.` : null,
-        steps: [`The grids show ${n}%.`, `100% = 1, so ${n}% = ${n} ÷ 100.`, `<b>${f(n / 100)}</b>.`]
+        steps: [
+          st(`Find the percent first. ${Math.floor(n / 100)} full grid${n >= 200 ? 's are' : ' is'} ${Math.floor(n / 100) * 100}%, and the last grid shows ${n % 100}%. In all: ${n}%.`, sdGrids(n)),
+          st(`100% is 1 whole. To change a percent to a [[decimal]], divide by 100.`, sdCalc(`100% = 1`)),
+          st(`${n} ÷ 100 = ${f(n / 100)}. The decimal point moves two places left.`, sdCalc(`${n}% = ${n} ÷ 100 = ${mk(f(n / 100))}`))]
       };
     },
   ],
@@ -484,7 +855,11 @@ G['4.1'] = {
         q: `A town has ${now} people. That is <b>${P}%</b> of its population ten years ago. What was the population ten years ago?`, ans: num(old),
         hint: `Ten years ago is the 100%. ${now} matches ${P}%. Is the old population bigger or smaller than ${now}?`,
         trap: v => v[0] === now * P / 100 ? `You found ${P}% of ${now}. But ${now} already IS ${P}%. Work back to 100%.` : null,
-        steps: [`${now} people ↔ ${P}%.`, `1% ↔ ${now} ÷ ${P} = ${f(now / P)}.`, `100% ↔ ${f(now / P)} × 100 = <b>${old}</b>.`, `Check: ${P}% of ${old} = ${now} ✓`]
+        steps: (() => { const nm = ['percent', 'people']; return [
+          st(`${now} people is ${P}% of the old population. The old population is the [[original]], so it is 100%.`, sdTable(nm, [[P + '%', now], ['100%', '?']], { hl: { '0,1': 'a' } })),
+          st(`Find 1%: ${P}% ÷ ${P} = 1%, so divide the people by ${P} too. ${now} ÷ ${P} = ${f(now / P)}.`, sdTable(nm, [[P + '%', now], ['1%', f(now / P)], ['100%', '?']], { hl: { '0,1': 'a', '1,1': 'b' }, hop: [{ from: 0, to: 1, label: `÷ ${P}` }] })),
+          st(`Find 100%: ${f(now / P)} × 100 = ${old}.`, sdTable(nm, [[P + '%', now], ['1%', f(now / P)], ['100%', old]], { hl: { '1,1': 'b', '2,1': 'ans' }, hop: [{ from: 1, to: 2, label: '× 100' }] })),
+          st(`Check: ${P}% of ${old} is ${now}. ✓ Ten years ago, ${old} people lived there.`, sdCalc(`${f(P / 100)} × ${old} = ${now} ✓`))]; })()
       };
     },
     () => {
@@ -493,7 +868,11 @@ G['4.1'] = {
         q: `Which is the same as <b>${P}%</b> of a number?`,
         ans: mc(`${f(P / 100)} times the number`, [`the number plus ${P}`, `${P} times the number`, `the number plus ${f(P / 100)}`]),
         hint: `Try it with 10. What is ${P}% of 10?`,
-        steps: [`100% of a number is 1 times the number.`, `So ${P}% is ${f(P / 100)} times the number.`, `Test with 10: ${P}% of 10 = ${f(P / 10)}, and ${f(P / 100)} × 10 = ${f(P / 10)} ✓`]
+        steps: [
+          st(`100% of a number is the whole number: 1 times it.`, sdCalc(`100% = 1`)),
+          st(`Change ${P}% to a [[decimal]]: ${P} ÷ 100 = ${f(P / 100)}. So ${P}% of a number is ${f(P / 100)} times the number.`, sdCalc(`${P}% = ${mk(f(P / 100))}`)),
+          st(`Test it with 10. ${f(P / 100)} × 10 = ${f(P / 10)}. ✓`, sdPct([0, 100, P], [0, 10, f(P / 10)], { hlB: { 2: 'ans' }, hop: [{ from: 1, to: 2, label: `× ${f(P / 100)}` }] })),
+          st(`Answer: ${f(P / 100)} times the number.`, sdCalc(mk(`${f(P / 100)} × the number`)))]
       };
     },
     () => {
@@ -504,7 +883,11 @@ G['4.1'] = {
         q: `Which is greater: <b>${P1}% of ${A}</b> or <b>${P2}% of ${B}</b>?`,
         ans: mcFixed([`${P1}% of ${A}`, `${P2}% of ${B}`, `They are equal`], c),
         hint: `A bigger percent doesn't always win. Work out both amounts.`,
-        steps: [`${P1}% of ${A} = ${f(v1)}.`, `${P2}% of ${B} = ${f(v2)}.`, c === 2 ? `They're <b>equal</b>.` : `<b>${c === 0 ? `${P1}% of ${A}` : `${P2}% of ${B}`}</b> is greater.`]
+        steps: [
+          st(`Find ${P1}% of ${A}: ${f(P1 / 100)} × ${A} = ${f(v1)}.`, sdPct([0, 100, P1], [0, A, f(v1)], { hlB: { 2: 'a' }, hop: [{ from: 1, to: 2, label: `× ${f(P1 / 100)}` }] })),
+          st(`Find ${P2}% of ${B}: ${f(P2 / 100)} × ${B} = ${f(v2)}.`, sdPct([0, P2, 100], [0, f(v2), B], { hlB: { 1: 'b' } })),
+          st(c === 2 ? `Both are ${f(v1)}. They are equal.` : `Compare: ${f(Math.max(v1, v2))} is more than ${f(Math.min(v1, v2))}. ${c === 0 ? `${P1}% of ${A}` : `${P2}% of ${B}`} is greater.`,
+            sdCmp([{ top: `${P1}% of ${A}`, main: f(v1), win: c !== 1, lose: c === 1 }, { top: `${P2}% of ${B}`, main: f(v2), win: c !== 0, lose: c === 0 }]))]
       };
     },
   ],
@@ -519,7 +902,10 @@ G['4.2'] = {
         q: `The square is 1%, cut into 10 equal strips. What <b>percent</b> is shaded?`, vis: thou(n), ans: num(n / 10, { post: '%' }),
         hint: `The whole square is only 1%. Each strip is one tenth of 1%.`,
         trap: v => v[0] === n ? `Each strip is not 1%. The whole square is 1%, so each strip is 0.1%.` : (v[0] === n * 10 ? `The whole square is 1%, not 100%.` : null),
-        steps: [`Whole square = 1%, so each strip = 0.1%.`, `${n} strips shaded: ${n} × 0.1%.`, `<b>${f(n / 10)}%</b>.`]
+        steps: [
+          st(`The whole square is only 1%. It is cut into 10 equal strips, so each strip is 1% ÷ 10 = 0.1%.`, thou(0)),
+          st(`Count the shaded strips: ${n}. Each one is 0.1%, so ${n} × 0.1% = ${f(n / 10)}%.`, thou(n)),
+          st(`The square shows ${f(n / 10)}%. That is less than 1%.`, sdCalc(mk(f(n / 10) + '%')))]
       };
     },
     () => {
@@ -528,7 +914,10 @@ G['4.2'] = {
       return {
         q: `Which of these is <b>less than 1%</b>?`, ans: mc(yes, no),
         hint: `A percent less than 1% starts with 0. before the decimal point.`,
-        steps: [`1% is the cut-off. Anything less than 1% is a part of 1%.`, `Only <b>${yes}</b> is less than 1%.`]
+        steps: [
+          st(`1% is the cut-off. A percent less than 1% has a 0 before the decimal point, like 0.5%.`, sdCalc(`0.5% is less than 1%`)),
+          st(`Check each one. Only ${yes} starts with 0.`, sdCmp([yes, ...no].map(o => ({ main: o, win: o === yes, sub: o === yes ? 'less than 1%' : '1% or more' })))),
+          st(`Answer: ${yes}.`, sdCalc(mk(yes)))]
       };
     },
     () => {
@@ -538,7 +927,10 @@ G['4.2'] = {
         ans: list([{ v: N / 100, lab: '1% =' }, { v: N / 200, lab: '0.5% =' }]),
         hint: `1% is a hundredth: divide by 100. 0.5% is half of 1%.`,
         trap: v => v[1] === N / 2 ? `0.5% is half of 1%, not half of ${N}.` : null,
-        steps: [`1% of ${N} = ${N} ÷ 100 = ${N / 100}.`, `0.5% is half of 1%: ${N / 100} ÷ 2 = <b>${f(N / 200)}</b>.`]
+        steps: [
+          st(`1% is a hundredth. Divide by 100: ${N} ÷ 100 = ${N / 100}.`, sdPct([0, 1, 100], [0, N / 100, N], { hlB: { 1: 'ans' }, hop: [{ from: 2, to: 1, label: '÷ 100' }] })),
+          st(`0.5% is half of 1%, not half of ${N}. Divide 1% by 2: ${N / 100} ÷ 2 = ${f(N / 200)}.`, sdPct([0, .5, 1], [0, f(N / 200), N / 100], { hlB: { 1: 'ans' }, hop: [{ from: 2, to: 1, label: '÷ 2' }] })),
+          st(`1% of ${N} is ${N / 100}. 0.5% of ${N} is ${f(N / 200)}.`, sdCalc(`1%: ${mk(N / 100)}`, `0.5%: ${mk(f(N / 200))}`))]
       };
     },
   ],
@@ -549,7 +941,14 @@ G['4.2'] = {
         q: `Find <b>${f(p)}%</b> of ${N}.`, ans: num(r6(N * p / 100)),
         hint: `Start with 1% of ${N}. Then take the part of 1% you need.`,
         trap: v => near(v[0], N * p / 10, 1e-9) ? `Check your place value: that's ${f(p * 10)}%, not ${f(p)}%.` : (near(v[0], N * p, 1e-9) ? `${f(p)}% is not ${f(p)} of the number. It's ${f(p)} of 1%.` : null),
-        steps: [`1% of ${N} = ${f(N / 100)}.`, p === 0.25 || p === 0.75 || p === 0.5 ? `${f(p)}% is ${p === .5 ? 'half' : p === .25 ? 'a quarter' : 'three quarters'} of 1%.` : `0.1% is a tenth of 1%: ${f(N / 1000)}. ${f(p)}% is ${f(p * 10)} of those.`, `${f(p)}% of ${N} = <b>${f(N * p / 100)}</b>.`]
+        steps: (() => { const one = N / 100, A = f(N * p / 100); return [
+          st(`Start with 1% of ${N}. Divide by 100: ${N} ÷ 100 = ${f(one)}.`, sdPct([0, 1, 100], [0, f(one), N], { hlB: { 1: 'a' }, hop: [{ from: 2, to: 1, label: '÷ 100' }] })),
+          ...(p === .5 ? [st(`0.5% is half of 1%. Divide by 2: ${f(one)} ÷ 2 = ${f(one / 2)}.`, sdPct([0, .5, 1], [0, f(one / 2), f(one)], { hlB: { 1: 'ans' }, hop: [{ from: 2, to: 1, label: '÷ 2' }] }))]
+            : p === .25 || p === .75 ? [st(`0.25% is a quarter of 1%. Divide by 4: ${f(one)} ÷ 4 = ${f(one / 4)}.`, sdPct([0, .25, 1], [0, f(one / 4), f(one)], { hlB: { 1: p === .25 ? 'ans' : 'b' }, hop: [{ from: 2, to: 1, label: '÷ 4' }] })),
+                ...(p === .75 ? [st(`0.75% is 3 quarters of 1%. Multiply by 3: ${f(one / 4)} × 3 = ${A}.`, sdPct([0, .25, .75, 1], [0, f(one / 4), A, f(one)], { hlB: { 1: 'b', 2: 'ans' }, hop: [{ from: 1, to: 2, label: '× 3' }] }))] : [])]
+            : [st(`0.1% is a tenth of 1%. Divide by 10: ${f(one)} ÷ 10 = ${f(one / 10)}.`, sdPct([0, .1, 1], [0, f(one / 10), f(one)], { hlB: { 1: p === .1 ? 'ans' : 'b' }, hop: [{ from: 2, to: 1, label: '÷ 10' }] })),
+                ...(p !== .1 ? [st(`${f(p)}% is ${f(p * 10)} tenths of 1%. Multiply by ${f(p * 10)}: ${f(one / 10)} × ${f(p * 10)} = ${A}.`, sdPct([0, .1, p, 1], [0, f(one / 10), A, f(one)], { hlB: { 1: 'b', 2: 'ans' }, hop: [{ from: 1, to: 2, label: `× ${f(p * 10)}` }] }))] : [])]),
+          st(`${f(p)}% of ${N} is ${A}.`, sdCalc(mk(A)))]; })()
       };
     },
     () => {
@@ -562,7 +961,10 @@ G['4.2'] = {
       return {
         q: `${c.s} <b>${f(c.p)}%</b> of the mixture is ${c.w}. How many grams of ${c.w} are in <b>${M} g</b> of the mixture?`, ans: num(r6(M * c.p / 100), { post: ' g' }),
         hint: `Find 1% of ${M} g first. ${f(c.p)}% is a part of that.`,
-        steps: [`1% of ${M} = ${f(M / 100)} g.`, `${f(c.p)}% is ${f(c.p)} of 1%: ${f(M / 100)} × ${f(c.p)}.`, `<b>${f(M * c.p / 100)} g</b>.`]
+        steps: (() => { const k = { .25: 4, .5: 2, .2: 5 }[c.p], w = { 4: 'a quarter', 2: 'half', 5: 'a fifth' }[k], one = M / 100; return [
+          st(`Find 1% of ${M} g. Divide by 100: ${M} ÷ 100 = ${f(one)} g.`, sdPct([0, 1, 100], [0, f(one) + ' g', M + ' g'], { hlB: { 1: 'a' }, hop: [{ from: 2, to: 1, label: '÷ 100' }] })),
+          st(`${f(c.p)}% is ${w} of 1%. Divide by ${k}: ${f(one)} ÷ ${k} = ${f(one / k)} g.`, sdPct([0, c.p, 1], [0, f(one / k) + ' g', f(one) + ' g'], { hlB: { 1: 'ans' }, hop: [{ from: 2, to: 1, label: `÷ ${k}` }] })),
+          st(`There are ${f(M * c.p / 100)} g of ${c.w}.`, sdCalc(mk(f(M * c.p / 100) + ' g')))]; })()
       };
     },
     () => {
@@ -571,7 +973,10 @@ G['4.2'] = {
         q: `${f(part)} is what percent of ${N}?`, ans: num(p, { post: '%' }),
         hint: `Find 1% of ${N} first. Is ${f(part)} more or less than that?`,
         trap: v => near(v[0], p * 10, 1e-9) || near(v[0], p * 100, 1e-9) ? `Too big. Check: 1% of ${N} is ${f(N / 100)}, and ${f(part)} is less than that.` : null,
-        steps: [`1% of ${N} = ${f(N / 100)}.`, `${f(part)} ÷ ${f(N / 100)} = ${f(p)}.`, `So ${f(part)} is <b>${f(p)}%</b> of ${N}.`]
+        steps: [
+          st(`Find 1% of ${N}: ${N} ÷ 100 = ${f(N / 100)}.`, sdPct([0, 1, 100], [0, f(N / 100), N], { hlB: { 1: 'a' }, hop: [{ from: 2, to: 1, label: '÷ 100' }] })),
+          st(`${f(part)} is less than ${f(N / 100)}, so the answer is less than 1%.`, sdLine([0, p, 1], ['0%', '?', '1%'], [0, f(part), f(N / 100)], { names: ['percent', 'amount'], from0: true, hlB: { 1: 'b', 2: 'a' } })),
+          st(`Divide to compare: ${f(part)} ÷ ${f(N / 100)} = ${f(p)}. So ${f(part)} is ${f(p)} of 1%, which is ${f(p)}%.`, sdLine([0, p, 1], ['0%', f(p) + '%', '1%'], [0, f(part), f(N / 100)], { names: ['percent', 'amount'], from0: true, hlT: { 1: 'ans' } }))]
       };
     },
   ],
@@ -582,7 +987,10 @@ G['4.2'] = {
         q: `Mia says 0.5% of ${N} is ${N / 2}, because 0.5 is one half. Find <b>0.5% of ${N}</b>.`, ans: num(N / 200),
         hint: `0.5% is half of <i>one percent</i>, not half of the whole.`,
         trap: v => v[0] === N / 2 ? `That's Mia's answer. She found 50%, not 0.5%.` : null,
-        steps: [`Mia found half of ${N}, which is 50%.`, `1% of ${N} = ${f(N / 100)}.`, `0.5% is half of that: <b>${f(N / 200)}</b>.`]
+        steps: [
+          st(`Mia found half of ${N}: ${N} ÷ 2 = ${N / 2}. Half of the whole is 50%, not 0.5%.`, sdPct([0, 50, 100], [0, N / 2, N], { hlB: { 1: 'x' } })),
+          st(`Find 1% first. Divide by 100: ${N} ÷ 100 = ${f(N / 100)}.`, sdPct([0, 1, 100], [0, f(N / 100), N], { hlB: { 1: 'a' }, hop: [{ from: 2, to: 1, label: '÷ 100' }] })),
+          st(`0.5% is half of 1%: ${f(N / 100)} ÷ 2 = ${f(N / 200)}.`, sdPct([0, .5, 1], [0, f(N / 200), f(N / 100)], { hlB: { 1: 'ans' }, hop: [{ from: 2, to: 1, label: '÷ 2' }] }))]
       };
     },
     () => {
@@ -591,7 +999,10 @@ G['4.2'] = {
         q: `<b>${f(p)}%</b> of a number is ${part}. What is the number?`, ans: num(whole),
         hint: `${part} is only ${f(p)}%. How many of those make 1%? Then go up to 100%.`,
         trap: v => near(v[0], part * p / 100, 1e-9) ? `You found ${f(p)}% of ${part}. ${part} is the part; you need the whole.` : null,
-        steps: [`${part} ↔ ${f(p)}%.`, `1% ↔ ${part} × ${f(1 / p)} = ${f(part / p)}.`, `100% ↔ <b>${f(whole)}</b>.`]
+        steps: (() => { const nm = ['percent', 'amount']; return [
+          st(`${part} is only ${f(p)}% of the number. The whole number is 100%.`, sdTable(nm, [[f(p) + '%', part], ['1%', '?'], ['100%', '?']], { hl: { '0,1': 'a' } })),
+          st(`1% is ${f(1 / p)} times as big as ${f(p)}%. Multiply: ${part} × ${f(1 / p)} = ${f(part / p)}.`, sdTable(nm, [[f(p) + '%', part], ['1%', f(part / p)], ['100%', '?']], { hl: { '0,1': 'a', '1,1': 'b' }, hop: [{ from: 0, to: 1, label: `× ${f(1 / p)}` }] })),
+          st(`Find 100%: ${f(part / p)} × 100 = ${f(whole)}. The number is ${f(whole)}.`, sdTable(nm, [[f(p) + '%', part], ['1%', f(part / p)], ['100%', f(whole)]], { hl: { '1,1': 'b', '2,1': 'ans' }, hop: [{ from: 1, to: 2, label: '× 100' }] }))]; })()
       };
     },
     () => {
@@ -601,7 +1012,11 @@ G['4.2'] = {
         q: `Is 0.5% of ${N} the same as ${b}% of ${M}?`,
         ans: mcFixed(['Yes', 'No'], r6(v1) === r6(v2) ? 0 : 1),
         hint: `Work out both. 1% of ${N} is ${N / 100}.`,
-        steps: [`0.5% of ${N}: half of ${N / 100} = ${f(v1)}.`, `${b}% of ${M} = ${f(v2)}.`, r6(v1) === r6(v2) ? `Both are ${f(v1)}, so <b>yes</b>.` : `${f(v1)} ≠ ${f(v2)}, so <b>no</b>.`]
+        steps: [
+          st(`0.5% of ${N}: 1% is ${N} ÷ 100 = ${N / 100}, and half of that is ${f(v1)}.`, sdPct([0, .5, 1], [0, f(v1), N / 100], { hlB: { 1: 'a' }, hop: [{ from: 2, to: 1, label: '÷ 2' }] })),
+          st(`${b}% of ${M}: ${f(b / 100)} × ${M} = ${f(v2)}.`, sdCalc(`${f(b / 100)} × ${M} = ${gb(f(v2))}`)),
+          st(r6(v1) === r6(v2) ? `Both are ${f(v1)}, so yes, they are the same.` : `${f(v1)} and ${f(v2)} are different, so no.`,
+            sdCmp([{ top: `0.5% of ${N}`, main: f(v1), win: r6(v1) === r6(v2), lose: r6(v1) !== r6(v2) }, { top: `${b}% of ${M}`, main: f(v2), win: r6(v1) === r6(v2), lose: r6(v1) !== r6(v2) }]))]
       };
     },
   ],
@@ -616,7 +1031,9 @@ G['4.3'] = {
         q: `Write <b>${f(P)}%</b> as a decimal.`, ans: num(r6(P / 100)),
         hint: `Percent means "out of 100." Divide by 100: move the decimal point two places left.`,
         trap: v => near(v[0], P, 1e-9) ? `That's still the percent number. Divide by 100.` : (near(v[0], P / 10, 1e-9) ? `You moved the decimal only one place. It's two places.` : null),
-        steps: [`${f(P)}% = ${f(P)} ÷ 100.`, `Move the decimal point two places left.`, `<b>${f(P / 100)}</b>.`]
+        steps: [
+          st(`[[Percent]] means "out of 100". So divide by 100: ${f(P)}% = ${f(P)} ÷ 100.`, sdCalc(`${f(P)}% = ${f(P)} ÷ 100`)),
+          st(`Dividing by 100 moves the decimal point two places left. ${f(P)} ÷ 100 = ${f(P / 100)}.`, sdCalc(`${f(P)} ÷ 100 = ${mk(f(P / 100))}`, `<small>decimal point: 2 places left</small>`))]
       };
     },
     () => {
@@ -625,7 +1042,9 @@ G['4.3'] = {
         q: `Write <b>${f(d)}</b> as a percent.`, ans: num(r6(d * 100), { post: '%' }),
         hint: `1 whole = 100%. Multiply by 100: move the decimal point two places right.`,
         trap: v => near(v[0], d, 1e-9) ? `Multiply by 100 to change a decimal to a percent.` : (near(v[0], d * 10, 1e-9) ? `Two places, not one.` : null),
-        steps: [`${f(d)} × 100.`, `<b>${f(d * 100)}%</b>.`]
+        steps: [
+          st(`1 whole is 100%. To change a [[decimal]] to a percent, multiply by 100.`, sdCalc(`1 = 100%`)),
+          st(`${f(d)} × 100 = ${f(d * 100)}. The decimal point moves two places right. So ${f(d)} is ${f(d * 100)}%.`, sdCalc(`${f(d)} × 100 = ${mk(f(d * 100))}`, `<small>decimal point: 2 places right</small>`))]
       };
     },
     () => {
@@ -633,7 +1052,9 @@ G['4.3'] = {
       return {
         q: `Write ${fr(n, d)} as a percent.`, ans: num(r6(n * 100 / d), { post: '%' }),
         hint: `Make the denominator 100, or divide ${n} by ${d} and multiply by 100.`,
-        steps: [`${fr(n, d)} = ${n} ÷ ${d} = ${f(n / d)}.`, `${f(n / d)} × 100 = <b>${f(n * 100 / d)}%</b>.`]
+        steps: [
+          st(`A fraction bar means divide. Divide the top by the bottom: ${n} ÷ ${d} = ${f(n / d)}.`, sdCalc(`${fr(n, d)} = ${n} ÷ ${d} = ${mk(f(n / d))}`)),
+          st(`Change the [[decimal]] to a percent. Multiply by 100: ${f(n / d)} × 100 = ${f(n * 100 / d)}. So it is ${f(n * 100 / d)}%.`, sdCalc(`${f(n / d)} × 100 = ${mk(f(n * 100 / d) + '%')}`))]
       };
     },
   ],
@@ -646,7 +1067,12 @@ G['4.3'] = {
         help: n > d ? 'An improper fraction is fine.' : '',
         hint: `${f(P)}% means ${f(P)} out of 100. ${Number.isInteger(P) ? '' : 'Clear the decimal by multiplying top and bottom by 10. '}Then simplify.`,
         trap: notSimplest(n, d),
-        steps: [`${f(P)}% = ${fr(f(P), 100)}${Number.isInteger(P) ? '' : ` = ${fr(N0, D0)}`}.`, `Divide top and bottom by ${N0 / n}.`, `${fr(`<b>${n}</b>`, `<b>${d}</b>`)}.`]
+        steps: (() => { const g = N0 / n; return [
+          st(`[[Percent]] means out of 100. Write ${f(P)} over 100.`, sdCalc(`${f(P)}% = ${fr(f(P), 100)}`)),
+          ...(Number.isInteger(P) ? [] : [st(`The top has a decimal. Multiply the top and bottom by ${D0 / 100}: ${f(P)} × ${D0 / 100} = ${N0} and 100 × ${D0 / 100} = ${D0}.`, sdCalc(`${fr(f(P), 100)} = ${fr(N0, D0)}`))]),
+          g > 1 ? st(`The [[greatest common factor]] of ${N0} and ${D0} is ${g}. Divide the top and bottom by ${g}: ${N0} ÷ ${g} = ${n} and ${D0} ÷ ${g} = ${d}.`, sdCalc(`${fr(N0, D0)} = ${mk(fr(n, d))}`))
+                : st(`No number bigger than 1 divides both ${N0} and ${D0}, so it is already in [[simplest form]].`, sdCalc(mk(fr(n, d)))),
+          st(`In [[simplest form]]: ${fr(n, d)}.${n > d ? ' An improper fraction is fine.' : ''}`, sdCalc(mk(fr(n, d))))]; })()
       };
     },
     () => {
@@ -655,7 +1081,13 @@ G['4.3'] = {
         q: `Write the ratio ${R(a, b)} as a <b>percent</b>.`, ans: num(r6(a * 100 / b), { post: '%' }),
         hint: `Find an equivalent ratio with a second term of 100, or divide ${a} by ${b}.`,
         trap: v => near(v[0], b * 100 / a, 1e-6) ? `You flipped it. The first term compared to the second: ${a} ÷ ${b}.` : null,
-        steps: [`${a} ÷ ${b} = ${f(a / b)}.`, `${f(a / b)} × 100 = <b>${f(a * 100 / b)}%</b>.`]
+        steps: 100 % b === 0 ? [
+          st(`A [[percent]] is a [[ratio]] out of 100. Find an [[equivalent ratios|equivalent ratio]] with a [[second term]] of 100.`, sdPair([a, b, '?', 100], { hl: { 1: 'b', 3: 'b' } })),
+          st(`${b} × ${100 / b} = 100, so the [[factor]] is × ${100 / b}.`, sdPair([a, b, '?', 100], { hl: { 1: 'b', 3: 'b' }, bot: `× ${100 / b}` })),
+          st(`Use the same factor on the first terms: ${a} × ${100 / b} = ${a * 100 / b}.`, sdPair([a, b, a * 100 / b, 100], { hl: { 0: 'a', 2: 'ans', 1: 'b', 3: 'b' }, top: `× ${100 / b}`, bot: `× ${100 / b}` })),
+          st(`${a * 100 / b} out of 100 is ${a * 100 / b}%.`, sdCalc(mk(a * 100 / b + '%')))] : [
+          st(`A [[percent]] compares to 100. First divide the [[first term]] by the [[second term]]: ${a} ÷ ${b} = ${f(a / b)}.`, sdPair([a, b], { hl: { 0: 'a', 1: 'b' } })),
+          st(`Multiply by 100: ${f(a / b)} × 100 = ${f(a * 100 / b)}. So ${R(a, b)} is ${f(a * 100 / b)}%.`, sdCalc(`${a} ÷ ${b} = ${f(a / b)}`, `${f(a / b)} × 100 = ${mk(f(a * 100 / b) + '%')}`))]
       };
     },
     () => {
@@ -664,7 +1096,10 @@ G['4.3'] = {
       return {
         q: `Which of these can be written as a <b>percent</b>?`, ans: mc(ok, no),
         hint: `A percent compares two amounts of the same kind of thing. Look at the units.`,
-        steps: [`The others are rates: they compare two different units (dollars and kilograms, km and hours…).`, `A rate isn't a part of a whole, so it can't be a percent.`, `<b>${ok}</b> compares the same kind of thing.`]
+        steps: [
+          st(`A [[percent]] compares two amounts of the same kind, like marbles and marbles, or cups and cups.`, sdCmp([{ main: ok, win: true, sub: 'same kind' }])),
+          st(`The others are [[rate|rates]]. They compare different units, like dollars and kilograms, so they can't be a percent.`, sdCmp(no.map(x => ({ main: x, lose: true, sub: 'different units' })))),
+          st(`Answer: ${ok}.`, sdCalc(mk(ok)))]
       };
     },
   ],
@@ -675,7 +1110,10 @@ G['4.3'] = {
         q: `Sam says ${f(p)}% = ${f(p)}. Write <b>${f(p)}%</b> as a decimal.`, ans: num(r6(p / 100)),
         hint: `${f(p)} is a decimal, but it's not ${f(p)}%. Percent means divide by 100.`,
         trap: v => near(v[0], p, 1e-9) ? `That's Sam's answer. ${f(p)} would be ${f(p * 100)}%.` : null,
-        steps: [`${f(p)} as a percent is ${f(p * 100)}%, so Sam is wrong.`, `${f(p)}% = ${f(p)} ÷ 100.`, `<b>${f(p / 100)}</b>.`]
+        steps: [
+          st(`Sam is wrong. ${f(p)} as a percent is ${f(p)} × 100 = ${f(p * 100)}, so ${f(p)} is ${f(p * 100)}%, not ${f(p)}%.`, sdCmp([{ top: 'Sam', main: `${f(p)}% → ${f(p)}`, lose: true }])),
+          st(`To change ${f(p)}% to a [[decimal]], divide by 100: ${f(p)} ÷ 100 = ${f(p / 100)}.`, sdCalc(`${f(p)} ÷ 100 = ${mk(f(p / 100))}`, `<small>decimal point: 2 places left</small>`)),
+          st(`Answer: ${f(p / 100)}.`, sdCalc(mk(f(p / 100))))]
       };
     },
     () => {
@@ -684,7 +1122,16 @@ G['4.3'] = {
         q: `A contest says <b>1 out of every ${n}</b> tickets wins a prize. What percent of the tickets win?`, ans: num(r6(100 / n), { post: '%' }),
         hint: `${R(1, n)}. Change it to a number out of 100.`,
         trap: v => near(v[0], n, 1e-9) ? `${n} is the number of tickets, not the percent.` : null,
-        steps: [`Win : tickets = ${R(1, n)}.`, `1 ÷ ${n} = ${f(1 / n)}.`, `${f(1 / n)} × 100 = <b>${f(100 / n)}%</b>.`]
+        steps: (() => { const nm = { names: ['winning tickets', 'all tickets'] }; return [
+          st(`Write the [[ratio]]: 1 winning ticket for every ${n} tickets.`, sdPair([1, n], { hl: { 0: 'a', 1: 'b' }, ...nm })),
+          ...(100 % n === 0 ? [
+            st(`A percent is out of 100. ${n} × ${100 / n} = 100, so the [[factor]] is × ${100 / n}.`, sdPair([1, n, '?', 100], { hl: { 1: 'b', 3: 'b' }, bot: `× ${100 / n}`, ...nm })),
+            st(`Use the same factor on the first terms: 1 × ${100 / n} = ${100 / n}.`, sdPair([1, n, 100 / n, 100], { hl: { 0: 'a', 2: 'ans', 1: 'b', 3: 'b' }, top: `× ${100 / n}`, bot: `× ${100 / n}`, ...nm }))
+          ] : [
+            st(`Divide: 1 ÷ ${n} = ${f(1 / n)}.`, sdCalc(`1 ÷ ${n} = ${mk(f(1 / n))}`)),
+            st(`Change the decimal to a percent. Multiply by 100: ${f(1 / n)} × 100 = ${f(100 / n)}.`, sdCalc(`${f(1 / n)} × 100 = ${mk(f(100 / n))}`))
+          ]),
+          st(`${f(100 / n)}% of the tickets win.`, sdCalc(mk(f(100 / n) + '%')))]; })()
       };
     },
     () => {
@@ -693,7 +1140,10 @@ G['4.3'] = {
       return {
         q: `Which is the <b>greatest</b>?`, ans: mc(best[1], P.filter(x => x !== best).map(x => x[1])),
         hint: `Change each one to the same form. Percents work well.`,
-        steps: [...P.map(x => `${x[1]} = ${f(x[0])}%`), `Greatest: <b>${best[1]}</b>.`].map((s, i, a) => i < a.length - 1 ? s + '.' : s)
+        steps: [
+          st(`The numbers are in different forms. Change each one to a percent so you can compare them.`, sdCmp(P.map(x => ({ main: x[1] })))),
+          st(`A [[decimal]]: multiply by 100. A fraction: divide the top by the bottom, then multiply by 100. A percent stays the same.`, sdCalc(...P.map(x => `${x[1]} → ${f(x[0])}%`))),
+          st(`The biggest percent is ${f(best[0])}%. So the greatest is ${best[1]}.`, sdCmp(P.map(x => ({ top: x[1], main: f(x[0]) + '%', win: x === best }))))]
       };
     },
   ],
@@ -713,7 +1163,11 @@ G['4.4'] = {
         vis: dnl(P > 100 ? [0, 100, P] : [0, P, 100], P > 100 ? [0, N, '?'] : [0, '?', N], P > 100 ? ['0%', '100%', P + '%'] : ['0%', P + '%', '100%'], 'Amount', 'Percent'),
         ans: num(N * P / 100),
         hint: `${N} sits at 100%. Find what sits at 1% or 10%, then scale to ${P}%.`,
-        steps: [`${N} ↔ 100%.`, `10% ↔ ${f(N / 10)}.`, `${P}% ↔ ${f(N / 10)} × ${f(P / 10)} = <b>${f(N * P / 100)}</b>.`]
+        steps: [
+          st(`${N} sits at 100%. It is the [[whole]].`, sdPct(P > 100 ? [0, 100, P] : [0, P, 100], P > 100 ? [0, N, '?'] : [0, '?', N], { hlB: { [P > 100 ? 1 : 2]: 'a' } })),
+          st(`Find 10%: ${N} ÷ 10 = ${f(N / 10)}.`, sdPct([0, 10, 100], [0, f(N / 10), N], { hlB: { 1: 'b' }, hop: [{ from: 2, to: 1, label: '÷ 10' }] })),
+          st(`${P}% is ${f(P / 10)} × 10%. Multiply: ${f(N / 10)} × ${f(P / 10)} = ${f(N * P / 100)}.`, sdPct([0, 10, P], [0, f(N / 10), f(N * P / 100)], { hlB: { 1: 'b', 2: 'ans' }, hop: [{ from: 1, to: 2, label: `× ${f(P / 10)}` }] })),
+          st(`${P}% of ${N} is ${f(N * P / 100)}.`, sdCalc(mk(f(N * P / 100))))]
       };
     },
     () => {
@@ -721,7 +1175,9 @@ G['4.4'] = {
       return {
         q: `Use a proportion to find <b>${P}% of ${N}</b>: &nbsp; ${fr('□', N)} = ${fr(P, 100)}`, ans: num(N * P / 100),
         hint: `What do you multiply 100 by to get ${N}? Do the same to ${P}.`,
-        steps: [`100 × ${f(N / 100)} = ${N}.`, `${P} × ${f(N / 100)} = <b>${f(N * P / 100)}</b>.`]
+        steps: [
+          st(`The two fractions are equal, so this is a [[proportion]]. Read each one as part : whole: □ out of ${N} and ${P} out of 100.`, sdPair(['?', N, P, 100], { names: ['part', 'whole'] })),
+          ...walkMissing([N * P / 100, N, P, 100], 0, '×', f(N / 100), { names: ['part', 'whole'], find: `Find the [[factor]] that turns 100 into ${N}. Divide: ${N} ÷ 100 = ${f(N / 100)}. So 100 × ${f(N / 100)} = ${N}. The factor is × ${f(N / 100)}.` })]
       };
     },
   ],
@@ -735,7 +1191,11 @@ G['4.4'] = {
         ans: num(W),
         hint: `${part} sits at ${P}%. Go to 1% or 10% first, then up to 100%.`,
         trap: v => v[0] === part * P / 100 ? `You found ${P}% of ${part}. But ${part} is already the ${P}% part. Find the 100%.` : null,
-        steps: [`${part} ↔ ${P}%.`, `${gcd(P, 100)}% ↔ ${part} ÷ ${P / gcd(P, 100)} = ${f(part / (P / gcd(P, 100)))}.`, `100% ↔ <b>${W}</b>.`, `Check: ${P}% of ${W} = ${part} ✓`]
+        steps: (() => { const g = gcd(P, 100), q = P / g, one = part / q, nm = ['percent', 'amount']; return [
+          st(`${part} is the part. It sits at ${P}%. The [[whole]] sits at 100%.`, sdTable(nm, [[P + '%', part], ['100%', '?']], { hl: { '0,1': 'a' } })),
+          ...(q > 1 ? [st(`Find ${g}%: ${P}% ÷ ${q} = ${g}%, so divide the amount by ${q} too. ${part} ÷ ${q} = ${f(one)}.`, sdTable(nm, [[P + '%', part], [g + '%', f(one)], ['100%', '?']], { hl: { '0,1': 'a', '1,1': 'b' }, hop: [{ from: 0, to: 1, label: `÷ ${q}` }] }))] : []),
+          st(`Find 100%: ${g}% × ${100 / g} = 100%, so multiply the amount by ${100 / g} too. ${f(one)} × ${100 / g} = ${W}.`, sdTable(nm, q > 1 ? [[P + '%', part], [g + '%', f(one)], ['100%', W]] : [[P + '%', part], ['100%', W]], { hl: q > 1 ? { '1,1': 'b', '2,1': 'ans' } : { '0,1': 'a', '1,1': 'ans' }, hop: [{ from: q > 1 ? 1 : 0, to: q > 1 ? 2 : 1, label: `× ${100 / g}` }] })),
+          st(`Check: ${P}% of ${W} is ${f(P / 100)} × ${W} = ${part}. ✓ So ■ is ${W}.`, sdCalc(mk(W)))]; })()
       };
     },
     () => {
@@ -743,7 +1203,11 @@ G['4.4'] = {
       return {
         q: `Find <b>${f(P)}% of ${N}</b>. Estimate first.`, ans: num(N * P / 100),
         hint: `12.5% is half of 25%, which is ${fr(1, 8)}. ${f(P)}% is ${P / 12.5} eighths.`,
-        steps: [`Estimate: ${f(P)}% is close to ${Math.round(P / 10) * 10}%, about ${f(N * Math.round(P / 10) / 10)}.`, `12.5% of ${N} = ${N} ÷ 8 = ${N / 8}.`, `${f(P)}% = ${P / 12.5} × 12.5%: ${P / 12.5} × ${N / 8} = <b>${f(N * P / 100)}</b>.`]
+        steps: (() => { const E = Math.round(P / 10) * 10, e8 = N / 8, A = f(N * P / 100); return [
+          st(`Estimate: ${f(P)}% is close to ${E}%. ${E}% of ${N} is about ${f(N * E / 100)}.`, sdCalc(`${f(P)}% is close to ${E}%`, `about ${f(N * E / 100)}`)),
+          st(`12.5% is one eighth of 100%. Divide by 8: ${N} ÷ 8 = ${e8}.`, sdPct([0, 12.5, 100], [0, e8, N], { hlB: { 1: P === 12.5 ? 'ans' : 'a' }, hop: [{ from: 2, to: 1, label: '÷ 8' }] })),
+          ...(P !== 12.5 ? [st(`${f(P)}% is ${P / 12.5} × 12.5%. Multiply: ${e8} × ${P / 12.5} = ${A}.`, sdPct([0, 12.5, P, 100], [0, e8, A, N], { hlB: { 1: 'a', 2: 'ans' }, hop: [{ from: 1, to: 2, label: `× ${P / 12.5}` }] }))] : []),
+          st(`${f(P)}% of ${N} is ${A}. That is close to the estimate.`, sdCalc(mk(A)))]; })()
       };
     },
     () => {
@@ -756,7 +1220,11 @@ G['4.4'] = {
       return {
         q: c.q(a, P), ans: num(r6(a * P / 100), { post: c.u }),
         hint: `The starting amount is 100%. Set up ${fr('□', a)} = ${fr(P, 100)}.`,
-        steps: [`${a} ↔ 100%, so 1% ↔ ${f(a / 100)}.`, `${P}% ↔ ${f(a / 100)} × ${P} = <b>${f(a * P / 100)}</b>${c.u}.`]
+        steps: [
+          st(`The starting amount, ${f(a)}${c.u}, is the [[whole]]. It sits at 100%.`, sdPct(P > 100 ? [0, 100, P] : [0, P, 100], P > 100 ? [0, a, '?'] : [0, '?', a], { hlB: { [P > 100 ? 1 : 2]: 'a' } })),
+          st(`Find 1%: ${f(a)} ÷ 100 = ${f(a / 100)}.`, sdCalc(`${f(a)} ÷ 100 = ${gb(f(a / 100))}`)),
+          st(`Find ${P}%: ${f(a / 100)} × ${P} = ${f(a * P / 100)}.`, sdPct(P > 100 ? [0, 100, P] : [0, P, 100], P > 100 ? [0, a, f(a * P / 100)] : [0, f(a * P / 100), a], { hlB: { [P > 100 ? 2 : 1]: 'ans' } })),
+          st(`The answer is ${f(a * P / 100)}${c.u}.`, sdCalc(mk(f(a * P / 100) + c.u)))]
       };
     },
   ],
@@ -768,7 +1236,11 @@ G['4.4'] = {
       return {
         q: `Mo and Kai disagree. Who is right?`, ans: mcFixed([...opts, 'Neither'], kFirst ? 0 : 1),
         hint: `Check each one: find ${P}% of their number. Does it give ${part}?`,
-        steps: [`${P}% of ${W} = ${f(W * P / 100)} ✓`, `${P}% of ${wrong} = ${f(wrong * P / 100)} ✗`, `<b>${kFirst ? 'Mo' : 'Kai'}</b> is right.`]
+        steps: (() => { const mo = kFirst ? W : wrong, kai = kFirst ? wrong : W;
+          const chk = (who, x) => st(`Check ${who}: ${P}% of ${x} is ${f(P / 100)} × ${x} = ${f(x * P / 100)}. ${x === W ? `That matches ${part}.` : `That is not ${part}.`}`,
+            sdPct(P > 100 ? [0, 100, P] : [0, P, 100], P > 100 ? [0, x, f(x * P / 100)] : [0, f(x * P / 100), x], { hlB: { [P > 100 ? 2 : 1]: x === W ? 'ans' : 'x' } }));
+          return [chk('Mo', mo), chk('Kai', kai),
+          st(`${kFirst ? 'Mo' : 'Kai'} is right.`, sdCmp([{ top: 'Mo', main: `${P}% of ${mo}`, win: mo === W, lose: mo !== W }, { top: 'Kai', main: `${P}% of ${kai}`, win: kai === W, lose: kai !== W }]))]; })()
       };
     },
     () => {
@@ -778,7 +1250,10 @@ G['4.4'] = {
         ans: num(r6(part * 100 / p), { post: ' million' }),
         hint: `${f(part)} million ↔ ${f(p)}%. Find 1%, then 100%.`,
         trap: v => near(v[0], part * p / 100, 1e-9) ? `That's ${f(p)}% of ${f(part)}. The ${f(part)} million is the small part, not the whole.` : null,
-        steps: [`${f(part)} ↔ ${f(p)}%.`, `1% ↔ ${f(part)} ÷ ${f(p)} = ${f(part / p)}.`, `100% ↔ <b>${f(part * 100 / p)} million</b>.`]
+        steps: (() => { const nm = ['percent', 'millions']; return [
+          st(`${f(part)} million is ${f(p)}% of all downloads. The total is 100%.`, sdTable(nm, [[f(p) + '%', f(part)], ['1%', '?'], ['100%', '?']], { hl: { '0,1': 'a' } })),
+          st(`Find 1%: ${f(p)}% ÷ ${f(p)} = 1%, so divide the amount by ${f(p)} too. ${f(part)} ÷ ${f(p)} = ${f(part / p)}.`, sdTable(nm, [[f(p) + '%', f(part)], ['1%', f(part / p)], ['100%', '?']], { hl: { '0,1': 'a', '1,1': 'b' }, hop: [{ from: 0, to: 1, label: `÷ ${f(p)}` }] })),
+          st(`Find 100%: ${f(part / p)} × 100 = ${f(part * 100 / p)}. The total is ${f(part * 100 / p)} million.`, sdTable(nm, [[f(p) + '%', f(part)], ['1%', f(part / p)], ['100%', f(part * 100 / p)]], { hl: { '1,1': 'b', '2,1': 'ans' }, hop: [{ from: 1, to: 2, label: '× 100' }] }))]; })()
       };
     },
     () => {
@@ -787,7 +1262,10 @@ G['4.4'] = {
         q: `${a} is what percent of ${b}?`, ans: num(r6(a * 100 / b), { post: '%' }),
         hint: `${fr(a, b)} = ${fr('□', 100)}.${a > b ? ' The answer is over 100%, since ' + a + ' is more than ' + b + '.' : ''}`,
         trap: v => near(v[0], b * 100 / a, 1e-6) ? `You compared ${b} to ${a}. The question compares ${a} to ${b}.` : null,
-        steps: [`${a} ÷ ${b} = ${f(a / b)}.`, `<b>${f(a * 100 / b)}%</b>.`]
+        steps: [
+          st(`${b} is the [[whole]] and ${a} is the part. Write the [[ratio]] part : whole, ${R(a, b)}.`, sdPair([a, b], { hl: { 0: 'a', 1: 'b' }, names: ['part', 'whole'] })),
+          st(`Divide the part by the whole: ${a} ÷ ${b} = ${f(a / b)}.`, sdCalc(`${a} ÷ ${b} = ${mk(f(a / b))}`)),
+          st(`Multiply by 100 to get a percent: ${f(a / b)} × 100 = ${f(a * 100 / b)}. So ${a} is ${f(a * 100 / b)}% of ${b}.`, sdPair([a, b, f(a * 100 / b), 100], { hl: { 0: 'a', 1: 'b', 2: 'ans', 3: 'b' }, names: ['part', 'whole'] }))]
       };
     },
   ],
@@ -802,7 +1280,9 @@ G['4.5'] = {
         q: `To find <b>${f(P)}%</b> of a number with a calculator, what decimal do you multiply by?`, ans: num(r6(P / 100)),
         hint: `Write ${f(P)}% as a decimal: divide by 100.`,
         trap: v => near(v[0], P / 10, 1e-9) ? `Move the decimal two places, not one.` : null,
-        steps: [`${f(P)}% = ${f(P)} ÷ 100 = <b>${f(P / 100)}</b>.`]
+        steps: [
+          st(`A calculator needs a [[decimal]]. Change the percent: divide by 100. ${f(P)} ÷ 100 = ${f(P / 100)}.`, sdCalc(`${f(P)}% = ${f(P)} ÷ 100 = ${mk(f(P / 100))}`)),
+          st(`The decimal point moves two places left. Multiply by ${f(P / 100)}.`, sdCalc(`${f(P)} → ${mk(f(P / 100))}`, `<small>decimal point: 2 places left</small>`))]
       };
     },
     () => {
@@ -811,7 +1291,10 @@ G['4.5'] = {
         q: `In Alberta, the cost of an item with GST is <b>105%</b> of its price. Find the cost of a $${p} ${it} with GST.`, ans: cash(p * 1.05),
         hint: `105% = 1.05. Multiply.`,
         trap: v => near(v[0], p * .05, .005) ? `That's only the GST. 105% includes the price too.` : null,
-        steps: [`105% = 1.05.`, `1.05 × $${p} = <b>${$$(p * 1.05)}</b>.`]
+        steps: [
+          st(`The cost with GST is the price (100%) plus 5% [[tax]]. 100% + 5% = 105%.`, sdTape([{ v: 100, t: 'price 100%', g: 'a' }, { v: 30, t: 'GST 5%', g: 'b' }], { whole: '105%' })),
+          st(`Change 105% to a [[decimal]]: 105 ÷ 100 = 1.05.`, sdCalc(`105% = ${mk('1.05')}`)),
+          st(`Multiply: 1.05 × ${p} = ${f(p * 1.05)}. The cost is ${$$(p * 1.05)}.`, sdCalc(`1.05 × $${p} = ${mk($$(p * 1.05))}`))]
       };
     },
     () => {
@@ -819,7 +1302,9 @@ G['4.5'] = {
       return {
         q: `Find <b>${f(P)}%</b> of ${N} using a decimal.`, ans: num(r6(N * P / 100)),
         hint: `${f(P)}% = ${f(P / 100)}. Multiply by ${N}.`,
-        steps: [`${f(P)}% = ${f(P / 100)}.`, `${f(P / 100)} × ${N} = <b>${f(N * P / 100)}</b>.`]
+        steps: [
+          st(`Change the percent to a [[decimal]]: ${f(P)} ÷ 100 = ${f(P / 100)}.`, sdCalc(`${f(P)}% = ${mk(f(P / 100))}`)),
+          st(`"Of" means multiply: ${f(P / 100)} × ${N} = ${f(N * P / 100)}.`, sdCalc(`${f(P / 100)} × ${N} = ${mk(f(N * P / 100))}`))]
       };
     },
   ],
@@ -830,7 +1315,10 @@ G['4.5'] = {
         q: `${part} is <b>${f(P)}%</b> of ■. Solve using a decimal.`, ans: num(W),
         hint: `${f(P / 100)} × ■ = ${part}. Undo the multiplication.`,
         trap: v => near(v[0], part * P / 100, 1e-6) ? `You multiplied. ${part} is the part, so divide by ${f(P / 100)} to find the whole.` : null,
-        steps: [`${f(P / 100)} × ■ = ${part}.`, `■ = ${part} ÷ ${f(P / 100)} = <b>${f(W)}</b>.`]
+        steps: [
+          st(`Write it as a multiplication. ${f(P)}% of ■ means ${f(P / 100)} × ■, and that is ${part}.`, sdCalc(`${f(P / 100)} × <span class="blank">■</span> = ${part}`)),
+          st(`Undo multiplying by dividing. ${part} ÷ ${f(P / 100)} = ${f(W)}.`, sdCalc(`■ = ${part} ÷ ${f(P / 100)} = ${mk(f(W))}`)),
+          st(`Check: ${f(P / 100)} × ${f(W)} = ${part}. ✓ So ■ is ${f(W)}.`, sdCalc(`${f(P / 100)} × ${f(W)} = ${part} ✓`))]
       };
     },
     () => {
@@ -841,7 +1329,10 @@ G['4.5'] = {
         ans: num(N * a / 100 * b / 100),
         hint: `Two steps. First find the bus riders. Then find ${b}% of <i>them</i>, not of the whole school.`,
         trap: v => v[0] === N * b / 100 ? `That's ${b}% of the whole school. Take ${b}% of the bus riders only.` : (v[0] === N * (a + b) / 100 ? `You added the percents. ${b}% is a percent of the bus riders, so it's a percent of a percent.` : null),
-        steps: [`Bus riders: ${a}% of ${N} = ${N * a / 100}.`, `${b}% of ${N * a / 100} = <b>${N * a / 100 * b / 100}</b>.`]
+        steps: (() => { const BR = N * a / 100, X = BR * b / 100; return [
+          st(`Find the bus riders first. ${a}% of ${N}: ${f(a / 100)} × ${N} = ${BR}.`, sdTape([{ v: a, t: `${BR} riders`, label: a + '%', g: 'a' }, { v: 100 - a, t: '', g: 'n' }], { whole: `${N} students` })),
+          st(`Now find ${b}% of the riders, not of the whole school. ${f(b / 100)} × ${BR} = ${X}.`, sdTape([{ v: b, t: f(X), label: b + '%', g: 'ans' }, { v: 100 - b, t: '', g: 'a' }], { whole: `${BR} riders` })),
+          st(`${X} students ride the bus for more than 30 minutes.`, sdCalc(mk(X)))]; })()
       };
     },
     () => {
@@ -851,7 +1342,10 @@ G['4.5'] = {
         ans: num(a * b / 100, { post: '%' }),
         hint: `Try it with 100 students. Or find ${b}% of ${a}%.`,
         trap: v => v[0] === a + b ? `Adding doesn't work: ${b}% is a percent of the riders, not of the school.` : null,
-        steps: [`Pretend there are 100 students: ${a} ride the bus.`, `${b}% of ${a} = ${f(a * b / 100)}.`, `${f(a * b / 100)} out of 100 = <b>${f(a * b / 100)}%</b>.`]
+        steps: [
+          st(`Pretend there are 100 students. ${a}% of 100 is ${a}, so ${a} ride the bus.`, sdGrid(a, 'a', 140)),
+          st(`${b}% of the ${a} riders: ${f(b / 100)} × ${a} = ${f(a * b / 100)}.`, sdTape([{ v: b, t: f(a * b / 100), label: b + '%', g: 'ans' }, { v: 100 - b, t: '', g: 'a' }], { whole: `${a} riders` })),
+          st(`${f(a * b / 100)} out of 100 students is ${f(a * b / 100)}% of the whole school.`, sdCalc(mk(f(a * b / 100) + '%')))]
       };
     },
     () => {
@@ -860,7 +1354,9 @@ G['4.5'] = {
         q: `Which calculation answers: <b>What is ${P}% of ${N}?</b>`,
         ans: mc(`${f(P / 100)} × ${N}`, [`${P} × ${N}`, `${N} ÷ ${f(P / 100)}`, `${f(P / 10)} × ${N}`]),
         hint: `"Of" means multiply. Write ${P}% as a decimal first.`,
-        steps: [`${P}% = ${f(P / 100)}.`, `${P}% of ${N} = <b>${f(P / 100)} × ${N}</b>.`]
+        steps: [
+          st(`Change ${P}% to a [[decimal]]: ${P} ÷ 100 = ${f(P / 100)}.`, sdCalc(`${P}% = ${mk(f(P / 100))}`)),
+          st(`"Of" means multiply. ${P}% of ${N} is ${f(P / 100)} × ${N}.`, sdCalc(mk(`${f(P / 100)} × ${N}`)))]
       };
     },
   ],
@@ -871,7 +1367,11 @@ G['4.5'] = {
         q: `Ana says ${a}% of ${b}% is ${a + b}%. What is <b>${a}% of ${b}%</b>?`, ans: num(a * b / 100, { post: '%' }),
         hint: `"Of" means multiply, not add. Try it with 100 people.`,
         trap: v => v[0] === a + b ? `That's Ana's answer. A percent of a percent is smaller than both.` : null,
-        steps: [`Start with 100 people. ${b}% of them is ${b}.`, `${a}% of ${b} = ${f(a * b / 100)}.`, `${f(a * b / 100)} out of 100 = <b>${f(a * b / 100)}%</b>.`]
+        steps: [
+          st(`Ana added the percents. But "of" means multiply, so a percent of a percent is smaller than both.`, sdCmp([{ top: 'Ana', main: `${a}% + ${b}%`, lose: true }])),
+          st(`Start with 100 people. ${b}% of them is ${b} people.`, sdGrid(b, 'a', 140)),
+          st(`Find ${a}% of those ${b} people: ${f(a / 100)} × ${b} = ${f(a * b / 100)}.`, sdTape([{ v: a, t: f(a * b / 100), label: a + '%', g: 'ans' }, { v: 100 - a, t: '', g: 'a' }], { whole: `${b} people` })),
+          st(`${f(a * b / 100)} out of 100 people is ${f(a * b / 100)}%.`, sdCalc(mk(f(a * b / 100) + '%')))]
       };
     },
     () => {
@@ -880,7 +1380,10 @@ G['4.5'] = {
         q: `Which question does <b>${part} ÷ ${f(P / 100)}</b> answer?`,
         ans: mc(`${part} is ${P}% of what number?`, [`What is ${P}% of ${part}?`, `What percent of ${part} is ${P}?`, `${part} is ${P * 10}% of what number?`]),
         hint: `Dividing by the decimal undoes "${f(P / 100)} × ■". Which question has ${part} as the part?`,
-        steps: [`${part} ÷ ${f(P / 100)} solves ${f(P / 100)} × ■ = ${part}.`, `That says ${P}% of ■ is ${part}.`, `<b>${part} is ${P}% of what number?</b>`]
+        steps: [
+          st(`Dividing by ${f(P / 100)} undoes multiplying by ${f(P / 100)}. So ${part} ÷ ${f(P / 100)} finds ■ in ${f(P / 100)} × ■ = ${part}.`, sdCalc(`${f(P / 100)} × <span class="blank">■</span> = ${part}`)),
+          st(`${f(P / 100)} is ${P}%. So ${P}% of ■ is ${part}. ${part} is the part, and ■ is the [[whole]].`, sdPct([0, P, 100], [0, part, '?'], { hlB: { 1: 'a' } })),
+          st(`Answer: ${part} is ${P}% of what number?`, sdCalc(mk(`${part} is ${P}% of what number?`)))]
       };
     },
     () => {
@@ -889,7 +1392,10 @@ G['4.5'] = {
       return {
         q: `Find <b>${a}% of ${b}% of ${N}</b>.`, ans: num(N * a / 100 * b / 100),
         hint: `Work from the inside out: first ${b}% of ${N}.`,
-        steps: [`${b}% of ${N} = ${N * b / 100}.`, `${a}% of ${N * b / 100} = <b>${N * a / 100 * b / 100}</b>.`]
+        steps: (() => { const M = N * b / 100, X = M * a / 100; return [
+          st(`Work from the inside out. First find ${b}% of ${N}: ${f(b / 100)} × ${N} = ${M}.`, sdTape([{ v: b, t: f(M), label: b + '%', g: 'a' }, { v: 100 - b, t: '', g: 'n' }], { whole: `${N}` })),
+          st(`Then find ${a}% of ${M}: ${f(a / 100)} × ${M} = ${f(X)}.`, sdTape([{ v: a, t: f(X), label: a + '%', g: 'ans' }, { v: 100 - a, t: '', g: 'a' }], { whole: `${M}` })),
+          st(`${a}% of ${b}% of ${N} is ${f(X)}.`, sdCalc(mk(f(X))))]; })()
       };
     },
   ],
@@ -904,7 +1410,9 @@ G['4.6'] = {
         q: `An item is <b>${P}% off</b>. What single decimal do you multiply the regular price by to get the <b>sale price</b>?`, ans: num((100 - P) / 100),
         hint: `If ${P}% comes off, what percent of the price do you still pay?`,
         trap: v => near(v[0], P / 100, 1e-9) ? `${f(P / 100)} gives the discount. You want what's left.` : null,
-        steps: [`You pay 100% − ${P}% = ${100 - P}%.`, `${100 - P}% = <b>${f((100 - P) / 100)}</b>.`]
+        steps: [
+          st(`The [[discount]] is ${P}%. You still pay the rest: 100% − ${P}% = ${100 - P}%.`, sdTape([{ v: 100 - P, t: `pay ${100 - P}%`, g: 'ans' }, { v: P, t: `${P}% off`, g: 'x' }], { whole: '100% = the price' })),
+          st(`Change ${100 - P}% to a [[decimal]]: ${100 - P} ÷ 100 = ${f((100 - P) / 100)}.`, sdCalc(`${100 - P}% = ${mk(f((100 - P) / 100))}`))]
       };
     },
     () => {
@@ -913,7 +1421,11 @@ G['4.6'] = {
         q: `${taxLine(pv)} What single decimal do you multiply the price by to get the <b>total with tax</b>?`, ans: num(r6((100 + T) / 100)),
         hint: `You pay the whole price (100%) plus ${T}% tax.`,
         trap: v => near(v[0], T / 100, 1e-9) ? `That gives only the tax. Include the price itself (100%).` : null,
-        steps: [`Tax: ${pv.pst ? `5% + ${pv.pst}% = ` : ''}${T}%.`, `You pay 100% + ${T}% = ${100 + T}%.`, `${100 + T}% = <b>${f((100 + T) / 100)}</b>.`]
+        steps: [
+          pv.pst ? st(`Add the two [[tax|taxes]]: 5% + ${pv.pst}% = ${T}%.`, sdTape([{ v: 5, t: 'GST 5%', g: 'b' }, { v: pv.pst, t: `PST ${pv.pst}%`, g: 'b' }], { whole: `${T}%` }))
+                 : st(`In Alberta there is only one [[tax]]: 5% GST.`, sdTape([{ v: 5, t: 'GST 5%', g: 'b' }])),
+          st(`You pay the whole price plus the tax: 100% + ${T}% = ${100 + T}%.`, sdTape([{ v: 100, t: 'price 100%', g: 'a' }, { v: 30, t: `tax ${T}%`, g: 'b' }], { whole: `${100 + T}%` })),
+          st(`Change ${100 + T}% to a [[decimal]]: ${100 + T} ÷ 100 = ${f((100 + T) / 100)}.`, sdCalc(`${100 + T}% = ${mk(f((100 + T) / 100))}`))]
       };
     },
     () => {
@@ -922,7 +1434,15 @@ G['4.6'] = {
         q: `Rhea has <b>${P}%</b> as much money saved as she had before. She had $${a} before. How much does she have now?`, ans: cash(a * P / 100),
         hint: `${P}% of $${a}. Try a ratio table: 100% ↔ $${a}.`,
         trap: v => near(v[0], a * (P - 100) / 100, .005) ? `That's how much more she has. ${P}% includes the first 100%.` : null,
-        steps: [`100% ↔ $${a}.`, ...(P % 100 ? [`${Math.floor(P / 100) * 100}% ↔ ${$$(a * Math.floor(P / 100))} and ${P % 100}% ↔ ${$$(a * (P % 100) / 100)}.`] : []), `${P}% ↔ <b>${$$(a * P / 100)}</b>.`]
+        steps: (() => { const W = Math.floor(P / 100), nm = ['percent', 'money']; return [
+          st(`$${a} is what she had before. It is 100%.`, sdTable(nm, [['100%', '$' + a], [P + '%', '?']], { hl: { '0,1': 'a' } })),
+          ...(P % 100 ? [
+            st(`Split ${P}% into ${W * 100}% + ${P % 100}%.`, sdTape([{ v: W * 100, t: W * 100 + '%', g: 'a' }, { v: P % 100, t: P % 100 + '%', g: 'b' }], { whole: P + '%' })),
+            st(`${W * 100}% of $${a}: ${W} × ${a} = ${a * W}. ${P % 100}% is half of $${a}: ${a} ÷ 2 = ${f(a / 2)}.`, sdTape([{ v: W * 100, t: $$(a * W), label: W * 100 + '%', g: 'a' }, { v: P % 100, t: $$(a / 2), label: P % 100 + '%', g: 'b' }])),
+            st(`Add: ${a * W} + ${f(a / 2)} = ${f(a * P / 100)}. She has ${$$(a * P / 100)} now.`, sdCalc(`${ga($$(a * W))} + ${gb($$(a / 2))} = ${mk($$(a * P / 100))}`))
+          ] : [
+            st(`${P}% is ${W} × 100%. Multiply: ${W} × ${a} = ${f(a * P / 100)}. She has ${$$(a * P / 100)} now.`, sdTable(nm, [['100%', '$' + a], [P + '%', $$(a * P / 100)]], { hl: { '0,1': 'a', '1,1': 'ans' }, hop: [{ from: 0, to: 1, label: `× ${W}` }] }))
+          ])]; })()
       };
     },
   ],
@@ -933,7 +1453,11 @@ G['4.6'] = {
         q: `A $${p} video game is <b>${P}% off</b>. In Alberta you pay 5% GST. What is the total?`, ans: cash(t),
         hint: `Sale price first: you pay ${100 - P}%. Then add GST on the <i>sale</i> price (× 1.05).`,
         trap: v => near(v[0], p * (100 - P + 5) / 100, .005) ? `You took ${P}% off and added 5% of the <i>regular</i> price. GST is 5% of the sale price.` : (near(v[0], s, .005) ? `That's the sale price. Add the GST.` : null),
-        steps: [`Sale price: ${f((100 - P) / 100)} × $${p} = ${$$(s)}.`, `With GST: 1.05 × ${$$(s)} = <b>${$$(t)}</b>.`, `In one step: 1.05 × ${f((100 - P) / 100)} × $${p}.`]
+        steps: [
+          st(`The [[discount]] is ${P}%, so you pay 100% − ${P}% = ${100 - P}% of the price. ${100 - P}% is ${f((100 - P) / 100)}.`, sdTape([{ v: 100 - P, t: `pay ${100 - P}%`, g: 'a' }, { v: P, t: `${P}% off`, g: 'x' }], { whole: `$${p}` })),
+          st(`[[Sale price]]: ${f((100 - P) / 100)} × ${p} = ${f(s)}. That is ${$$(s)}.`, sdCalc(`${f((100 - P) / 100)} × $${p} = ${ga($$(s))}`)),
+          st(`GST is 5% of the sale price. You pay 100% + 5% = 105%, so multiply ${$$(s)} by 1.05.`, sdTape([{ v: 100, t: `sale ${$$(s)}`, g: 'a' }, { v: 30, t: 'GST 5%', g: 'b' }], { whole: '105%' })),
+          st(`1.05 × ${f(s)} = ${f(t)}. The total is ${$$(t)}.`, sdCalc(`1.05 × ${$$(s)} = ${mk($$(t))}`))]
       };
     },
     () => {
@@ -942,7 +1466,16 @@ G['4.6'] = {
         q: `A ${w} cm by ${h} cm picture is enlarged so its <b>area</b> is <b>${P}%</b> of the original. What is the new area?`, ans: num(r6(A * P / 100), { post: ' cm²' }),
         hint: `Find the original area first. Then take ${P}% of it.`,
         trap: v => near(v[0], A, 1e-9) ? `That's the original area. Now find ${P}% of it.` : null,
-        steps: [`Original area: ${w} × ${h} = ${A} cm².`, P === 380 ? `400% of ${A} = ${A * 4}; 20% of ${A} = ${A / 5}.` : `${P}% = ${f(P / 100)}.`, P === 380 ? `380% = 400% − 20%: ${A * 4} − ${A / 5} = <b>${f(A * 3.8)} cm²</b>.` : `${f(P / 100)} × ${A} = <b>${f(A * P / 100)} cm²</b>.`]
+        steps: [
+          st(`Find the original area: ${w} × ${h} = ${A} cm².`, sdCalc(`${w} cm × ${h} cm = ${ga(A + ' cm²')}`)),
+          ...(P === 380 ? [
+            st(`380% is close to 400%. 380% = 400% − 20%.`, sdTape([{ v: 380, t: '380%', g: 'a' }, { v: 20, t: '20%', g: 'x' }], { whole: '400%' })),
+            st(`400% of ${A} is 4 × ${A} = ${A * 4}. 20% of ${A} is ${A} ÷ 5 = ${A / 5}.`, sdCalc(`400%: 4 × ${A} = ${ga(A * 4)}`, `20%: ${A} ÷ 5 = ${gb(A / 5)}`)),
+            st(`Subtract: ${A * 4} − ${A / 5} = ${f(A * 3.8)}. The new area is ${f(A * 3.8)} cm².`, sdCalc(`${A * 4} − ${A / 5} = ${mk(f(A * 3.8) + ' cm²')}`))
+          ] : [
+            st(`Change ${P}% to a [[decimal]]: ${P} ÷ 100 = ${f(P / 100)}.`, sdCalc(`${P}% = ${mk(f(P / 100))}`)),
+            st(`Multiply: ${f(P / 100)} × ${A} = ${f(A * P / 100)}. The new area is ${f(A * P / 100)} cm².`, sdPct(P > 100 ? [0, 100, P] : [0, P, 100], P > 100 ? [0, A, f(A * P / 100)] : [0, f(A * P / 100), A], { unit: 'area', hlB: { [P > 100 ? 2 : 1]: 'ans' } }))
+          ])]
       };
     },
     () => {
@@ -951,7 +1484,10 @@ G['4.6'] = {
         q: `A used kayak sells for $${p}. ${taxLine(pv)} What is the <b>total price</b>?`, ans: cash(p * (100 + T) / 100),
         hint: `Change your point of view: add the taxes first (${T}%), then take ${100 + T}% of $${p}.`,
         trap: v => near(v[0], p * T / 100, .005) ? `That's the tax only. Add the price.` : null,
-        steps: [`Taxes together: 5% + ${pv.pst}% = ${T}%.`, `Total = ${100 + T}% of $${p} = ${f((100 + T) / 100)} × ${p}.`, `<b>${$$(p * (100 + T) / 100)}</b>.`]
+        steps: [
+          st(`Add the [[tax|taxes]] first: 5% + ${pv.pst}% = ${T}%.`, sdTape([{ v: 5, t: 'GST 5%', g: 'b' }, { v: pv.pst, t: `PST ${pv.pst}%`, g: 'b' }], { whole: `${T}%` })),
+          st(`You pay the price plus the tax: 100% + ${T}% = ${100 + T}%. As a [[decimal]], that is ${f((100 + T) / 100)}.`, sdTape([{ v: 100, t: 'price 100%', g: 'a' }, { v: 30, t: `tax ${T}%`, g: 'b' }], { whole: `${100 + T}% = ${f((100 + T) / 100)}` })),
+          st(`Multiply: ${f((100 + T) / 100)} × ${p} = ${f(p * (100 + T) / 100)}. The total is ${$$(p * (100 + T) / 100)}.`, sdCalc(`${f((100 + T) / 100)} × $${p} = ${mk($$(p * (100 + T) / 100))}`))]
       };
     },
   ],
@@ -963,7 +1499,10 @@ G['4.6'] = {
         q: `A guitar is <b>${P}% off</b> its price of ${$$(p)}. ${taxLine(pv)} Which single calculation gives the total?`,
         ans: mc(c, [`${f((100 + T) / 100)} × ${f(P / 100)} × ${$$(p)}`, `${f((100 + T - P) / 100)} × ${$$(p)} + ${T}`, `${f(T / 100)} × ${f((100 - P) / 100)} × ${$$(p)}`]),
         hint: `Sale price is ${100 - P}% of the price. Taxes add ${T}% to that, so you pay ${100 + T}% of the sale price.`,
-        steps: [`Sale price: ${f((100 - P) / 100)} × ${$$(p)}.`, `Taxes together: ${T}%, so multiply by ${f((100 + T) / 100)}.`, `<b>${c}</b>.`]
+        steps: [
+          st(`[[Sale price]]: you pay 100% − ${P}% = ${100 - P}% of the price. That is ${f((100 - P) / 100)} × ${$$(p)}.`, sdTape([{ v: 100 - P, t: `pay ${100 - P}%`, g: 'a' }, { v: P, t: `${P}% off`, g: 'x' }], { whole: $$(p) })),
+          st(`Taxes together: 5% + ${pv.pst}% = ${T}%. You pay 100% + ${T}% = ${100 + T}% of the sale price, so multiply by ${f((100 + T) / 100)}.`, sdTape([{ v: 100, t: 'sale price', g: 'a' }, { v: 30, t: `tax ${T}%`, g: 'b' }], { whole: `${100 + T}%` })),
+          st(`Put both steps in one calculation: ${c}.`, sdCalc(mk(c)))]
       };
     },
     () => {
@@ -973,7 +1512,10 @@ G['4.6'] = {
         ans: num(A),
         hint: `Go one step at a time: Bella → Richard → Alan.`,
         trap: v => v[0] === B * .2 ? `20% is of Richard's days, not Bella's.` : null,
-        steps: [`Richard: 150% of ${B} = ${R1}.`, `Alan: 20% of ${R1} = <b>${f(A)}</b>.`, `Point of view: 20% of 150% is 30%, and 30% of ${B} = ${f(A)} ✓`]
+        steps: (() => { const nm = ['', 'days']; return [
+          st(`Start with Bella: ${B} days. Richard missed 150% of that: 1.5 × ${B} = ${R1}.`, sdTable(nm, [['Bella', B], ['Richard', R1], ['Alan', '?']], { hl: { '1,1': 'a' }, hop: [{ from: 0, to: 1, label: '× 1.5' }] })),
+          st(`Alan missed 20% of Richard's days, not Bella's: 0.2 × ${R1} = ${f(A)}.`, sdTable(nm, [['Bella', B], ['Richard', R1], ['Alan', f(A)]], { hl: { '1,1': 'a', '2,1': 'ans' }, hop: [{ from: 1, to: 2, label: '× 0.2' }] })),
+          st(`Check another way: 0.2 × 1.5 = 0.3, so Alan missed 30% of Bella's days. 0.3 × ${B} = ${f(A)}. ✓`, sdCalc(`0.2 × 1.5 = 0.3`, `0.3 × ${B} = ${mk(f(A))}`))]; })()
       };
     },
   ],
@@ -988,7 +1530,10 @@ G['4.7'] = {
       return {
         q: `Which fraction is the same as <b>${f(P)}%</b>?`, ans: mc(`${n}/${d}`, shuffle(PF.filter(x => x[0] !== P)).slice(0, 3).map(x => `${x[1]}/${x[2]}`)),
         hint: `Write ${f(P)} out of 100, then simplify.`,
-        steps: [`${f(P)}% = ${fr(f(P), 100)}.`, `Simplify: <b>${fr(n, d)}</b>.`]
+        steps: (() => { const T = Number.isInteger(P) ? P : P * 10, Bt = Number.isInteger(P) ? 100 : 1000, g = T / n; return [
+          st(`[[Percent]] means out of 100. Write ${f(P)} over 100.`, sdCalc(`${f(P)}% = ${fr(f(P), 100)}`)),
+          ...(Number.isInteger(P) ? [] : [st(`The top has a decimal. Multiply the top and bottom by 10: ${f(P)} × 10 = ${T} and 100 × 10 = 1000.`, sdCalc(`${fr(f(P), 100)} = ${fr(T, 1000)}`))]),
+          st(`Simplify. Divide the top and bottom by ${g}, the [[greatest common factor]]: ${T} ÷ ${g} = ${n} and ${Bt} ÷ ${g} = ${d}.`, sdCalc(`${fr(T, Bt)} = ${mk(fr(n, d))}`))]; })()
       };
     },
     () => {
@@ -996,7 +1541,12 @@ G['4.7'] = {
       return {
         q: `Use a fraction to find <b>${f(P)}% of ${N}</b>.`, ans: num(N * n / d),
         hint: `${f(P)}% = ${fr(n, d)}. Divide ${N} by ${d}${n > 1 ? `, then multiply by ${n}` : ''}.`,
-        steps: [`${f(P)}% = ${fr(n, d)}.`, `${N} ÷ ${d} = ${N / d}.`, n > 1 ? `${N / d} × ${n} = <b>${N * n / d}</b>.` : `<b>${N / d}</b>.`]
+        steps: [
+          st(`Change the percent to a fraction: ${f(P)}% is ${fr(n, d)}. That means ${n} of ${d} equal parts.`, sdCalc(`${f(P)}% = ${mk(fr(n, d))}`)),
+          st(`Split ${N} into ${d} equal parts. ${N} ÷ ${d} = ${N / d}.`, partsTape(d, 0, f(N / d), 'a', { whole: `${N}` })),
+          n > 1 ? st(`Take ${n} of the parts: ${N / d} × ${n} = ${N * n / d}.`, partsTape(d, n, f(N / d), 'ans', { whole: `${N}` }))
+                : st(`Take 1 part: ${N / d}.`, partsTape(d, 1, f(N / d), 'ans', { whole: `${N}` })),
+          st(`${f(P)}% of ${N} is ${N * n / d}.`, sdCalc(mk(N * n / d)))]
       };
     },
   ],
@@ -1007,7 +1557,12 @@ G['4.7'] = {
         q: `<b>${part}</b> boys are in a class. They make up <b>${f(P)}%</b> of the class. How many students are in the class?`, ans: num(whole),
         hint: `${f(P)}% = ${fr(n, d)}. So ${part} is ${n} of ${d} equal parts. Find one part first.`,
         trap: v => v[0] === part * n / d || near(v[0], part * P / 100, 1e-9) ? `You found ${f(P)}% of ${part}. But ${part} is the part; the class is the whole.` : null,
-        steps: [`${f(P)}% = ${fr(n, d)}.`, `${n} part${n > 1 ? 's' : ''} = ${part}, so 1 part = ${part} ÷ ${n} = ${part / n}.`, `${d} parts = ${part / n} × ${d} = <b>${whole}</b>.`]
+        steps: [
+          st(`Change the percent to a fraction: ${f(P)}% is ${fr(n, d)}. So the class is ${d} equal parts, and the boys are ${n} of them.`, partsTape(d, n, '', 'a', { whole: 'whole class = ?' })),
+          n > 1 ? st(`${n} parts make ${part} boys. Find 1 part: ${part} ÷ ${n} = ${part / n}.`, partsTape(d, n, i => i < n ? f(part / n) : '', 'a', { whole: 'whole class = ?' }))
+                : st(`1 part is ${part} boys.`, partsTape(d, 1, i => i < 1 ? f(part) : '', 'a', { whole: 'whole class = ?' })),
+          st(`The whole class is all ${d} parts: ${part / n} × ${d} = ${whole}.`, partsTape(d, d, f(part / n), 'ans', { whole: `${whole} students`, wholeG: 'ans' })),
+          st(`There are ${whole} students in the class.`, sdCalc(mk(whole)))]
       };
     },
     () => {
@@ -1015,7 +1570,10 @@ G['4.7'] = {
       return {
         q: `A $${p} bike is on sale for <b>${f(P)}%</b> of its price. Use a fraction to find the sale price.`, ans: cash(p * n / d),
         hint: `${f(P)}% = ${fr(n, d)}.`,
-        steps: [`${f(P)}% = ${fr(n, d)}.`, `$${p} ÷ ${d} = ${$$(p / d)}.`, `${$$(p / d)} × ${n} = <b>${$$(p * n / d)}</b>.`]
+        steps: [
+          st(`Change the percent to a fraction: ${f(P)}% is ${fr(n, d)}.`, sdCalc(`${f(P)}% = ${mk(fr(n, d))}`)),
+          st(`Split $${p} into ${d} equal parts: ${p} ÷ ${d} = ${f(p / d)}.`, partsTape(d, 0, $s(p / d), 'a', { whole: `$${p}` })),
+          st(`Take ${n} parts: ${f(p / d)} × ${n} = ${f(p * n / d)}. The sale price is ${$$(p * n / d)}.`, partsTape(d, n, $s(p / d), 'ans', { whole: `$${p}` }))]
       };
     },
   ],
@@ -1026,7 +1584,10 @@ G['4.7'] = {
         q: `Which problem can be solved by taking ${fr(n, d)} of ${N}?`,
         ans: mc(`What is ${f(P)}% of ${N}?`, [`What is ${n}${d}% of ${N}?`, `What is ${f(n / d)}% of ${N}?`, `${N} is ${f(P)}% of what number?`]),
         hint: `Which percent is equal to ${fr(n, d)}? Also: is ${N} the part or the whole?`,
-        steps: [`${fr(n, d)} = ${n} ÷ ${d} = ${f(n / d)} = ${f(P)}%.`, `Taking ${fr(n, d)} <i>of</i> ${N} means ${N} is the whole.`, `<b>What is ${f(P)}% of ${N}?</b>`]
+        steps: [
+          st(`Change ${fr(n, d)} to a percent: ${n} ÷ ${d} = ${f(n / d)}, and ${f(n / d)} × 100 = ${f(P)}. So ${fr(n, d)} is ${f(P)}%.`, sdCalc(`${fr(n, d)} = ${f(n / d)} = ${mk(f(P) + '%')}`)),
+          st(`Taking ${fr(n, d)} of ${N} means ${N} is the [[whole]]. You are finding a part of it.`, partsTape(d, n, f(N / d), 'a', { whole: `${N} = the whole` })),
+          st(`Answer: What is ${f(P)}% of ${N}?`, sdCalc(mk(`What is ${f(P)}% of ${N}?`)))]
       };
     },
     () => {
@@ -1035,7 +1596,10 @@ G['4.7'] = {
         q: `To solve a problem, Angèle divided ${part} by ${n}, then multiplied by ${d}. Which problem was she solving?`,
         ans: mc(`${part} is ${f(P)}% of what number?`, [`What is ${f(P)}% of ${part}?`, `What percent of ${part} is ${n}?`, `${part} is ${f(100 - P)}% of what number?`]),
         hint: `Dividing by ${n} and multiplying by ${d} is the same as dividing by ${fr(n, d)}. That finds a whole from a part.`,
-        steps: [`÷ ${n} × ${d} undoes "${fr(n, d)} of".`, `${fr(n, d)} = ${f(P)}%.`, `So ${part} is ${f(P)}% of the number: <b>${part} is ${f(P)}% of what number?</b>`]
+        steps: [
+          st(`Dividing ${part} by ${n} finds 1 part. Multiplying by ${d} builds all ${d} parts. That finds the [[whole]] from a part.`, partsTape(d, n, f(part / n), 'a', { whole: 'the whole = ?' })),
+          st(`${part} is ${n} parts out of ${d}. That is ${fr(n, d)}, and ${fr(n, d)} is ${f(P)}%. So ${part} is ${f(P)}% of the whole.`, sdCalc(`${fr(n, d)} = ${mk(f(P) + '%')}`)),
+          st(`Answer: ${part} is ${f(P)}% of what number?`, sdCalc(mk(`${part} is ${f(P)}% of what number?`)))]
       };
     },
   ],
@@ -1049,7 +1613,9 @@ G['4.8'] = {
       return {
         q: `${taxLine(pv)} What <b>single percent</b> of the price is the total tax?`, ans: num(5 + pv.pst, { post: '%' }),
         hint: `Both taxes are percents of the same price, so you can add them.`,
-        steps: [`Both taxes use the same price as the base.`, `5% + ${pv.pst}% = <b>${5 + pv.pst}%</b>.`]
+        steps: [
+          st(`Both [[tax|taxes]] are percents of the same price, so you can add them.`, sdTape([{ v: 100, t: 'price', g: 'a' }, { v: 25, t: 'GST', g: 'b' }, { v: 25, t: 'PST', g: 'b' }])),
+          st(`Add: 5% + ${pv.pst}% = ${5 + pv.pst}%.`, sdTape([{ v: 5, t: 'GST 5%', g: 'b' }, { v: pv.pst, t: `PST ${pv.pst}%`, g: 'b' }], { whole: `${5 + pv.pst}%`, wholeG: 'ans' }))]
       };
     },
     () => {
@@ -1057,7 +1623,10 @@ G['4.8'] = {
       return {
         q: `You deposit $${p} at <b>${f(r)}%</b> simple interest per year. How much interest do you earn in <b>one year</b>?`, ans: cash(p * r / 100),
         hint: `Interest for one year = ${f(r)}% of $${p}.`,
-        steps: [`${f(r)}% = ${f(r / 100)}.`, `${f(r / 100)} × $${p} = <b>${$$(p * r / 100)}</b>.`]
+        steps: [
+          st(`[[Simple interest]] for one year is ${f(r)}% of the $${p} you put in.`, sdCalc(`interest = ${f(r)}% of $${p}`)),
+          st(`Change ${f(r)}% to a [[decimal]]: ${f(r)} ÷ 100 = ${f(r / 100)}.`, sdCalc(`${f(r)}% = ${mk(f(r / 100))}`)),
+          st(`Multiply: ${f(r / 100)} × ${p} = ${f(p * r / 100)}. You earn ${$$(p * r / 100)}.`, sdCalc(`${f(r / 100)} × $${p} = ${mk($$(p * r / 100))}`))]
       };
     },
   ],
@@ -1069,7 +1638,9 @@ G['4.8'] = {
         q: `You deposit $${p} at <b>${f(r)}%</b> simple interest per year. How much interest do you earn in <b>${n} years</b>?`, ans: cash(p * r / 100 * n),
         hint: `Simple interest is the same every year: ${f(r)}% of the original $${p}. Find one year, then multiply.`,
         trap: v => near(v[0], p * r / 100, .005) ? `That's one year. Multiply by ${n}.` : (near(v[0], p + p * r / 100 * n, .005) ? `That's the total in the account. The question asks for the interest only.` : null),
-        steps: [`One year: ${f(r / 100)} × $${p} = ${$$(p * r / 100)}.`, `${n} years: ${n} × ${$$(p * r / 100)} = <b>${$$(p * r / 100 * n)}</b>.`]
+        steps: [
+          st(`[[Simple interest]] is the same every year. Find one year first: ${f(r / 100)} × ${p} = ${f(p * r / 100)}.`, sdCalc(`${f(r)}% = ${f(r / 100)}`, `${f(r / 100)} × $${p} = ${ga($$(p * r / 100))}`)),
+          st(`There are ${n} years. Multiply: ${n} × ${f(p * r / 100)} = ${f(p * r / 100 * n)}. You earn ${$$(p * r / 100 * n)}.`, partsTape(n, n, $s(p * r / 100), 'a', { whole: `${n} years = ${$$(p * r / 100 * n)}`, wholeG: 'ans' }))]
       };
     },
     () => {
@@ -1078,7 +1649,11 @@ G['4.8'] = {
         q: `A $${p} MP3 player is <b>${P}% off</b>. ${taxLine(pv)} What is the total cost?`, ans: cash(r6(s * (100 + T) / 100)),
         hint: `Discount first. Then add ${pv.pst ? 'both taxes together' : 'the GST'} (${T}%) on the <i>sale</i> price.`,
         trap: v => near(v[0], s, .005) ? `That's the sale price before tax.` : (near(v[0], p * (100 - P + T) / 100, .005) ? `You can't add the discount and tax percents: they use different bases (regular price vs. sale price).` : null),
-        steps: [`Discount: ${P}% of $${p} = ${$$(p * P / 100)}. Sale price: ${$$(s)}.`, `Tax: ${T}% of ${$$(s)} = ${$$(s * T / 100)}.`, `Total: ${$$(s)} + ${$$(s * T / 100)} = <b>${$$(s * (100 + T) / 100)}</b>.`]
+        steps: (() => { const D = p * P / 100, tx = r6(s * T / 100), tot = r6(s * (100 + T) / 100); return [
+          st(`Find the [[discount]]: ${P}% of $${p} is ${f(P / 100)} × ${p} = ${f(D)}.`, sdTape([{ v: 100 - P, t: '', g: 'a' }, { v: P, t: $$(D), label: `${P}% off`, g: 'x' }], { whole: `$${p}` })),
+          st(`Take it off: ${p} − ${f(D)} = ${f(s)}. The [[sale price]] is ${$$(s)}.`, sdTape([{ v: 100 - P, t: $$(s), label: 'sale price', g: 'a' }, { v: P, t: '', g: 'x' }], { whole: `$${p}` })),
+          st(`Find the [[tax]] on the sale price, not the regular price: ${T}% of ${$$(s)} is ${f(T / 100)} × ${f(s)} = ${f(tx)}.`, sdCalc(`${f(T / 100)} × ${$$(s)} = ${gb($$(tx))}`)),
+          st(`Add: ${f(s)} + ${f(tx)} = ${f(tot)}. The total is ${$$(tot)}.`, sdTape([{ v: 100, t: $$(s), label: 'sale price', g: 'a' }, { v: 40, t: $$(tx), label: 'tax', g: 'b' }], { whole: `total ${$$(tot)}`, wholeG: 'ans' }))]; })()
       };
     },
     () => {
@@ -1087,7 +1662,10 @@ G['4.8'] = {
         q: `A new car costs $${p}. It loses <b>${P}%</b> of its value in the first year. What is it worth after one year?`, ans: cash(p * (100 - P) / 100),
         hint: `After losing ${P}%, it keeps ${100 - P}% of its value.`,
         trap: v => near(v[0], p * P / 100, .005) ? `That's how much value it lost. Take it away from $${p}.` : null,
-        steps: [`It keeps 100% − ${P}% = ${100 - P}%.`, `${f((100 - P) / 100)} × $${p} = <b>${$$(p * (100 - P) / 100)}</b>.`]
+        steps: [
+          st(`The car loses ${P}%, so it keeps 100% − ${P}% = ${100 - P}% of its value.`, sdTape([{ v: 100 - P, t: `keeps ${100 - P}%`, g: 'a' }, { v: P, t: `loses ${P}%`, g: 'x' }], { whole: `$${p}` })),
+          st(`Change ${100 - P}% to a [[decimal]]: ${f((100 - P) / 100)}.`, sdCalc(`${100 - P}% = ${mk(f((100 - P) / 100))}`)),
+          st(`Multiply: ${f((100 - P) / 100)} × ${p} = ${f(p * (100 - P) / 100)}. It is worth ${$$(p * (100 - P) / 100)}.`, sdCalc(`${f((100 - P) / 100)} × $${p} = ${mk($$(p * (100 - P) / 100))}`))]
       };
     },
   ],
@@ -1098,7 +1676,10 @@ G['4.8'] = {
         q: `A $${p} item goes <b>up 25%</b>. Two weeks later, the new price goes <b>down 25%</b>. What is the final price?`, ans: cash(down),
         hint: `The 25% decrease is 25% of the <i>new</i> price, not of $${p}.`,
         trap: v => near(v[0], p, .005) ? `It doesn't go back to $${p}. The decrease is taken from a bigger price.` : null,
-        steps: [`Up 25%: 1.25 × $${p} = ${$$(up)}.`, `Down 25%: 0.75 × ${$$(up)} = <b>${$$(down)}</b>.`, `Not $${p}: the two 25%s have different bases.`]
+        steps: (() => { const nm = ['', 'price']; return [
+          st(`Up 25%: the new price is 100% + 25% = 125%, so multiply $${p} by 1.25. 1.25 × ${p} = ${f(up)}.`, sdTable(nm, [['start', '$' + p], ['up 25%', $$(up)], ['down 25%', '?']], { hl: { '1,1': 'a' }, hop: [{ from: 0, to: 1, label: '× 1.25' }] })),
+          st(`Down 25%: the price keeps 100% − 25% = 75% of the new price. 0.75 × ${f(up)} = ${f(down)}.`, sdTable(nm, [['start', '$' + p], ['up 25%', $$(up)], ['down 25%', $$(down)]], { hl: { '1,1': 'a', '2,1': 'ans' }, hop: [{ from: 1, to: 2, label: '× 0.75' }] })),
+          st(`It does not go back to $${p}. The decrease is 25% of ${$$(up)}, which is more than 25% of $${p}.`, sdCmp([{ top: `25% of $${p}`, main: $$(p * .25), sub: 'added' }, { top: `25% of ${$$(up)}`, main: $$(up * .25), sub: 'taken off', win: true }]))]; })()
       };
     },
     () => {
@@ -1109,7 +1690,10 @@ G['4.8'] = {
         q: `Store A sells skates for ${$$(r)} at <b>${d1}% off</b>. Store B sells the same skates for ${$$(r2)} at <b>${d2}% off</b>. Which store has the better price?`,
         ans: mcFixed(['Store A', 'Store B', 'The prices are the same'], a < b ? 0 : 1),
         hint: `Find each sale price. Lower is better.`,
-        steps: [`A: ${f((100 - d1) / 100)} × ${$$(r)} = ${$$(a)}.`, `B: ${f((100 - d2) / 100)} × ${$$(r2)} = ${$$(b)}.`, `<b>Store ${a < b ? 'A' : 'B'}</b> is cheaper.`]
+        steps: [
+          st(`Store A: ${d1}% off means you pay ${100 - d1}%. ${f((100 - d1) / 100)} × ${f(r)} = ${f(r6(r * (100 - d1) / 100))}. Round to the nearest cent: ${$$(a)}.`, sdCalc(`${f((100 - d1) / 100)} × ${$$(r)} → ${ga($$(a))}`)),
+          st(`Store B: ${d2}% off means you pay ${100 - d2}%. ${f((100 - d2) / 100)} × ${f(r2)} = ${f(r6(r2 * (100 - d2) / 100))}. Round to the nearest cent: ${$$(b)}.`, sdCalc(`${f((100 - d2) / 100)} × ${$$(r2)} → ${gb($$(b))}`)),
+          st(`Compare the sale prices. Store ${a < b ? 'A' : 'B'} is cheaper.`, sdCmp([{ top: 'Store A', main: $$(a), win: a < b, lose: a > b }, { top: 'Store B', main: $$(b), win: b < a, lose: b > a }]))]
       };
     },
     () => {
@@ -1119,7 +1703,11 @@ G['4.8'] = {
         q: `Complete: &nbsp; ${a}% of 100 + ${b}% of ${B} = <b>■%</b> of 100`, ans: num(ans, { post: '%' }),
         hint: `You can only add percents when they're of the same number. Work out ${b}% of ${B} first.`,
         trap: v => v[0] === a + b ? `${a}% and ${b}% are of different numbers, so you can't just add them.` : null,
-        steps: [`${a}% of 100 = ${a}.`, `${b}% of ${B} = ${f(b * B / 100)}.`, `${a} + ${f(b * B / 100)} = ${f(ans)}, and ${f(ans)} is <b>${f(ans)}%</b> of 100.`]
+        steps: [
+          st(`${a}% of 100 is ${a}.`, sdGrid(a, 'a', 120)),
+          st(`${b}% of ${B} is ${f(b / 100)} × ${B} = ${f(b * B / 100)}. You can't just add ${a}% and ${b}%, because they are percents of different numbers.`, sdCalc(`${f(b / 100)} × ${B} = ${gb(f(b * B / 100))}`)),
+          st(`Add the amounts: ${a} + ${f(b * B / 100)} = ${f(ans)}.`, sdCalc(`${ga(a)} + ${gb(f(b * B / 100))} = ${mk(f(ans))}`)),
+          st(`${f(ans)} out of 100 is ${f(ans)}%. So ■ is ${f(ans)}.`, sdCalc(mk(f(ans) + '%')))]
       };
     },
   ],
@@ -1134,7 +1722,10 @@ G['4.9'] = {
         q: `Find a <b>${P}% increase</b> from ${N}.`, ans: num(r6(N * (100 + P) / 100)),
         hint: `An increase of ${P}% means the new value is ${100 + P}% of ${N}.`,
         trap: v => near(v[0], N * P / 100, 1e-9) ? `That's the increase. Add it to ${N}.` : null,
-        steps: [`New = 100% + ${P}% = ${100 + P}% of ${N}.`, `${f((100 + P) / 100)} × ${N} = <b>${f(N * (100 + P) / 100)}</b>.`]
+        steps: [
+          st(`The [[original]], ${N}, is 100%. An increase of ${P}% adds ${P}%: 100% + ${P}% = ${100 + P}%.`, sdTape([{ v: 100, t: '100%', g: 'a' }, { v: P, t: `+ ${P}%`, g: 'b' }], { whole: `${100 + P}%` })),
+          st(`Change ${100 + P}% to a [[decimal]]: ${100 + P} ÷ 100 = ${f((100 + P) / 100)}.`, sdCalc(`${100 + P}% = ${mk(f((100 + P) / 100))}`)),
+          st(`Multiply: ${f((100 + P) / 100)} × ${N} = ${f(N * (100 + P) / 100)}.`, sdPct([0, 100, 100 + P], [0, N, f(N * (100 + P) / 100)], { hlB: { 1: 'a', 2: 'ans' }, hop: [{ from: 1, to: 2, label: `× ${f((100 + P) / 100)}` }] }))]
       };
     },
     () => {
@@ -1143,7 +1734,10 @@ G['4.9'] = {
         q: `Find a <b>${f(P)}% decrease</b> from ${N}.`, ans: num(r6(N * (100 - P) / 100)),
         hint: `After a ${f(P)}% decrease, ${f(100 - P)}% is left.`,
         trap: v => near(v[0], N * P / 100, 1e-9) ? `That's the decrease. Take it away from ${N}.` : null,
-        steps: [`New = 100% − ${f(P)}% = ${f(100 - P)}% of ${N}.`, `${f((100 - P) / 100)} × ${N} = <b>${f(N * (100 - P) / 100)}</b>.`]
+        steps: [
+          st(`The [[original]], ${N}, is 100%. A decrease of ${f(P)}% leaves 100% − ${f(P)}% = ${f(100 - P)}%.`, sdTape([{ v: 100 - P, t: `${f(100 - P)}% left`, g: 'a' }, { v: P, t: `− ${f(P)}%`, g: 'x' }], { whole: '100%' })),
+          st(`Change ${f(100 - P)}% to a [[decimal]]: ${f(100 - P)} ÷ 100 = ${f((100 - P) / 100)}.`, sdCalc(`${f(100 - P)}% = ${mk(f((100 - P) / 100))}`)),
+          st(`Multiply: ${f((100 - P) / 100)} × ${N} = ${f(N * (100 - P) / 100)}.`, sdCalc(`${f((100 - P) / 100)} × ${N} = ${mk(f(N * (100 - P) / 100))}`))]
       };
     },
     () => {
@@ -1153,7 +1747,11 @@ G['4.9'] = {
         q: `A value <b>${up ? 'increases' : 'decreases'} by ${f(P)}%</b>. The new value is what percent of the old value?`, ans: num(r6(up ? 100 + P : 100 - P), { post: '%' }),
         hint: `The old value is 100%. ${up ? 'Add' : 'Subtract'} the change.`,
         trap: v => near(v[0], P, 1e-9) ? `${f(P)}% is the change. The new value is 100% ${up ? '+' : '−'} the change.` : null,
-        steps: [`Old = 100%.`, `New = 100% ${up ? '+' : '−'} ${f(P)}% = <b>${f(up ? 100 + P : 100 - P)}%</b>.`]
+        steps: [
+          st(`The old value is the [[original]]. It is always 100%.`, sdTape([{ v: 100, t: 'old value: 100%', g: 'a' }])),
+          up ? st(`It increases, so add the change: 100% + ${f(P)}% = ${f(100 + P)}%.`, sdTape([{ v: 100, t: '100%', g: 'a' }, { v: P, t: `+ ${f(P)}%`, g: 'b' }], { whole: `${f(100 + P)}%`, wholeG: 'ans' }))
+             : st(`It decreases, so subtract the change: 100% − ${f(P)}% = ${f(100 - P)}%.`, sdTape([{ v: 100 - P, t: `${f(100 - P)}%`, g: 'ans' }, { v: P, t: `− ${f(P)}%`, g: 'x' }], { whole: '100%' })),
+          st(`The new value is ${f(up ? 100 + P : 100 - P)}% of the old value.`, sdCalc(mk(f(up ? 100 + P : 100 - P) + '%')))]
       };
     },
   ],
@@ -1164,7 +1762,11 @@ G['4.9'] = {
         q: `A value changes from <b>${a}</b> to <b>${b}</b>. What is the percent ${up ? 'increase' : 'decrease'}?`, ans: num(P, { post: '%' }),
         hint: `Change ÷ original. The original is ${a}, the starting value.`,
         trap: v => near(v[0], Math.abs(b - a) / b * 100, 1e-6) ? `You divided by the new value. Percent change always compares to the original (${a}).` : (near(v[0], b / a * 100, 1e-6) ? `That's the new value as a percent of the old. The ${up ? 'increase' : 'decrease'} is the difference from 100%.` : null),
-        steps: [`Change: ${b} − ${a} = ${b - a}.`, `${Math.abs(b - a)} ÷ ${a} = ${f(Math.abs(b - a) / a)}.`, `<b>${f(P)}% ${up ? 'increase' : 'decrease'}</b>.`]
+        steps: (() => { const ch = Math.abs(b - a); return [
+          st(`The [[original]] is the starting value, ${a}. Percent change always compares with it.`, sdTape([{ v: 100, t: `${a} = 100%`, g: 'a' }])),
+          st(`Find the change: ${up ? `${b} − ${a}` : `${a} − ${b}`} = ${ch}.`, sdCalc(`${up ? `${b} − ${a}` : `${a} − ${b}`} = ${gb(ch)}`)),
+          st(`Divide the change by the original: ${ch} ÷ ${a} = ${f(ch / a)}.`, sdCalc(`change ÷ original`, `${gb(ch)} ÷ ${ga(a)} = ${mk(f(ch / a))}`)),
+          st(`Multiply by 100: ${f(ch / a)} × 100 = ${f(P)}. That is a ${f(P)}% ${up ? 'increase' : 'decrease'}.`, sdCalc(`${f(ch / a)} × 100 = ${mk(f(P) + '%')}`))]; })()
       };
     },
     () => {
@@ -1173,7 +1775,11 @@ G['4.9'] = {
         q: `Jasleen's song library <b>increased by ${P}%</b>. She has ${now} songs now. How many did she have before?`, ans: num(old),
         hint: `Now is ${100 + P}% of before. Work back to 100%.`,
         trap: v => near(v[0], now * (100 - P) / 100, 1e-9) ? `Taking ${P}% off ${now} doesn't undo it: the ${P}% was of the old amount, not the new one.` : null,
-        steps: [`${now} ↔ ${100 + P}%.`, `■ × ${f((100 + P) / 100)} = ${now}.`, `■ = ${now} ÷ ${f((100 + P) / 100)} = <b>${old}</b>.`]
+        steps: (() => { const k = f((100 + P) / 100), nm = ['percent', 'songs']; return [
+          st(`The number before is the [[original]], 100%. After a ${P}% increase she has 100% + ${P}% = ${100 + P}%.`, sdTable(nm, [['100%', '?'], [`${100 + P}%`, now]], { hl: { '1,1': 'a' } })),
+          st(`Change ${100 + P}% to a [[decimal]]: ${k}. So ■ × ${k} = ${now}.`, sdCalc(`<span class="blank">■</span> × ${k} = ${now}`)),
+          st(`Undo the multiplication. Divide: ${now} ÷ ${k} = ${old}.`, sdTable(nm, [['100%', old], [`${100 + P}%`, now]], { hl: { '1,1': 'a', '0,1': 'ans' }, hop: [{ from: 1, to: 0, label: `÷ ${k}` }] })),
+          st(`Check: ${k} × ${old} = ${now}. ✓ She had ${old} songs.`, sdCalc(`${k} × ${old} = ${now} ✓`))]; })()
       };
     },
     () => {
@@ -1182,7 +1788,11 @@ G['4.9'] = {
         q: `Ellen had $${B} in her account. She took out $${w}. By what <b>percent</b> did her balance decrease?`, ans: num(P, { post: '%' }),
         hint: `Compare the change ($${w}) to the original balance ($${B}).`,
         trap: v => near(v[0], w / (B - w) * 100, 1e-6) ? `You compared to the new balance. Use the original: $${B}.` : (v[0] === 100 - P ? `That's the percent that's left. The question asks for the decrease.` : null),
-        steps: [`${fr(w, B)} = ${f(w / B)}.`, `<b>${P}%</b> decrease.`, `Check: the new balance $${B - w} is ${100 - P}% of $${B} ✓`]
+        steps: [
+          st(`The [[original]] balance is $${B}. The change is the $${w} she took out.`, sdTape([{ v: 100 - P, t: $$(B - w), label: 'left', g: 'a' }, { v: Math.max(P, 25), t: $$(w), label: 'taken out', g: 'x' }], { whole: `$${B}` })),
+          st(`Divide the change by the original: ${w} ÷ ${B} = ${f(w / B)}.`, sdCalc(`change ÷ original`, `${w} ÷ ${B} = ${mk(f(w / B))}`)),
+          st(`Multiply by 100: ${f(w / B)} × 100 = ${P}. Her balance decreased by ${P}%.`, sdCalc(`${f(w / B)} × 100 = ${mk(P + '%')}`)),
+          st(`Check: the new balance, $${B - w}, is ${100 - P}% of $${B}. ✓`, sdCalc(`${f((100 - P) / 100)} × ${B} = ${B - w} ✓`))]
       };
     },
   ],
@@ -1194,7 +1804,11 @@ G['4.9'] = {
         q: `Ticket sales go <b>up ${P}%</b> one year and <b>up ${P}%</b> again the next year. What is the <b>total percent increase</b> over the two years?`, ans: num(tot, { post: '%' }),
         hint: `Try it with 100 tickets. The second ${P}% is of the new, bigger number.`,
         trap: v => v[0] === 2 * P ? `${2 * P}% would be right only if the second increase were of the original. It's of the bigger number.` : null,
-        steps: [`Start with 100.`, `After year 1: ${f(100 * (1 + P / 100))}.`, `After year 2: ${f(100 * (1 + P / 100) ** 2)}.`, `Increase: ${f(100 * (1 + P / 100) ** 2)} − 100 = <b>${f(tot)}%</b>.`]
+        steps: (() => { const k = f(1 + P / 100), y1 = 100 * (1 + P / 100), y2 = 100 * (1 + P / 100) ** 2, nm = ['', 'tickets']; return [
+          st(`Start with 100 tickets. Then the change in tickets is the same as the percent.`, sdTable(nm, [['start', 100], ['year 1', '?'], ['year 2', '?']], { hl: { '0,1': 'a' } })),
+          st(`Year 1, up ${P}%: ${k} × 100 = ${f(y1)}.`, sdTable(nm, [['start', 100], ['year 1', f(y1)], ['year 2', '?']], { hl: { '0,1': 'a', '1,1': 'b' }, hop: [{ from: 0, to: 1, label: `× ${k}` }] })),
+          st(`Year 2, up ${P}% of the new number: ${k} × ${f(y1)} = ${f(y2)}.`, sdTable(nm, [['start', 100], ['year 1', f(y1)], ['year 2', f(y2)]], { hl: { '1,1': 'b', '2,1': 'ans' }, hop: [{ from: 1, to: 2, label: `× ${k}` }] })),
+          st(`The increase is ${f(y2)} − 100 = ${f(tot)} tickets out of the starting 100. That is ${f(tot)}%, not ${2 * P}%.`, sdCalc(`${f(y2)} − 100 = ${mk(f(tot))}`))]; })()
       };
     },
     () => {
@@ -1203,7 +1817,9 @@ G['4.9'] = {
         q: `The price of a computer <b>decreased by ${P}%</b>. Which gives the new price?`,
         ans: mc(`multiply the old price by ${f((100 - P) / 100)}`, [`multiply the old price by ${f((100 + P) / 100)}`, `multiply the old price by ${f(P / 100)}`, `divide the old price by ${f((100 + P) / 100)}`]),
         hint: `After a ${P}% decrease, what percent of the old price is left?`,
-        steps: [`100% − ${P}% = ${100 - P}% is left.`, `<b>Multiply by ${f((100 - P) / 100)}</b>.`]
+        steps: [
+          st(`After a ${P}% decrease, the price keeps 100% − ${P}% = ${100 - P}%.`, sdTape([{ v: 100 - P, t: `${100 - P}% left`, g: 'a' }, { v: P, t: `− ${P}%`, g: 'x' }], { whole: '100% = old price' })),
+          st(`${100 - P}% as a [[decimal]] is ${f((100 - P) / 100)}. Multiply the old price by ${f((100 - P) / 100)}.`, sdCalc(`${100 - P}% = ${mk(f((100 - P) / 100))}`))]
       };
     },
     () => {
@@ -1213,7 +1829,11 @@ G['4.9'] = {
         q: `Kendra's homework went from ${f(a)} ${u} to ${f(b)} ${u}. She says it increased by ${f(b / a * 100)}%. What was the actual <b>percent increase</b>?`, ans: num(P, { post: '%' }),
         hint: `${f(b / a * 100)}% is the new amount as a percent of the old. The increase is only the part above 100%.`,
         trap: v => near(v[0], b / a * 100, 1e-6) ? `That's Kendra's answer: the new time compared with the old. Take away the original 100%.` : null,
-        steps: [`Change: ${f(b)} − ${f(a)} = ${f(b - a)} ${u}.`, `${f(b - a)} ÷ ${f(a)} = ${f((b - a) / a)}.`, `<b>${f(P)}%</b> increase. (The new time is ${f(b / a * 100)}% of the old.)`]
+        steps: [
+          st(`Kendra found the new time as a percent of the old: ${f(b)} ÷ ${f(a)} = ${f(b / a)}, which is ${f(b / a * 100)}%. That includes the [[original]] 100%.`, sdTape([{ v: 100, t: 'old 100%', g: 'a' }, { v: P, t: 'increase', g: 'q' }], { whole: `${f(b / a * 100)}%` })),
+          st(`Find the change: ${f(b)} − ${f(a)} = ${f(b - a)} ${u}.`, sdCalc(`${f(b)} − ${f(a)} = ${gb(f(b - a))}`)),
+          st(`Divide the change by the original: ${f(b - a)} ÷ ${f(a)} = ${f((b - a) / a)}.`, sdCalc(`change ÷ original`, `${gb(f(b - a))} ÷ ${ga(f(a))} = ${mk(f((b - a) / a))}`)),
+          st(`Multiply by 100: ${f((b - a) / a)} × 100 = ${f(P)}. The increase is ${f(P)}%.`, sdTape([{ v: 100, t: 'old 100%', g: 'a' }, { v: P, t: `+ ${f(P)}%`, g: 'ans' }], { whole: `${f(b / a * 100)}%` }))]
       };
     },
   ],
@@ -1439,7 +2059,7 @@ function result(ok, trapMsg) {
     if (!S.shown) { S.st.right++; if (S.wrong === 0) { S.st.first++; S.st.streak++; } else S.st.streak = 0; }
     S.done[S.gen.sec] = (S.done[S.gen.sec] || 0) + (S.shown ? 0 : 1);
     fb.className = 'fb ok';
-    fb.textContent = S.shown ? '✓ That matches the walkthrough. Now try one with new numbers on your own!' : pick(S.wrong === 0 ? ['✓ Correct! Nice work.', '✓ Yes! Spot on.', '✓ Correct — first try!', '✓ Nailed it.'] : ['✓ Got it! Persistence pays off.', '✓ Correct now — well done fixing it.']);
+    fb.textContent = S.shown ? '✓ That matches the walkthrough. Now try one with new numbers on your own!' : pick(S.wrong === 0 ? ['✓ Correct! Nice work.', '✓ Yes! Spot on.', '✓ Correct on the first try!', '✓ Nailed it.'] : ['✓ Got it! Persistence pays off.', '✓ Correct now. Well done fixing it.']);
     document.querySelectorAll('.mcopt').forEach(b => b.disabled = true);
     if (!S.shown && S.wrong === 0) burst();
     $('walkBtn').classList.remove('hidden'); $('walkBtn').textContent = '🧭 See the steps';
@@ -1468,13 +2088,13 @@ function openWalk() {
 }
 function drawWalk() {
   const w = $('walk'), steps = S.p.steps, n = S.walkStep;
-  w.innerHTML = `<h4>🧭 Step by step</h4><ol>${steps.slice(0, n).map((s, i) => `<li class="${i === steps.length - 1 ? 'final' : ''}">${s}</li>`).join('')}</ol>`;
+  w.innerHTML = `<h4>🧭 Step by step</h4>${renderSteps(steps, n)}`;
   if (n < steps.length) {
     const b = document.createElement('button'); b.className = 'nextstep'; b.textContent = `Next step ▸ (${n} of ${steps.length})`;
     b.onclick = () => { S.walkStep++; drawWalk(); };
     w.appendChild(b);
   } else if (!S.solved) {
-    w.insertAdjacentHTML('beforeend', `<div class="note" style="margin-top:10px">Now type the answer above to finish — then hit <b>🔁 Try with new numbers</b> to do one on your own.</div>`);
+    w.insertAdjacentHTML('beforeend', `<div class="note" style="margin-top:10px">Now type the answer above to finish. Then press <b>🔁 Try with new numbers</b> to do one on your own.</div>`);
   }
 }
 

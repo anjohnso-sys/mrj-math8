@@ -117,6 +117,31 @@ extended review app meets this bar:
 - The checker's generic detectors (`diagnose`) catch switched terms, adding instead of multiplying,
   place-value slips, upside-down answers and rounding; keep them when porting the engine.
 
+## Walkthrough ("Walk me through it") standard
+
+Adopted 2026-12-14 (Andrew's decision). Written for struggling students on a Chromebook or laptop
+screen first; phone layout is a nice-to-have and can be traded away for a better desktop view.
+Reference implementations: `mrj-math7/unit3/Unit3_ReviewPractice.html` and `mrj-math8/unit4/Unit4_ReviewPractice.html`
+(the STEP DIAGRAMS block: copy it whole when building a new review app).
+
+Every generator's `steps` is an array of `st(text, diagram)` objects, never plain strings:
+- One action per step. Short sentences. Say which numbers you use and why
+  ("Look at the first terms, 12 and 36. They are related terms.").
+- Precise vocabulary, never slang: "related terms", "factor", "equivalent ratio", "original", "benchmark",
+  not "the complete pair" or "the magic number". Mark a word as `[[related terms]]` (or `[[rate|rates]]`);
+  `renderSteps` shows a plain definition from `VOCAB` the first time it appears. Add new words to `VOCAB`.
+- A diagram beside every step that has math in it, built from the inline-SVG helpers
+  (`sdPair`, `sdCalc`, `sdTape`, `sdLine`/`sdPct`, `sdTable`, `sdCross`, `sdStack`, `sdGrid`, `sdCmp`, `partsTape`).
+  No images, no external files.
+- One colour meaning everywhere: blue = first related terms, purple = second related terms,
+  gold = the unknown, green = the answer, red = a mistake. Factor arrows carry the operation ("× 3", "÷ 4").
+- Reuse the shared walkthroughs (`walkMissing`, `walkScale`, `benchSteps`) instead of writing new text
+  for the same move.
+- The last step states the answer in a sentence. The hint still comes before the walkthrough.
+- No em dashes in anything students see.
+- Before a PR, run every generator a few hundred times and check that each `A op B = C` in the step text
+  is true, that no step text contains `undefined`, `NaN` or `[[`, and that every step has a diagram.
+
 ## Adding a new tool — checklist
 1. Create `unit{N}/Unit{N}_{ShortName}.html`
 2. Add a footer link back to the index:
