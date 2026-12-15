@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Partial Areas Multiplication — Mr. J's Math 8</title>
+<meta name="claude:search" content="A practice page for multiplying two 2-digit numbers with an area model. Each number is split into tens and ones with a number bond, the parts label the sides of a 2 by 2 rectangle, and students find the four partial areas and add them. Includes a Show me how walkthrough. Also called the box method or partial products.">
+<style>
+  /* Light projector theme (approved 2026-12-12) */
+  :root {
+    --page: #f4f7fc; --card: #ffffff; --inset: #eaf0fa;
+    --ink: #13213f; --muted: #4a5878; --line: #6f86b0; --field: #5b6f96;
+    --blue: #1f4fbf; --blue-2: #2d6be4; --purple: #5b2bb5; --purple-2: #7c3aed;
+    --good: #08703f; --good-line: #16a34a; --good-tint: #e3f6ea;
+    --bad: #b3261e; --bad-line: #dc2626; --bad-tint: #fde8e6;
+    --hint-bg: #fff4d6; --gold-line: #a86b00; --amber: #8a4300; --hi: #ffd75e;
+    --mild: #167a3a; --medium: #9a4a00; --spicy: #b4183f;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--page); color: var(--ink);
+    min-height: 100vh; font-size: 20px; line-height: 1.45; padding: 0 0 48px;
+  }
+  .band { background: linear-gradient(135deg, #1a3a6b 0%, #2d6be4 100%); color: #fff; padding: 22px 16px 26px; margin-bottom: 22px; }
+  .band .in { max-width: 900px; margin: 0 auto; }
+  .band .kicker { font-size: 17px; font-weight: 600; letter-spacing: .4px; }
+  h1 { margin: 2px 0 0; font-size: 36px; color: #fff; line-height: 1.15; }
+  .subtitle { margin: 4px 0 0; color: #fff; font-size: 19px; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 0 16px; }
+  .card { background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 20px 22px; box-shadow: 0 2px 0 rgba(19,33,63,.08); margin-bottom: 18px; }
+  h2 { font-size: 24px; color: var(--blue); margin-bottom: 6px; }
+
+  /* levels */
+  .levels { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px; }
+  .lvl { padding: 8px 18px; border-radius: 999px; border: 3px solid var(--c); background: #fff; color: var(--c);
+    font-size: 19px; font-weight: 800; cursor: pointer; font-family: inherit; }
+  .lvl.on { background: var(--c); color: #fff; }
+  .lvl:focus-visible, .btn:focus-visible, .chip:focus-visible, .opbtn:focus-visible { outline: 4px solid var(--blue-2); outline-offset: 2px; }
+  .lvl-note { text-align: center; font-size: 17px; color: var(--muted); margin: -8px 0 12px; }
+
+  /* question */
+  .question { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
+  .qtext { font-size: 44px; font-weight: 800; letter-spacing: .5px; }
+  input.big {
+    width: 150px; font-size: 40px; font-weight: 800; text-align: center; padding: 4px 6px;
+    border: 4px solid var(--field); border-radius: 12px; background: #fff; color: var(--ink); font-family: inherit;
+  }
+  input:focus { outline: none; border-color: var(--blue-2); box-shadow: 0 0 0 4px rgba(45,107,228,.25); }
+  input.big.ok { border-color: var(--good-line); background: var(--good-tint); }
+  input.big.bad { border-color: var(--bad-line); background: var(--bad-tint); }
+
+  .btn {
+    padding: 10px 20px; border-radius: 10px; border: 2px solid var(--field);
+    font-size: 19px; font-weight: 700; cursor: pointer; background: #fff; color: var(--ink);
+    font-family: inherit; transition: transform .1s, background .15s;
+  }
+  .btn:active { transform: scale(.96); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+  .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #1a43a3; }
+  .btn-secondary:hover:not(:disabled) { border-color: var(--blue-2); background: #e8f0ff; }
+  .btn-show { background: #fff; border: 3px solid var(--purple-2); color: var(--purple); }
+  .btn-show:hover:not(:disabled) { background: #f1ebff; }
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 14px; }
+  .lock-note { text-align: center; font-size: 17px; color: var(--muted); margin-top: 6px; min-height: 1.3em; }
+
+  .fb { display: none; margin-top: 14px; padding: 12px 16px; border-radius: 12px; font-size: 20px; border: 3px solid; border-left-width: 10px; }
+  .fb.show { display: block; }
+  .fb.good { background: var(--good-tint); border-color: var(--good-line); color: var(--good); font-weight: 700; }
+  .fb.bad { background: var(--bad-tint); border-color: var(--bad-line); color: var(--ink); }
+  .fb.bad .name { color: var(--bad); font-weight: 800; display: block; margin-bottom: 4px; }
+  .fb .hintline { display: block; margin-top: 8px; padding: 8px 12px; background: var(--hint-bg); border: 2px solid var(--gold-line); border-radius: 8px; }
+  .fb .hintline b { color: var(--amber); }
+
+  /* demo panel */
+  .demo { display: none; margin-bottom: 12px; padding: 12px 16px; border: 3px solid var(--purple-2); border-radius: 12px; background: #f6f1ff; }
+  .demo.show { display: block; }
+  .demo .top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .demo .stepno { font-size: 18px; font-weight: 800; color: var(--purple); margin-right: 6px; }
+  .demo .say { margin-top: 10px; font-size: 22px; line-height: 1.5; background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+  .demo .say .tip { display: block; margin-top: 6px; font-size: 19px; color: var(--muted); }
+  .demo .say b { color: var(--blue); }
+
+
+  /* board */
+  .caption { text-align: center; font-size: 21px; font-weight: 700; min-height: 1.5em; margin: 2px 0 8px; }
+  .stage-wrap { position: relative; width: 100%; overflow: hidden; }
+  .stage { position: absolute; left: 50%; top: 0; width: 820px; height: 640px; transform-origin: top center; }
+  .stage svg { position: absolute; inset: 0; width: 820px; height: 640px; }
+  .ab { position: absolute; transform: translate(-50%, -50%); }
+  .chip {
+    min-width: 100px; height: 76px; padding: 0 12px; border-radius: 999px; font-size: 36px; font-weight: 800;
+    border: 6px solid var(--blue); background: #e8f0ff; color: var(--blue);
+    display: flex; align-items: center; justify-content: center; white-space: nowrap;
+  }
+  .part {
+    width: 96px; height: 62px; border-radius: 999px; font-size: 30px; font-weight: 800; text-align: center;
+    border: 4px solid var(--pc); background: var(--hi); color: var(--ink); font-family: inherit; padding: 0 4px;
+  }
+  div.part { display: flex; align-items: center; justify-content: center; background: #fff; }
+  .part.bad { border-color: var(--bad-line); background: var(--bad-tint); }
+  .cell {
+    position: absolute; border: 4px solid var(--ink); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 6px; background: var(--tint);
+  }
+  .cell .ex { font-size: 24px; font-weight: 800; color: var(--ink); white-space: nowrap; }
+  .cell input {
+    width: 112px; font-size: 26px; font-weight: 800; text-align: center; padding: 3px 4px;
+    border: 3px solid var(--field); border-radius: 10px; font-family: inherit; color: var(--ink); background: var(--hi);
+  }
+  .cell .val { font-size: 32px; font-weight: 900; color: var(--good); background: #fff; border: 3px solid var(--good-line); border-radius: 10px; padding: 0 12px; }
+  .cell.bad input { border-color: var(--bad-line); background: var(--bad-tint); }
+  .glow { box-shadow: 0 0 0 7px rgba(124,58,237,.45) !important; z-index: 2; }
+  .bond-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+  .msg { text-align: center; font-size: 20px; font-weight: 700; min-height: 1.4em; margin-top: 8px; }
+  .msg.bad { color: var(--bad); } .msg.good { color: var(--good); } .msg.note { color: var(--amber); }
+  .total { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 12px;
+    padding: 10px 12px; border: 3px solid var(--line); border-radius: 12px; background: var(--inset); font-size: 26px; font-weight: 800; }
+  .total.ok { border-color: var(--good-line); background: var(--good-tint); }
+  .total.bad { border-color: var(--bad-line); background: var(--bad-tint); }
+  .total.glow { border-color: var(--purple-2); }
+  .total input { width: 140px; font-size: 26px; font-weight: 800; text-align: center; padding: 3px 6px;
+    border: 3px solid var(--field); border-radius: 10px; font-family: inherit; color: var(--ink); background: var(--hi); }
+  .total .val { color: var(--good); }
+  .total .mark { flex-basis: 100%; text-align: center; font-size: 19px; color: var(--bad); }
+  .total .mark:empty { display: none; }
+  .sumbox { width: 116px; height: 58px; font-size: 30px; font-weight: 800; text-align: right; padding: 0 12px;
+    border: 3px solid var(--field); border-radius: 10px; font-family: inherit; color: var(--ink); background: var(--hi);
+    font-variant-numeric: tabular-nums; }
+  div.sumbox { display: flex; align-items: center; justify-content: flex-end; background: #fff; border-color: var(--good-line); color: var(--good); }
+  .sumbox.bad { border-color: var(--bad-line); background: var(--bad-tint); }
+  .total-box { border-width: 4px; font-size: 32px; }
+  .eq, .plus { font-size: 34px; font-weight: 900; color: var(--ink); }
+  .foot { text-align: center; color: var(--muted); font-size: 16px; margin-top: 24px; }
+  .foot a { color: var(--blue); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<header class="band"><div class="in">
+  <div class="kicker">Mr. J's Math 8 &middot; Number Sense</div>
+  <h1>Partial Areas Multiplication</h1>
+  <div class="subtitle">Break both numbers apart, find the four areas, add them up</div>
+</div></header>
+
+<div class="wrap">
+<div class="card">
+  <div class="levels" id="levels">
+    <button class="lvl on" data-l="mild" style="--c:var(--mild)">Mild</button>
+    <button class="lvl" data-l="medium" style="--c:var(--medium)">Medium</button>
+    <button class="lvl" data-l="spicy" style="--c:var(--spicy)">Spicy</button>
+  </div>
+  <div class="lvl-note" id="lvlNote"></div>
+  <div class="question">
+    <span class="qtext" id="qText"></span>
+    <input class="big" id="ans" inputmode="numeric" autocomplete="off" aria-label="Your answer">
+    <button class="btn btn-primary" id="btnCheck">Check</button>
+  </div>
+  <div class="fb" id="fb"></div>
+  <div class="controls">
+    <button class="btn btn-show" id="btnShow">&#128161; Show me how</button>
+    <button class="btn btn-secondary" id="btnNew">&#127922; New question</button>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Build the area model</h2>
+  <div class="demo" id="demo">
+    <div class="top">
+      <span class="stepno" id="stepNo"></span>
+      <button class="btn btn-secondary" id="dBack">&#9664; Back</button>
+      <button class="btn btn-primary" id="dNext">Next &#9654;</button>
+      <button class="btn btn-secondary" id="dExit">Close</button>
+    </div>
+    <div class="say" id="say"></div>
+  </div>
+  <div class="caption" id="caption"></div>
+  <div class="stage-wrap" id="stageWrap"><div class="stage" id="stage"><svg id="svg" viewBox="0 0 820 640" aria-hidden="true"></svg><div id="ovl"></div></div></div>
+  <div class="bond-actions" id="bondActions"></div>
+  <div class="msg" id="bondMsg"></div>
+</div>
+
+<p class="foot"><a href="../index.html">&larr; Back to Mr. J's Math 8</a></p>
+</div>
+
+<script>
+'use strict';
+{
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const $ = id => document.getElementById(id);
+const X = '&times;';
+function twoDigit(lo, hi) { let n; do { n = ri(lo, hi); } while (n % 10 === 0); return n; }
+function parseNum(s) { s = String(s).trim().replace(/,/g, ''); return /^\d+$/.test(s) ? parseInt(s, 10) : null; }
+
+const LEVEL_NOTE = {
+  mild: 'a teen number × a 2-digit number',
+  medium: '2-digit × 2-digit, up to 59',
+  spicy: 'any 2-digit × 2-digit'
+};
+function gen(level) {
+  let a, b;
+  if (level === 'mild') { a = twoDigit(11, 19); b = twoDigit(21, 59); }
+  else if (level === 'medium') { a = twoDigit(21, 59); b = twoDigit(21, 59); }
+  else { do { a = twoDigit(21, 99); b = twoDigit(21, 99); } while (a < 60 && b < 60); }
+  if (Math.random() < 0.5) [a, b] = [b, a];
+  return { a, b };
+}
+const split = n => [n - n % 10, n % 10];
+
+/* layout */
+const X0 = 226, Y0 = 190, GW = 396, GH = 350, E = X0 + GW, SUMX = E + 140, LINE_Y = Y0 + GH + 14, TOT_Y = Y0 + GH + 52;
+const CELL_TINT = ['#e8f0ff', '#f1ebff', '#f1ebff', '#fff4d6'];
+const CELL_COLORS = ['#2d6be4', '#7c3aed', '#7c3aed', '#a86b00'];
+const TOP_C = ['#2d6be4', '#7c3aed'], LEFT_C = ['#2d6be4', '#a86b00'];
+
+let level = 'mild', q = null, st = null, demoStep = -1, steps = [];
+
+function newQuestion() {
+  let t, g = 0;
+  do { t = gen(level); g++; } while (q && t.a === q.a && t.b === q.b && g < 20);
+  q = t; demoStep = -1;
+  st = { typed: ['', '', '', ''], top: null, left: null, cells: [null, null, null, null], rowSums: [null, null], total: null, solved: false };
+  $('qText').textContent = `${q.a} × ${q.b} =`;
+  $('ans').value = ''; $('ans').className = 'big';
+  $('fb').className = 'fb'; $('fb').innerHTML = '';
+  setMsg('', ''); $('demo').classList.remove('show');
+  render();
+}
+
+function colW(parts, whole, total) {
+  const f = Math.min(0.68, Math.max(0.56, parts[0] / whole));
+  return [Math.round(total * f), total - Math.round(total * f)];
+}
+
+function view() {
+  if (demoStep < 0) return { demo: false, top: st.top, left: st.left, editBonds: !(st.top && st.left),
+    grid: !!(st.top && st.left), cells: st.cells.map(c => c && c.ok),
+    sums: [0, 1].map(r => !!(st.cells[2 * r] && st.cells[2 * r].ok && st.cells[2 * r + 1] && st.cells[2 * r + 1].ok)),
+    sumsDone: [0, 1].map(r => !!(st.rowSums[r] && st.rowSums[r].ok)),
+    total: !!(st.rowSums[0] && st.rowSums[0].ok && st.rowSums[1] && st.rowSums[1].ok), focus: null };
+  const s = demoStep;
+  return { demo: true, top: split(q.a), left: s >= 1 ? split(q.b) : null, editBonds: false, grid: s >= 2,
+    cells: [s >= 3, s >= 4, s >= 6, s >= 7], sums: [s >= 5, s >= 8], sumsDone: [s >= 5, s >= 8], total: s >= 9,
+    focus: ['top', 'left', 'grid', 'c0', 'c1', 's0', 'c2', 'c3', 's1', 'total', 'done'][s] };
+}
+
+function cellVals(top, left) {
+  // cell i: row r = left part, col c = top part. order: (0,0) (0,1) (1,0) (1,1)
+  return [[0, 0], [0, 1], [1, 0], [1, 1]].map(([r, c]) => ({ r, c, x: top[c], y: left[r], val: top[c] * left[r] }));
+}
+
+function render() {
+  const v = view();
+  let s = '', o = '';
+  const topParts = v.top || [null, null], leftParts = v.left || [null, null];
+  const cw = v.top ? colW(v.top, q.a, GW) : [Math.round(GW * .64), GW - Math.round(GW * .64)];
+  const rh = v.left ? colW(v.left, q.b, GH) : [Math.round(GH * .64), GH - Math.round(GH * .64)];
+  const colX = [X0 + cw[0] / 2, X0 + cw[0] + cw[1] / 2], rowY = [Y0 + rh[0] / 2, Y0 + rh[0] + rh[1] / 2];
+  const PT = 140, PL = 172;   // part box positions (top row y, left column x)
+
+  // top bond: a
+  const showTopEdit = v.editBonds, showLeftEdit = v.editBonds;
+  const topCX = X0 + GW / 2;
+  o += `<div class="ab chip${v.focus === 'top' ? ' glow' : ''}" style="left:${topCX}px;top:46px">${q.a}</div>`;
+  if (showTopEdit || v.top) {
+    [0, 1].forEach(k => { s += `<line x1="${topCX}" y1="84" x2="${colX[k]}" y2="${PT - 31}" stroke="${TOP_C[k]}" stroke-width="6" stroke-linecap="round"/>`; });
+    [0, 1].forEach(k => {
+      o += showTopEdit
+        ? `<input class="ab part" id="p${k}" style="left:${colX[k]}px;top:${PT}px;--pc:${TOP_C[k]}" inputmode="numeric" autocomplete="off" aria-label="Part ${k + 1} of ${q.a}" value="${st.typed[k]}">`
+        : `<div class="ab part" style="left:${colX[k]}px;top:${PT}px;--pc:${TOP_C[k]}">${topParts[k]}</div>`;
+    });
+  }
+  // left bond: b
+  const leftCY = Y0 + GH / 2;
+  o += `<div class="ab chip${v.focus === 'left' ? ' glow' : ''}" style="left:54px;top:${leftCY}px">${q.b}</div>`;
+  if (showLeftEdit || v.left) {
+    [0, 1].forEach(k => { s += `<line x1="104" y1="${leftCY}" x2="${PL - 48}" y2="${rowY[k]}" stroke="${LEFT_C[k]}" stroke-width="6" stroke-linecap="round"/>`; });
+    [0, 1].forEach(k => {
+      o += showLeftEdit
+        ? `<input class="ab part" id="p${k + 2}" style="left:${PL}px;top:${rowY[k]}px;--pc:${LEFT_C[k]}" inputmode="numeric" autocomplete="off" aria-label="Part ${k + 1} of ${q.b}" value="${st.typed[k + 2]}">`
+        : `<div class="ab part" style="left:${PL}px;top:${rowY[k]}px;--pc:${LEFT_C[k]}">${leftParts[k]}</div>`;
+    });
+  }
+  // grid
+  if (v.grid) {
+    const cv = cellVals(v.top, v.left);
+    cv.forEach((c, i) => {
+      const left = X0 + (c.c ? cw[0] : 0), top = Y0 + (c.r ? rh[0] : 0), w = cw[c.c], h = rh[c.r];
+      const done = v.cells[i];
+      const rs = st.cells[i] || {};
+      const glow = v.focus === 'c' + i ? ' glow' : '';
+      let inner = `<span class="ex">${c.x} ${X} ${c.y}</span>`;
+      if (done) inner += `<span class="val">${c.val}</span>`;
+      else if (!v.demo) inner += `<input id="c${i}" inputmode="numeric" autocomplete="off" aria-label="Area of ${c.x} by ${c.y}" value="${rs.typed || ''}">`;
+      o += `<div class="cell${rs.bad && !v.demo ? ' bad' : ''}${glow}" style="left:${left}px;top:${top}px;width:${w}px;height:${h}px;--tint:${CELL_TINT[i]};border-color:${CELL_COLORS[i]}">${inner}</div>`;
+    });
+    if (v.focus === 'grid') o += `<div class="ab glow" style="left:${X0 + GW / 2}px;top:${Y0 + GH / 2}px;width:${GW}px;height:${GH}px;border-radius:4px"></div>`;
+  } else if (v.demo || v.editBonds) {
+    s += `<rect x="${X0}" y="${Y0}" width="${GW}" height="${GH}" fill="none" stroke="#9aa9c6" stroke-width="3" stroke-dasharray="10 8"/>`;
+  }
+  // row sums on the right, then added vertically like the standard algorithm
+  if (v.grid) {
+    const cv = cellVals(v.top, v.left);
+    const rowSum = r => cv[2 * r].val + cv[2 * r + 1].val;
+    [0, 1].forEach(r => {
+      if (!v.sums[r]) return;
+      o += `<div class="ab eq" style="left:${E + 22}px;top:${rowY[r]}px">=</div>`;
+      const glow = v.focus === 's' + r ? ' glow' : '';
+      if (v.sumsDone[r]) o += `<div class="ab sumbox done${glow}" style="left:${SUMX}px;top:${rowY[r]}px">${rowSum(r)}</div>`;
+      else {
+        const rs = st.rowSums[r] || {};
+        o += `<input class="ab sumbox${rs.bad ? ' bad' : ''}" id="s${r}" style="left:${SUMX}px;top:${rowY[r]}px" inputmode="numeric" autocomplete="off" aria-label="Sum of row ${r + 1}" value="${rs.typed || ''}">`;
+      }
+    });
+    if (v.total) {
+      const tot = rowSum(0) + rowSum(1);
+      o += `<div class="ab plus" style="left:${E + 62}px;top:${rowY[1]}px">+</div>`;
+      s += `<line x1="${E + 46}" y1="${LINE_Y}" x2="${SUMX + 66}" y2="${LINE_Y}" stroke="#13213f" stroke-width="5" stroke-linecap="round"/>`;
+      const glow = v.focus === 'total' ? ' glow' : '';
+      if (v.demo || (st.total && st.total.ok)) o += `<div class="ab sumbox done total-box${glow}" style="left:${SUMX}px;top:${TOT_Y}px">${tot}</div>`;
+      else {
+        const rs = st.total || {};
+        o += `<input class="ab sumbox total-box${rs.bad ? ' bad' : ''}" id="tot" style="left:${SUMX}px;top:${TOT_Y}px" inputmode="numeric" autocomplete="off" aria-label="Total" value="${rs.typed || ''}">`;
+      }
+    }
+  }
+  $('svg').innerHTML = s; $('ovl').innerHTML = o;
+
+  // caption, actions, message
+  let cap = '', act = '';
+  if (!v.demo) {
+    if (v.editBonds) { cap = `Break both numbers into two parts. Each part becomes one side of a piece.`; act = `<button class="btn btn-primary" id="btnBonds">Check bonds</button>`; }
+    else if (st.solved) cap = 'Done! Every piece is counted.';
+    else if (v.total) cap = 'Add the two row totals, lined up like the standard algorithm.';
+    else if (v.sums.some((x, r) => x && !v.sumsDone[r])) cap = 'Add the two pieces in that row. Put the row total on the right.';
+    else cap = 'Find the area of each piece. Type it in and press Enter.';
+  }
+  $('caption').textContent = cap;
+  $('bondActions').innerHTML = act;
+
+  wire(); fit();
+}
+
+function fit() {
+  const wrap = $('stageWrap'), sc = Math.min(1, wrap.clientWidth / 820);
+  $('stage').style.transform = `translateX(-50%) scale(${sc})`;
+  wrap.style.height = (640 * sc) + 'px';
+}
+
+function setMsg(t, k) { const m = $('bondMsg'); m.textContent = t; m.className = 'msg ' + (k || ''); }
+function saveTyped() { [0, 1, 2, 3].forEach(k => { const p = $('p' + k); if (p) st.typed[k] = p.value; }); }
+
+function wire() {
+  [0, 1, 2, 3].forEach(k => { const p = $('p' + k); if (p) p.onkeydown = e => { if (e.key === 'Enter') { if (k < 3) $('p' + (k + 1)).focus(); else checkBonds(); } }; });
+  const bb = $('btnBonds'); if (bb) bb.onclick = checkBonds;
+  [0, 1, 2, 3].forEach(i => { const c = $('c' + i); if (c) c.onkeydown = e => { if (e.key === 'Enter') checkCell(i); }; });
+  [0, 1].forEach(r => { const e2 = $('s' + r); if (e2) e2.onkeydown = e => { if (e.key === 'Enter') checkRowSum(r); }; });
+  const ti = $('tot'); if (ti) ti.onkeydown = e => { if (e.key === 'Enter') checkTotal(); };
+}
+
+function bondProblem(whole, a, b) {
+  if (a === null || b === null) return `Type a number in both parts of ${whole}.`;
+  if (a <= 0 || b <= 0) return `Both parts of ${whole} need to be more than 0.`;
+  if (a + b !== whole) return `${a} + ${b} makes ${a + b}, not ${whole}. The parts have to add back up to ${whole}.`;
+  return null;
+}
+function checkBonds() {
+  saveTyped();
+  const n = st.typed.map(parseNum);
+  const pa = bondProblem(q.a, n[0], n[1]), pb = bondProblem(q.b, n[2], n[3]);
+  const bad = pa || pb;
+  if (bad) {
+    setMsg(pa && pb ? pa + ' ' + pb : bad, 'bad');
+    if (pa) [0, 1].forEach(k => $('p' + k).classList.add('bad'));
+    if (pb) [2, 3].forEach(k => $('p' + k).classList.add('bad'));
+    return;
+  }
+  st.top = [n[0], n[1]]; st.left = [n[2], n[3]];
+  const tidy = p => p[0] % 10 === 0 || p[1] % 10 === 0;
+  if (!tidy(st.top) || !tidy(st.left)) setMsg('Those bonds work. Tip: tens and ones make the areas much easier to find.', 'note');
+  else setMsg('Bonds look good. Now the rectangle has four pieces.', 'good');
+  render();
+  const c = $('c0'); if (c) c.focus();
+}
+
+function cellHint(x, y) {
+  const z = (x % 10 === 0 ? 1 : 0) + (y % 10 === 0 ? 1 : 0);
+  if (z === 2) return `Multiply the tens digits (${x / 10} × ${y / 10}), then put both zeros back on.`;
+  if (z === 1) { const m = x % 10 === 0 ? x : y, n = m === x ? y : x; return `Do ${m / 10} × ${n} first, then times 10.`; }
+  if (x <= 12 && y <= 12) return 'It’s a times-table fact.';
+  return 'Break one of these into tens and ones too.';
+}
+function checkCell(i) {
+  const cv = cellVals(st.top, st.left)[i];
+  const inp = $('c' + i), typed = inp ? inp.value : '', x = parseNum(typed);
+  if (x === cv.val) st.cells[i] = { ok: true };
+  else {
+    let msg;
+    if (x === null) msg = 'Type a whole number.';
+    else if (x === cv.x + cv.y) msg = `That's adding. The area is ${cv.x} × ${cv.y}.`;
+    else if (x * 10 === cv.val || x * 100 === cv.val || x === cv.val * 10) msg = `Check the zeros. ${cellHint(cv.x, cv.y)}`;
+    else msg = `Not yet. ${cellHint(cv.x, cv.y)}`;
+    st.cells[i] = { bad: true, typed };
+    setMsg(`${cv.x} × ${cv.y}: ${msg}`, 'bad');
+    render(); const c = $('c' + i); if (c) { c.focus(); c.select(); }
+    return;
+  }
+  setMsg('', '');
+  render();
+  focusNext();
+}
+function focusNext() {
+  const ids = ['c0', 'c1', 's0', 'c2', 'c3', 's1', 'tot'];
+  for (const id of ids) { const e = $(id); if (e) { e.focus(); return; } }
+}
+function checkRowSum(r) {
+  const cv = cellVals(st.top, st.left), a = cv[2 * r].val, b = cv[2 * r + 1].val;
+  const typed = $('s' + r).value, x = parseNum(typed);
+  if (x === a + b) { st.rowSums[r] = { ok: true }; setMsg('', ''); render(); focusNext(); return; }
+  let msg = `Row total: add ${a} + ${b}.`;
+  if (x === a || x === b) msg = 'Add both pieces in this row, not just one.';
+  else if (x !== null && x === a * b) msg = `That's multiplying. The row total is ${a} + ${b}.`;
+  st.rowSums[r] = { bad: true, typed };
+  setMsg(msg, 'bad'); render(); const e = $('s' + r); if (e) { e.focus(); e.select(); }
+}
+function checkTotal() {
+  const cv = cellVals(st.top, st.left), sum = cv.reduce((n, c) => n + c.val, 0);
+  const typed = $('tot').value, x = parseNum(typed);
+  if (x === sum) {
+    st.total = { ok: true }; st.solved = true; setMsg('', '');
+    $('ans').value = sum; $('ans').className = 'big ok';
+    showFb('good', `You built it! ${q.a} × ${q.b} = ${sum}. Press New question for another.`);
+  } else {
+    const r0 = cv[0].val + cv[1].val, r1 = cv[2].val + cv[3].val;
+    let msg = `Not quite. Line up the ones under the ones and add ${r0} + ${r1}.`;
+    if (x !== null && (x === r0 || x === r1)) msg = 'Add both row totals.';
+    st.total = { bad: true, typed };
+    setMsg(msg, 'bad'); render(); const e = $('tot'); if (e) { e.focus(); e.select(); } return;
+  }
+  render();
+}
+
+function showFb(kind, html) { const f = $('fb'); f.className = 'fb show ' + kind; f.innerHTML = html; }
+function diagnose(x) {
+  const [A, a] = split(q.a), [B, b] = split(q.b), c = q.a * q.b;
+  const cells = [A * B, A * b, a * B, a * b];
+  if (x === q.a + q.b) return ['Looks like you added the two numbers.', ''];
+  if (x === A * B + a * b) return ['You multiplied tens by tens and ones by ones, but skipped the two cross pieces.', ` The rectangle has four pieces, so there are four multiplications.`];
+  if (cells.some(v => x === c - v)) return ['You’re missing one of the four pieces.', ' Check that you multiplied every part by every part.'];
+  if (cells.includes(x)) return ['That is only one piece of the rectangle.', ' There are four pieces to add.'];
+  if (x === A * B + (A / 10) * b + a * (B / 10) + a * b) return ['The cross pieces are tens times ones, so they are worth tens, not ones.', ` For example ${A} × ${b} = ${A * b}, not ${(A / 10) * b}.`];
+  if (x === c * 10 || x * 10 === c) return ['Your answer is 10 times too big or too small.', ' Check the zeros on each piece.'];
+  return ['Not quite.', ' Check each of the four pieces.'];
+}
+function checkAnswer() {
+  const x = parseNum($('ans').value);
+  if (x === null) { showFb('bad', '<span class="name">Type a whole number first.</span>'); return; }
+  const c = q.a * q.b;
+  if (x === c) { $('ans').className = 'big ok'; showFb('good', st.solved ? `Correct! ${q.a} × ${q.b} = ${c}.` : 'Correct! Can you prove it with the area model below?'); return; }
+  $('ans').className = 'big bad';
+  const [name, detail] = diagnose(x);
+  showFb('bad', `<span class="name">${name}</span>${detail}<span class="hintline"><b>Hint:</b> Break both numbers into tens and ones, then find all four areas. Or tap <b>Show me how</b>.</span>`);
+}
+
+function cellHow(x, y) {
+  const p = x * y;
+  const z = (x % 10 === 0 ? 1 : 0) + (y % 10 === 0 ? 1 : 0);
+  if (z === 2) return `${x / 10} ${X} ${y / 10} = ${(x / 10) * (y / 10)}. Tens times tens is hundreds, so ${p}.`;
+  if (z === 1) { const m = x % 10 === 0 ? x : y, n = m === x ? y : x; return `${m / 10} ${X} ${n} = ${(m / 10) * n}, then times 10 is ${p}.`; }
+  if (x === 10 || y === 10) return `Times 10.`;
+  return `That's a times-table fact.`;
+}
+function buildSteps() {
+  const [A, a] = split(q.a), [B, b] = split(q.b);
+  const cv = cellVals([A, a], [B, b]), sum = cv.reduce((n, c) => n + c.val, 0);
+  const names = ['the big piece (tens × tens)', 'a cross piece', 'the other cross piece', 'the small piece (ones × ones)'];
+  return [
+    { say: `<b>Break ${q.a} into tens and ones:</b> ${q.a} = ${A} + ${a}.`, tip: 'These two parts become the top sides of the pieces.' },
+    { say: `<b>Break ${q.b} into tens and ones:</b> ${q.b} = ${B} + ${b}.`, tip: 'These two parts become the left sides.' },
+    { say: `<b>Two parts across, two parts down: that makes four pieces.</b>`, tip: `So ${q.a} ${X} ${q.b} needs four multiplications, not two. Skipping the cross pieces is the most common mistake.` },
+    ...[0, 1].flatMap(r => [
+      ...[2 * r, 2 * r + 1].map(i => ({ say: `<b>Find ${names[i]}:</b> ${cv[i].x} ${X} ${cv[i].y} = ${cv[i].val}.`, tip: cellHow(cv[i].x, cv[i].y) })),
+      { say: `<b>Add across the ${r === 0 ? 'top' : 'bottom'} row:</b> ${cv[2 * r].val} + ${cv[2 * r + 1].val} = ${cv[2 * r].val + cv[2 * r + 1].val}.`,
+        tip: `That's ${q.a} ${X} ${cv[2 * r].y}. Write the row total on the right.` }
+    ]),
+    { say: `<b>Add the two row totals:</b> ${cv[0].val + cv[1].val} + ${cv[2].val + cv[3].val} = ${sum}.`, tip: 'Stack them and line up the place values, just like the standard algorithm.' },
+    { say: `<b>So ${q.a} ${X} ${q.b} = ${sum}.</b>`, tip: 'Try the next one yourself: press New question.' }
+  ];
+}
+function renderDemo() {
+  const s = steps[demoStep];
+  $('stepNo').textContent = `Step ${demoStep + 1} of ${steps.length}`;
+  let say = s.say + (s.tip ? `<span class="tip">${s.tip}</span>` : '');
+  if (demoStep === steps.length - 1) {
+    const x = parseNum($('ans').value), c = q.a * q.b;
+    if (x !== null) say += `<span class="tip">${x === c ? 'That matches your answer.' : `Your answer was ${x}. Compare it with ${c}: which piece went wrong?`}</span>`;
+  }
+  $('say').innerHTML = say;
+  $('dBack').disabled = demoStep === 0; $('dNext').disabled = demoStep === steps.length - 1;
+  render();
+}
+
+document.querySelectorAll('.lvl').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.lvl').forEach(x => x.classList.toggle('on', x === b));
+  level = b.dataset.l; $('lvlNote').textContent = LEVEL_NOTE[level]; newQuestion();
+});
+$('btnCheck').onclick = checkAnswer;
+$('ans').onkeydown = e => { if (e.key === 'Enter') checkAnswer(); };
+$('btnNew').onclick = newQuestion;
+$('btnShow').onclick = () => { saveTyped(); steps = buildSteps(); demoStep = 0; setMsg('', ''); $('demo').classList.add('show'); renderDemo(); };
+$('dBack').onclick = () => { if (demoStep > 0) { demoStep--; renderDemo(); } };
+$('dNext').onclick = () => { if (demoStep < steps.length - 1) { demoStep++; renderDemo(); } };
+$('dExit').onclick = () => { demoStep = -1; $('demo').classList.remove('show'); render(); };
+const ro = new ResizeObserver(fit); ro.observe($('stageWrap'));
+$('lvlNote').textContent = LEVEL_NOTE[level];
+newQuestion();
+}
+</script>
+</body>
+</html>
