@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Number Bond Multiplication — Mr. J's Math 8</title>
+<meta name="claude:search" content="A practice page for multiplying 2-digit numbers by breaking one factor into friendly parts with a number bond. Students answer a generated question, build the bond, and work out each partial product, or step through a Show me how walkthrough. Also called the break-apart or distributive strategy.">
+<style>
+  /* Light projector theme (approved 2026-12-12) */
+  :root {
+    --page: #f4f7fc; --card: #ffffff; --inset: #eaf0fa;
+    --ink: #13213f; --muted: #4a5878; --line: #6f86b0; --field: #5b6f96;
+    --blue: #1f4fbf; --blue-2: #2d6be4; --purple: #5b2bb5; --purple-2: #7c3aed;
+    --good: #08703f; --good-line: #16a34a; --good-tint: #e3f6ea;
+    --bad: #b3261e; --bad-line: #dc2626; --bad-tint: #fde8e6;
+    --hint-bg: #fff4d6; --gold-line: #a86b00; --amber: #8a4300; --hi: #ffd75e;
+    --mild: #167a3a; --medium: #9a4a00; --spicy: #b4183f;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--page); color: var(--ink);
+    min-height: 100vh; font-size: 20px; line-height: 1.45; padding: 0 0 48px;
+  }
+  .band { background: linear-gradient(135deg, #1a3a6b 0%, #2d6be4 100%); color: #fff; padding: 22px 16px 26px; margin-bottom: 22px; }
+  .band .in { max-width: 900px; margin: 0 auto; }
+  .band .kicker { font-size: 17px; font-weight: 600; letter-spacing: .4px; }
+  h1 { margin: 2px 0 0; font-size: 36px; color: #fff; line-height: 1.15; }
+  .subtitle { margin: 4px 0 0; color: #fff; font-size: 19px; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 0 16px; }
+  .card { background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 20px 22px; box-shadow: 0 2px 0 rgba(19,33,63,.08); margin-bottom: 18px; }
+  h2 { font-size: 24px; color: var(--blue); margin-bottom: 6px; }
+
+  /* levels */
+  .levels { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px; }
+  .lvl { padding: 8px 18px; border-radius: 999px; border: 3px solid var(--c); background: #fff; color: var(--c);
+    font-size: 19px; font-weight: 800; cursor: pointer; font-family: inherit; }
+  .lvl.on { background: var(--c); color: #fff; }
+  .lvl:focus-visible, .btn:focus-visible, .chip:focus-visible, .opbtn:focus-visible { outline: 4px solid var(--blue-2); outline-offset: 2px; }
+  .lvl-note { text-align: center; font-size: 17px; color: var(--muted); margin: -8px 0 12px; }
+
+  /* question */
+  .question { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
+  .qtext { font-size: 44px; font-weight: 800; letter-spacing: .5px; }
+  input.big {
+    width: 150px; font-size: 40px; font-weight: 800; text-align: center; padding: 4px 6px;
+    border: 4px solid var(--field); border-radius: 12px; background: #fff; color: var(--ink); font-family: inherit;
+  }
+  input:focus { outline: none; border-color: var(--blue-2); box-shadow: 0 0 0 4px rgba(45,107,228,.25); }
+  input.big.ok { border-color: var(--good-line); background: var(--good-tint); }
+  input.big.bad { border-color: var(--bad-line); background: var(--bad-tint); }
+
+  .btn {
+    padding: 10px 20px; border-radius: 10px; border: 2px solid var(--field);
+    font-size: 19px; font-weight: 700; cursor: pointer; background: #fff; color: var(--ink);
+    font-family: inherit; transition: transform .1s, background .15s;
+  }
+  .btn:active { transform: scale(.96); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+  .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #1a43a3; }
+  .btn-secondary:hover:not(:disabled) { border-color: var(--blue-2); background: #e8f0ff; }
+  .btn-show { background: #fff; border: 3px solid var(--purple-2); color: var(--purple); }
+  .btn-show:hover:not(:disabled) { background: #f1ebff; }
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 14px; }
+  .lock-note { text-align: center; font-size: 17px; color: var(--muted); margin-top: 6px; min-height: 1.3em; }
+
+  .fb { display: none; margin-top: 14px; padding: 12px 16px; border-radius: 12px; font-size: 20px; border: 3px solid; border-left-width: 10px; }
+  .fb.show { display: block; }
+  .fb.good { background: var(--good-tint); border-color: var(--good-line); color: var(--good); font-weight: 700; }
+  .fb.bad { background: var(--bad-tint); border-color: var(--bad-line); color: var(--ink); }
+  .fb.bad .name { color: var(--bad); font-weight: 800; display: block; margin-bottom: 4px; }
+  .fb .hintline { display: block; margin-top: 8px; padding: 8px 12px; background: var(--hint-bg); border: 2px solid var(--gold-line); border-radius: 8px; }
+  .fb .hintline b { color: var(--amber); }
+
+  /* demo panel */
+  .demo { display: none; margin-bottom: 12px; padding: 12px 16px; border: 3px solid var(--purple-2); border-radius: 12px; background: #f6f1ff; }
+  .demo.show { display: block; }
+  .demo .top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .demo .stepno { font-size: 18px; font-weight: 800; color: var(--purple); margin-right: 6px; }
+  .demo .say { margin-top: 10px; font-size: 22px; line-height: 1.5; background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+  .demo .say .tip { display: block; margin-top: 6px; font-size: 19px; color: var(--muted); }
+  .demo .say b { color: var(--blue); }
+
+  /* board */
+  .caption { text-align: center; font-size: 21px; font-weight: 700; min-height: 1.5em; margin: 2px 0 6px; }
+  .stage { position: relative; width: 100%; max-width: 760px; margin: 0 auto; aspect-ratio: 760 / 250; }
+  .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ov { position: absolute; transform: translate(-50%, -50%); }
+  .chip {
+    min-width: 104px; height: 88px; padding: 0 14px; border-radius: 999px; font-size: 38px; font-weight: 800;
+    border: 4px solid var(--field); background: #fff; color: var(--ink); font-family: inherit; cursor: default;
+    display: flex; align-items: center; justify-content: center; white-space: nowrap;
+  }
+  .chip.pick { cursor: pointer; border-color: var(--blue); box-shadow: 0 0 0 5px rgba(45,107,228,.25); animation: pulse 1.6s ease-in-out infinite; }
+  .chip.pick:hover { background: #e8f0ff; }
+  .chip.whole { border-color: var(--blue); border-width: 6px; background: #e8f0ff; color: var(--blue); }
+  .chip.other { border-color: #9aa9c6; color: var(--muted); font-size: 32px; }
+  .chip.flat { border-style: dashed; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 10px rgba(45,107,228,.12); } }
+  .sym { font-size: 40px; font-weight: 800; color: var(--muted); }
+  .part {
+    width: 118px; height: 76px; border-radius: 999px; font-size: 34px; font-weight: 800; text-align: center;
+    border: 4px solid var(--pc); background: var(--hi); color: var(--ink); font-family: inherit; padding: 0 6px;
+  }
+  .part.ok { background: #fff; }
+  .part.bad { border-color: var(--bad-line); background: var(--bad-tint); }
+  div.part { display: flex; align-items: center; justify-content: center; background: #fff; }
+  .opbtn {
+    width: 58px; height: 58px; border-radius: 50%; font-size: 34px; font-weight: 900; line-height: 1;
+    border: 3px solid var(--blue); background: var(--blue); color: #fff; cursor: pointer; font-family: inherit;
+  }
+  .opbtn.static { background: #fff; color: var(--ink); border-color: var(--field); cursor: default; }
+  .glow { box-shadow: 0 0 0 7px rgba(124,58,237,.45) !important; }
+  .bond-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+  .msg { text-align: center; font-size: 20px; font-weight: 700; min-height: 1.4em; margin-top: 8px; }
+  .msg.bad { color: var(--bad); }
+  .msg.good { color: var(--good); }
+  .msg.note { color: var(--amber); }
+
+  /* rows */
+  .rows { margin-top: 12px; }
+  .row {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 8px 12px; margin-bottom: 8px; border: 3px solid var(--line); border-radius: 12px; background: #fff; font-size: 26px;
+  }
+  .row.ok { border-color: var(--good-line); background: var(--good-tint); }
+  .row.bad { border-color: var(--bad-line); background: var(--bad-tint); }
+  .row.glow { border-color: var(--purple-2); }
+  .row.total { background: var(--inset); }
+  .swatch { width: 26px; height: 26px; border-radius: 50%; border: 5px solid; flex: none; }
+  .expr { font-weight: 800; white-space: nowrap; }
+  .row input {
+    width: 130px; font-size: 26px; font-weight: 800; text-align: center; padding: 3px 6px;
+    border: 3px solid var(--field); border-radius: 10px; font-family: inherit; color: var(--ink); background: var(--hi);
+  }
+  .row .val { min-width: 100px; font-weight: 800; color: var(--good); }
+  .row .mark { font-size: 19px; font-weight: 700; flex-basis: 100%; }
+  .row.ok .mark { color: var(--good); }
+  .row.bad .mark { color: var(--bad); }
+  .row .mark:empty { display: none; }
+  .row .help { font-size: 19px; color: var(--muted); flex-basis: 100%; }
+  .row .help:empty { display: none; }
+  .foot { text-align: center; color: var(--muted); font-size: 16px; margin-top: 24px; }
+  .foot a { color: var(--blue); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<header class="band"><div class="in">
+  <div class="kicker">Mr. J's Math 8 &middot; Number Sense</div>
+  <h1>Number Bond Multiplication</h1>
+  <div class="subtitle">Break a number apart, multiply the parts, put them back together</div>
+</div></header>
+
+<div class="wrap">
+<div class="card">
+  <div class="levels" id="levels">
+    <button class="lvl on" data-l="mild" style="--c:var(--mild)">Mild</button>
+    <button class="lvl" data-l="medium" style="--c:var(--medium)">Medium</button>
+    <button class="lvl" data-l="spicy" style="--c:var(--spicy)">Spicy</button>
+  </div>
+  <div class="lvl-note" id="lvlNote"></div>
+  <div class="question">
+    <span class="qtext" id="qText"></span>
+    <input class="big" id="ans" inputmode="numeric" autocomplete="off" aria-label="Your answer">
+    <button class="btn btn-primary" id="btnCheck">Check</button>
+  </div>
+  <div class="fb" id="fb"></div>
+  <div class="controls">
+    <button class="btn btn-show" id="btnShow">&#128161; Show me how</button>
+    <button class="btn btn-secondary" id="btnNew">&#127922; New question</button>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Build the number bond</h2>
+  <div class="demo" id="demo">
+    <div class="top">
+      <span class="stepno" id="stepNo"></span>
+      <button class="btn btn-secondary" id="dBack">&#9664; Back</button>
+      <button class="btn btn-primary" id="dNext">Next &#9654;</button>
+      <button class="btn btn-secondary" id="dExit">Close</button>
+    </div>
+    <div class="say" id="say"></div>
+  </div>
+  <div class="caption" id="caption"></div>
+  <div class="stage" id="stage"><svg id="svg" viewBox="0 0 760 250" aria-hidden="true"></svg><div id="ovl"></div></div>
+  <div class="bond-actions" id="bondActions"></div>
+  <div class="msg" id="bondMsg"></div>
+  <div class="rows" id="rows"></div>
+</div>
+
+<p class="foot"><a href="../index.html">&larr; Back to Mr. J's Math 8</a></p>
+</div>
+
+<script>
+'use strict';
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const MINUS = '−';
+const opSym = op => op === '-' ? MINUS : '+';
+
+/* ---------- multiplication model ---------- */
+const notTen = n => n % 10 !== 0;
+function twoDigit(lo, hi) { let n; do { n = ri(lo, hi); } while (!notTen(n)); return n; }
+
+/* How to work out x × y in your head (used in Show me how) */
+function mulHelp(x, y) {
+  const p = x * y;
+  if (x === 1 || y === 1) return `One group is just the number itself.`;
+  if (x === 10 || y === 10) { const n = x === 10 ? y : x; return `Times 10: ${n} tens is ${p}.`; }
+  if (x <= 12 && y <= 12) return `That's a times-table fact.`;
+  if (x % 10 === 0 || y % 10 === 0) {
+    const m = x % 10 === 0 ? x : y, n = m === x ? y : x, k = m / 10;
+    return `First ${n} &times; ${k} = ${n * k}, then times 10 is ${p}.`;
+  }
+  if (x < 10 || y < 10) {
+    const s = x < 10 ? x : y, t = s === x ? y : x, T = t - t % 10, O = t % 10;
+    return `Break ${t} too: ${T} &times; ${s} = ${T * s} and ${O} &times; ${s} = ${O * s}, so ${T * s} + ${O * s} = ${p}.`;
+  }
+  return '';
+}
+function mulHint(x, y) {
+  if (x === 1 || y === 1) return 'One group is just the number itself.';
+  if (x === 10 || y === 10) return 'Times 10 makes each digit worth ten times more.';
+  if (x % 10 === 0 || y % 10 === 0) { const m = x % 10 === 0 ? x : y, n = m === x ? y : x; return `Do ${n} &times; ${m / 10} first, then times 10.`; }
+  if ((x < 10) !== (y < 10)) { const t = x < 10 ? y : x; return `Break ${t} into tens and ones and multiply each.`; }
+  if (x <= 12 && y <= 12) return 'It’s a times-table fact. Skip-count if you need to.';
+  return 'Break one of these into tens and ones too, and multiply each piece.';
+}
+
+const M = {
+  between: '&times;',
+  autoChoose: false,
+  capChoose: 'Tap the number you want to break apart.',
+  levelNote: {
+    mild: '2-digit × 1-digit',
+    medium: 'a teen or a number ending in 9, times a 2-digit number',
+    spicy: 'a number just below a friendly ten (like 49 or 78), times a 1-digit or teen number'
+  },
+  gen(level) {
+    let a, b;
+    if (level === 'mild') { a = twoDigit(12, 99); b = ri(3, 9); }
+    else if (level === 'medium') {
+      a = Math.random() < 0.5 ? ri(11, 19) : pick([19, 29, 39, 49, 59, 69, 79, 89]);
+      b = twoDigit(12, 99);
+    } else { a = ri(2, 9) * 10 + pick([8, 9]); b = Math.random() < 0.5 ? ri(3, 9) : ri(11, 19); }
+    if (Math.random() < 0.5) [a, b] = [b, a];
+    return { a, b };
+  },
+  qText: q => `${q.a} × ${q.b}`,
+  answer: q => q.a * q.b,
+  chips: q => [
+    { value: q.a, label: q.a, choosable: true, x: 290 },
+    { value: q.b, label: q.b, choosable: true, x: 470 }
+  ],
+  plan(q) {
+    const f = [q.a, q.b];
+    const cand = [0, 1].filter(i => f[i] >= 10 && notTen(f[i]));
+    let w, why;
+    const nine = cand.filter(i => f[i] % 10 >= 8).sort((i, j) => f[i] - f[j]);
+    const teen = cand.filter(i => f[i] < 20).sort((i, j) => f[i] - f[j]);
+    if (cand.length === 1 && f[1 - cand[0]] < 10 && nine.length === 0) {
+      w = cand[0];
+      why = `${f[1 - w]} is already a small number. Break ${f[w]} into tens and ones instead.`;
+    } else if (nine.length) {
+      w = nine[0];
+      const gap = 10 - f[w] % 10, up = f[w] + gap;
+      why = `${f[w]} is just ${gap} less than ${up}, and ${up} is a friendly number. So think of ${f[w]} as ${up} ${MINUS} ${gap}.`;
+    } else if (teen.length) {
+      w = teen[0];
+      why = `${f[w]} is 10 and ${f[w] - 10}, and times 10 is the easiest multiplying there is. Break ${f[w]} apart.`;
+    } else {
+      const o0 = f[0] % 10, o1 = f[1] % 10;
+      w = o0 < o1 ? 0 : o1 < o0 ? 1 : (f[0] <= f[1] ? 0 : 1);
+      why = o0 === o1
+        ? `Either number works. Let's break ${f[w]} into tens and ones.`
+        : `Break ${f[w]} into tens and ones. Its ones part (${f[w] % 10}) is smaller than ${f[1 - w]}'s (${f[1 - w] % 10}), so the second multiplying is easier.`;
+    }
+    const whole = f[w];
+    if (whole >= 10 && whole % 10 >= 8) { const gap = 10 - whole % 10; return { w, p1: whole + gap, p2: gap, op: '-', why }; }
+    return { w, p1: whole - whole % 10, p2: whole % 10, op: '+', why };
+  },
+  rowExpr(q, w, part) {
+    const x = w === 0 ? part : q.a, y = w === 0 ? q.b : part;
+    return { text: `${x} &times; ${y} =`, val: x * y, x, y };
+  },
+  bondCheck(q, w, a, b, op) {
+    const whole = w === 0 ? q.a : q.b;
+    if (a === null || b === null) return { ok: false, msg: 'Type a whole number in both parts.' };
+    if (a <= 0 || b <= 0) return { ok: false, msg: 'Both parts need to be more than 0.' };
+    if (op === '+') {
+      if (a + b !== whole) {
+        if (Math.abs(a - b) === whole) return { ok: false, msg: `Those parts are ${whole} apart, not ${whole} together. Tap + to make it a ${MINUS} bond.` };
+        return { ok: false, msg: `${a} + ${b} makes ${a + b}, not ${whole}. The parts have to go back together to make ${whole}.` };
+      }
+    } else {
+      if (a - b !== whole) {
+        if (b - a === whole) return { ok: false, msg: `Put the bigger part first: ${b} ${MINUS} ${a} = ${whole}.` };
+        if (a + b === whole) return { ok: false, msg: `${a} and ${b} add to ${whole}. Tap ${MINUS} to switch back to +.` };
+        return { ok: false, msg: `${a} ${MINUS} ${b} makes ${a - b}, not ${whole}.` };
+      }
+    }
+    if (whole >= 10 && a % 10 !== 0 && b % 10 !== 0)
+      return { ok: true, note: `That bond works. Tip: a part that ends in 0 usually makes the multiplying easier.` };
+    return { ok: true };
+  },
+  rowWrong(q, w, part, x, r) {
+    const p = r.x * r.y;
+    if (x === r.x + r.y) return `That's adding. ${r.x} × ${r.y} means ${r.x} groups of ${r.y}.`;
+    if (x * 10 === p || x === p * 10) return `Check the place value: count the zeros.`;
+    return `Not yet. ${mulHint(r.x, r.y)}`;
+  },
+  diagnose(q, x, plan) {
+    const c = q.a * q.b, other = plan.w === 0 ? q.b : q.a;
+    const parts = [other * plan.p1, other * plan.p2];
+    if (x === q.a + q.b) return { name: 'Looks like you added the two numbers.', detail: ` ${q.a} × ${q.b} means ${q.a} groups of ${q.b}.` };
+    if (q.a >= 10 && q.b >= 10) {
+      const t = Math.floor(q.a / 10) * Math.floor(q.b / 10) * 100 + (q.a % 10) * (q.b % 10);
+      if (x === t) return { name: 'You multiplied tens by tens and ones by ones, but skipped the cross parts.', detail: ' Every part of one number has to be multiplied by the whole other number. A bond keeps track of that.' };
+    }
+    if (parts.includes(x)) return { name: 'That is only one part of the answer.', detail: ' After you break a number apart, you need both parts.' };
+    if (plan.op === '-' && x === parts[0] + parts[1]) return { name: 'You added the extra group instead of taking it away.', detail: ` ${plan.p1} is ${plan.p2} more than you need, so subtract the extra.` };
+    if (Math.abs(x - c) === other || Math.abs(x - c) === 2 * other) return { name: `You're off by ${Math.abs(x - c) === other ? 'exactly one group' : 'two groups'} of ${other}.`, detail: ' Check how many groups you counted.' };
+    if (x === c * 10 || x * 10 === c) return { name: 'Your answer is 10 times too big or too small.', detail: ' Check the place value of each part.' };
+    if (x % 10 === c % 10 && Math.abs(x - c) < 1000) return { name: 'The ones digit is right, but something else slipped.', detail: ' Check the tens parts and your adding.' };
+    return { name: 'Not quite.', detail: '' };
+  },
+  hint(q) {
+    if (q.a < 10 || q.b < 10) return `Break the 2-digit number into tens and ones.`;
+    return 'Pick one number and break it into friendly parts, like tens and ones, or a number ending in 0 minus a little bit.';
+  },
+  demoSteps(q, plan) {
+    const f = [q.a, q.b], whole = f[plan.w];
+    const r0 = M.rowExpr(q, plan.w, plan.p1), r1 = M.rowExpr(q, plan.w, plan.p2);
+    const total = plan.op === '-' ? r0.val - r1.val : r0.val + r1.val;
+    const sub = plan.op === '-';
+    return [
+      { say: `<b>Pick a number to break apart.</b> ${plan.why}` },
+      { say: `<b>Draw the bond:</b> ${whole} = ${plan.p1} ${opSym(plan.op)} ${plan.p2}.`,
+        tip: sub ? `A ${MINUS} bond means we'll multiply by a little too much, then take the extra back.` : 'The two parts must go back together to make the whole.' },
+      { say: `<b>Multiply the first part:</b> ${r0.text.replace(' =', '')} = ${r0.val}.`, tip: mulHelp(r0.x, r0.y) },
+      { say: `<b>Multiply the second part:</b> ${r1.text.replace(' =', '')} = ${r1.val}.`, tip: mulHelp(r1.x, r1.y) },
+      { say: sub ? `<b>Take the extra away:</b> ${r0.val} ${MINUS} ${r1.val} = ${total}.` : `<b>Put the parts back together:</b> ${r0.val} + ${r1.val} = ${total}.`,
+        tip: sub ? `We multiplied by ${plan.p1}, which is ${plan.p2} more than ${whole}, so take ${plan.p2 === 1 ? 'that one group' : 'those ' + plan.p2 + ' groups'} away.` : '' },
+      { say: `<b>So ${q.a} &times; ${q.b} = ${total}.</b>`, tip: 'Try the next one yourself: press New question, then tap a number to break apart.' }
+    ];
+  }
+};
+
+
+/* ---------- engine (shared by both apps) ---------- */
+const $ = id => document.getElementById(id);
+const W = 760, H = 250, PART_Y = 192, PART_DX = 150;
+const PART_COLORS = ['#2d6be4', '#7c3aed'];
+let level = 'mild', q = null, plan = null, st = null, attempted = false, demoStep = -1;
+
+function parseNum(s) {
+  s = String(s).trim().replace(/,/g, '');
+  if (!/^-?\d+$/.test(s)) return null;
+  return parseInt(s, 10);
+}
+function pct(x, y) { return `left:${x / W * 100}%;top:${y / H * 100}%;`; }
+
+function newQuestion() {
+  let t, guard = 0;
+  do { t = M.gen(level); guard++; } while (q && M.qText(t) === M.qText(q) && guard < 20);
+  q = t; plan = M.plan(q); attempted = false; demoStep = -1;
+  st = { chosen: M.chips(q).length === 1 || M.autoChoose ? plan.w : null, op: '+', parts: null, bondOk: false,
+         rows: [null, null, null], solved: false, typed: ['', ''] };
+  $('qText').textContent = M.qText(q) + ' =';
+  $('ans').value = ''; $('ans').className = 'big';
+  $('fb').className = 'fb'; $('fb').innerHTML = '';
+  $('bondMsg').textContent = ''; $('bondMsg').className = 'msg';
+  updateLock(); render();
+}
+
+function updateLock() {}
+function markAttempt() { if (!attempted) { attempted = true; updateLock(); } }
+
+function wholeOf(w) { return M.chips(q)[w].value; }
+
+/* What the board shows right now, in build or demo mode */
+function view() {
+  if (demoStep < 0) {
+    const v = { demo: false, chosen: st.chosen, op: st.op, parts: st.bondOk ? st.parts : null,
+                editParts: st.chosen !== null && !st.bondOk, rowsShown: st.bondOk ? 3 : 0, focus: null };
+    return v;
+  }
+  const s = demoStep;
+  return { demo: true, chosen: plan.w, op: plan.op, parts: s >= 1 ? [plan.p1, plan.p2] : null, editParts: false,
+           rowsShown: s >= 4 ? 3 : s >= 3 ? 2 : s >= 2 ? 1 : 0,
+           focus: ['chip', 'parts', 'r0', 'r1', 'r2', 'done'][s] };
+}
+
+function render() {
+  const v = view();
+  const chips = M.chips(q);
+  const svg = $('svg'), ovl = $('ovl');
+  let s = '', o = '';
+  // chips along the top
+  chips.forEach((c, i) => {
+    let cls = 'chip';
+    if (v.chosen === null && c.choosable && !v.demo) cls += ' pick';
+    else if (v.chosen === i) cls += ' whole';
+    else if (v.chosen !== null) cls += ' other';
+    if (!c.choosable) cls += ' flat';
+    if (v.focus === 'chip' && v.chosen === i) cls += ' glow';
+    const tag = (c.choosable && v.chosen === null && !v.demo) ? 'button' : 'div';
+    o += `<${tag} class="ov ${cls}" style="${pct(c.x, 58)}" data-chip="${i}" ${tag === 'button' ? `aria-label="Break ${c.value} apart"` : ''}>${c.label}</${tag}>`;
+  });
+  if (M.between) o += `<div class="ov sym" style="${pct((chips[0].x + chips[1].x) / 2, 58)}">${M.between}</div>`;
+  // bond legs and parts
+  if (v.chosen !== null && (v.editParts || v.parts)) {
+    const cx = chips[v.chosen].x;
+    const xs = [cx - PART_DX, cx + PART_DX];
+    xs.forEach((x, k) => {
+      s += `<line x1="${cx}" y1="100" x2="${x}" y2="${PART_Y - 38}" stroke="${PART_COLORS[k]}" stroke-width="6" stroke-linecap="round"/>`;
+    });
+    const glowParts = v.focus === 'parts' ? ' glow' : '';
+    xs.forEach((x, k) => {
+      if (v.editParts) {
+        o += `<input class="ov part" id="part${k}" style="${pct(x, PART_Y)}--pc:${PART_COLORS[k]}" inputmode="numeric" autocomplete="off" aria-label="Part ${k + 1}" value="${st.typed[k]}">`;
+      } else {
+        o += `<div class="ov part ok${glowParts}" style="${pct(x, PART_Y)}--pc:${PART_COLORS[k]}">${v.parts[k]}</div>`;
+      }
+    });
+    const opCls = v.editParts ? 'opbtn' : 'opbtn static';
+    o += `<button class="ov ${opCls}" id="opBtn" style="${pct(cx, PART_Y)}" ${v.editParts ? '' : 'tabindex="-1"'} aria-label="Switch between plus and minus">${opSym(v.op)}</button>`;
+  }
+  svg.innerHTML = s; ovl.innerHTML = o;
+
+  // caption + actions
+  let cap = '', act = '';
+  if (v.demo) cap = '';
+  else if (st.chosen === null) cap = M.capChoose;
+  else if (!st.bondOk) {
+    cap = M.capSplit ? M.capSplit(q) : `Split ${wholeOf(st.chosen)} into two parts. Tap the ${opSym(st.op)} sign to switch between + and ${MINUS}.`;
+    act = `<button class="btn btn-primary" id="btnBond">Check bond</button>`;
+    if (M.chips(q).filter(c => c.choosable).length > 1) act += `<button class="btn btn-secondary" id="btnRepick">Pick the other number</button>`;
+  } else if (!st.solved) cap = 'Now work out each part, then put them back together.';
+  else cap = 'Bond complete!';
+  $('caption').textContent = cap;
+  $('bondActions').innerHTML = act;
+
+  renderRows(v);
+  wireBoard();
+}
+
+function rowSpecs(v) {
+  // returns [{expr, val, color}] x3 for current view
+  const w = v.chosen;
+  const parts = v.parts;
+  if (!parts) return [];
+  const r0 = M.rowExpr(q, w, parts[0]), r1 = M.rowExpr(q, w, parts[1]);
+  const total = v.op === '-' ? r0.val - r1.val : r0.val + r1.val;
+  return [
+    { expr: r0.text, val: r0.val, color: PART_COLORS[0], x: r0.x, y: r0.y },
+    { expr: r1.text, val: r1.val, color: PART_COLORS[1], x: r1.x, y: r1.y },
+    { expr: `${r0.val} ${opSym(v.op)} ${r1.val} =`, val: total, color: null, combine: true, a: r0.val, b: r1.val }
+  ];
+}
+
+function renderRows(v) {
+  const specs = rowSpecs(v);
+  let h = '';
+  for (let i = 0; i < v.rowsShown; i++) {
+    const r = specs[i];
+    if (!v.demo) {
+      // build mode: combine row only after both parts are done
+      if (i === 2 && !(st.rows[0] && st.rows[0].ok && st.rows[1] && st.rows[1].ok)) break;
+      const rs = st.rows[i] || {};
+      const cls = 'row' + (i === 2 ? ' total' : '') + (rs.ok ? ' ok' : rs.bad ? ' bad' : '');
+      const sw = r.color ? `<span class="swatch" style="border-color:${r.color}"></span>` : `<span class="swatch" style="border-color:var(--ink)"></span>`;
+      const field = rs.ok ? `<span class="val">${r.val}</span>`
+        : `<input id="rin${i}" inputmode="numeric" autocomplete="off" aria-label="Answer for ${r.expr}" value="${rs.typed || ''}"> <button class="btn btn-secondary" data-rcheck="${i}">Check</button>`;
+      h += `<div class="${cls}">${sw}<span class="expr">${r.expr}</span>${field}<span class="mark">${rs.msg || ''}</span></div>`;
+    } else {
+      const glow = v.focus === 'r' + i ? ' glow' : '';
+      const sw = `<span class="swatch" style="border-color:${r.color || 'var(--ink)'}"></span>`;
+      h += `<div class="row ok${i === 2 ? ' total' : ''}${glow}">${sw}<span class="expr">${r.expr}</span><span class="val">${r.val}</span></div>`;
+    }
+  }
+  $('rows').innerHTML = h;
+}
+
+function wireBoard() {
+  document.querySelectorAll('button[data-chip]').forEach(b => b.onclick = () => {
+    st.chosen = +b.dataset.chip; st.typed = ['', '']; $('bondMsg').textContent = ''; render();
+    const p = $('part0'); if (p) p.focus();
+  });
+  const op = $('opBtn');
+  if (op && demoStep < 0 && !st.bondOk) op.onclick = () => { saveTyped(); st.op = st.op === '+' ? '-' : '+'; render(); };
+  [0, 1].forEach(k => { const p = $('part' + k); if (p) p.onkeydown = e => { if (e.key === 'Enter') { if (k === 0) $('part1').focus(); else checkBond(); } }; });
+  const bb = $('btnBond'); if (bb) bb.onclick = checkBond;
+  const rp = $('btnRepick'); if (rp) rp.onclick = () => { st.chosen = null; st.typed = ['', '']; $('bondMsg').textContent = ''; render(); };
+  document.querySelectorAll('[data-rcheck]').forEach(b => b.onclick = () => checkRow(+b.dataset.rcheck));
+  [0, 1, 2].forEach(i => { const inp = $('rin' + i); if (inp) inp.onkeydown = e => { if (e.key === 'Enter') checkRow(i); }; });
+}
+
+function saveTyped() { [0, 1].forEach(k => { const p = $('part' + k); if (p) st.typed[k] = p.value; }); }
+
+function setBondMsg(text, kind) { const m = $('bondMsg'); m.textContent = text; m.className = 'msg ' + (kind || ''); }
+
+function checkBond() {
+  saveTyped(); markAttempt();
+  const a = parseNum(st.typed[0]), b = parseNum(st.typed[1]);
+  const res = M.bondCheck(q, st.chosen, a, b, st.op);
+  if (!res.ok) {
+    setBondMsg(res.msg, 'bad');
+    [0, 1].forEach(k => { const p = $('part' + k); if (p) p.classList.add('bad'); });
+    return;
+  }
+  st.parts = [a, b]; st.bondOk = true; st.rows = [null, null, null];
+  setBondMsg(res.note || 'That bond works.', res.note ? 'note' : 'good');
+  render();
+  const r = $('rin0'); if (r) r.focus();
+}
+
+function checkRow(i) {
+  const v = view(), specs = rowSpecs(v), r = specs[i];
+  const inp = $('rin' + i); const typed = inp ? inp.value : '';
+  const x = parseNum(typed);
+  markAttempt();
+  if (x === r.val) {
+    st.rows[i] = { ok: true, msg: i === 2 ? '' : 'Yes!' };
+  } else {
+    let msg;
+    if (x === null) msg = 'Type a whole number.';
+    else if (i < 2) msg = M.rowWrong(q, st.chosen, i === 0 ? st.parts[0] : st.parts[1], x, r);
+    else msg = combineWrong(r, x, v.op);
+    st.rows[i] = { bad: true, msg, typed };
+  }
+  if (i === 2 && st.rows[2].ok) {
+    st.solved = true;
+    $('ans').value = r.val; $('ans').className = 'big ok';
+    showFb('good', `You built it! ${M.qText(q)} = ${r.val}. Press New question for another.`);
+  }
+  render();
+  const next = !st.rows[i].ok ? $('rin' + i) : (i < 2 ? $('rin' + (st.rows[0] && st.rows[0].ok ? (st.rows[1] && st.rows[1].ok ? 2 : 1) : 0)) : null);
+  if (next) next.focus();
+}
+
+function combineWrong(r, x, op) {
+  if (op === '-' && x === r.a + r.b) return `It's a ${MINUS} bond, so take the second part away instead of adding it.`;
+  if (op === '+' && x === r.a - r.b) return 'It’s a + bond, so add the parts back together.';
+  return op === '-' ? `Not quite. Check your subtracting: ${r.a} ${MINUS} ${r.b}.` : `Not quite. Check your adding: ${r.a} + ${r.b}.`;
+}
+
+function showFb(kind, html) { const f = $('fb'); f.className = 'fb show ' + kind; f.innerHTML = html; }
+
+function checkAnswer() {
+  const x = parseNum($('ans').value);
+  if (x === null) { showFb('bad', '<span class="name">Type a whole number first.</span>'); return; }
+  markAttempt();
+  const c = M.answer(q);
+  if (x === c) {
+    $('ans').className = 'big ok';
+    showFb('good', st.solved ? `Correct! ${M.qText(q)} = ${c}.` : `Correct! Can you prove it with a number bond below?`);
+  } else {
+    $('ans').className = 'big bad';
+    const d = M.diagnose(q, x, plan);
+    showFb('bad', `<span class="name">${d.name}</span>${d.detail || ''}<span class="hintline"><b>Hint:</b> ${M.hint(q)} Or tap <b>Show me how</b>.</span>`);
+  }
+}
+
+/* ---------- Show me how ---------- */
+let steps = [];
+function startDemo() {
+  steps = M.demoSteps(q, plan);
+  demoStep = 0; $('demo').classList.add('show'); $('bondMsg').textContent = ''; renderDemo();
+}
+function renderDemo() {
+  const s = steps[demoStep];
+  $('stepNo').textContent = `Step ${demoStep + 1} of ${steps.length}`;
+  let say = s.say + (s.tip ? `<span class="tip">${s.tip}</span>` : '');
+  if (demoStep === steps.length - 1) {
+    const x = parseNum($('ans').value), c = M.answer(q);
+    if (x !== null) say += `<span class="tip">${x === c ? 'That matches your answer.' : `Your answer was ${x}. Compare it with ${c}: where did yours go off track?`}</span>`;
+  }
+  $('say').innerHTML = say;
+  $('dBack').disabled = demoStep === 0;
+  $('dNext').disabled = demoStep === steps.length - 1;
+  render();
+}
+function exitDemo() { demoStep = -1; $('demo').classList.remove('show'); render(); }
+
+/* ---------- wiring ---------- */
+document.querySelectorAll('.lvl').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.lvl').forEach(x => x.classList.toggle('on', x === b));
+  level = b.dataset.l; $('lvlNote').textContent = M.levelNote[level];
+  $('demo').classList.remove('show'); newQuestion();
+});
+$('btnCheck').onclick = checkAnswer;
+$('ans').onkeydown = e => { if (e.key === 'Enter') checkAnswer(); };
+$('btnNew').onclick = () => { $('demo').classList.remove('show'); newQuestion(); };
+$('btnShow').onclick = startDemo;
+$('dBack').onclick = () => { if (demoStep > 0) { demoStep--; renderDemo(); } };
+$('dNext').onclick = () => { if (demoStep < steps.length - 1) { demoStep++; renderDemo(); } };
+$('dExit').onclick = exitDemo;
+$('lvlNote').textContent = M.levelNote[level];
+newQuestion();
+</script>
+</body>
+</html>
